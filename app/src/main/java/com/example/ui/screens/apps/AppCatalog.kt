@@ -67,7 +67,6 @@ val TOOLS: List<AppItem> = listOf(
 val EMULATORS: List<AppItem> = listOf(
     AppItem("sandbox", "APK Sandbox", AppIcons.Android, "Run APKs in a virtual Android environment", "apk,sandbox,virtual,clone,test,emulator", "Emulators"),
     AppItem("retro", "Retro Games", AppIcons.SportsEsports, "Play imported GB/GBC/GBA games", "emulator,gameboy,gba,rom,muga", "Emulators"),
-    AppItem("j2me", "J2ME Loader", AppIcons.Memory, "Play imported Java ME games", "emulator,j2me,java,me,jar,jad,midlet", "Emulators"),
     AppItem("ppsspp", "PSP Emulator", AppIcons.SportsEsports, "Play imported PSP games", "emulator,ppsspp,psp,iso,cso,rom", "Emulators"),
     AppItem("terminal", "Terminal", AppIcons.Terminal, "Linux shell", "shell,linux,debian,emulator,vm", "Emulators")
 )
@@ -79,21 +78,14 @@ val WEB_APPS: List<AppItem> = listOf(
     AppItem("telegram", "Telegram", AppIcons.Send, "Telegram messages", "chat,messenger", "Web apps"),
     AppItem("facebook", "Facebook", AppIcons.Groups, "Facebook web", "social,meta", "Web apps"),
     AppItem("youtube", "YouTube", AppIcons.PlayCircle, "Watch videos", "video,stream", "Web apps"),
-    AppItem("gemini", "Gemini", AppIcons.SmartToy, "Google AI assistant", "ai,google", "Web apps"),
     AppItem("tiktok", "TikTok", AppIcons.MusicVideo, "Short videos", "video,social", "Web apps"),
+    AppItem("gemini", "Gemini", AppIcons.SmartToy, "Google AI assistant", "ai,google", "Web apps"),
     AppItem("perplexity", "Perplexity", AppIcons.Search, "AI answer engine", "ai,search", "Web apps"),
     AppItem("chatgpt", "ChatGPT", AppIcons.AutoAwesome, "OpenAI chatbot", "ai,openai", "Web apps"),
-    AppItem("claude", "Claude", AppIcons.AutoAwesome, "Anthropic AI assistant", "ai,anthropic", "Web apps"),
     AppItem("grok", "Grok", AppIcons.AutoAwesome, "xAI assistant", "ai,xai", "Web apps"),
-    AppItem("photos", "Google Photos", AppIcons.PhotoLibrary, "Photos & media", "photos,google,images", "Web apps"),
-    AppItem("copilot", "Microsoft Copilot", AppIcons.AutoAwesome, "Microsoft AI assistant", "ai,copilot,microsoft", "Web apps"),
-    AppItem("deepseek", "DeepSeek", AppIcons.AutoAwesome, "DeepSeek AI", "ai,deepseek,llm", "Web apps"),
-    AppItem("manus", "Manus AI", AppIcons.AutoAwesome, "Manus AI agent", "ai,agent,manus", "Web apps"),
     AppItem("aistudio", "AI Studio", AppIcons.Science, "Google AI Studio", "ai,google", "Web apps"),
     AppItem("classroom", "Classroom", AppIcons.MenuBook, "Google Classroom", "school,google", "Web apps"),
     AppItem("meet", "Meet", AppIcons.Videocam, "Google Meet", "call,video,google", "Web apps"),
-    AppItem("drive", "Google Drive", AppIcons.FolderSpecial, "Your cloud files", "storage,google,files", "Web apps"),
-    AppItem("docs", "Google Docs", AppIcons.Description, "Documents on the web", "writer,google,documents", "Web apps"),
     AppItem("gmail", "Gmail", AppIcons.Email, "Google email", "mail,google,email", "Web apps"),
     AppItem("webappcreator", "Web App Creator", AppIcons.Add, "Create your own web apps", "web,creator,add,app", "Web apps")
 )

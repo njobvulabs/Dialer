@@ -23,8 +23,10 @@ import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.MyApplicationTheme
 
 /**
- * Hosts the 14 GeckoView web apps (Telegram / Facebook / ... / NotebookLM) in
- * their own OS process (`:webapps`) on their own Gecko profile ([com.example.ui.screens.webapp.WebAppEngine]),
+ * Hosts the 12 GeckoView web apps (Telegram / Facebook / YouTube / TikTok /
+ * Gemini / ChatGPT / Perplexity / AI Studio / Classroom / Meet / Gmail / Grok)
+ * in their own OS process (`:webapps`) on their own Gecko profile
+ * ([com.example.ui.screens.webapp.WebAppEngine]),
  * so the in-app browser's "Clear Browsing Data" (a global wipe of the
  * main-process default profile) can never log the web apps out. The process is
  * pinned by the per-process keep-alive foreground service when the screen is

@@ -16,7 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.service.AssistantOverlayController
 import com.example.service.AssistantOverlayService
+import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
+import com.example.ui.components.BackupRestoreCard
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.theme.AppCornerRadius
@@ -43,7 +45,7 @@ private val ASSISTANT_ACTIONS = listOf(
 )
 
 @Composable
-fun AssistantSettingsScreen() {
+fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
     val context = LocalContext.current
     var running by remember { mutableStateOf(AssistantOverlayService.isRunning()) }
     var overlayGranted by remember {
@@ -72,6 +74,29 @@ fun AssistantSettingsScreen() {
     var showResetConfirm by remember { mutableStateOf(false) }
 
     fun refreshLayout() = AssistantOverlayController.refreshLayout(context)
+
+    fun refreshAssistantSettingsState() {
+        running = AssistantOverlayService.isRunning()
+        overlayGranted = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M ||
+            Settings.canDrawOverlays(context)
+        bubbleSize = AssistantPrefs.bubbleSize(context)
+        bubbleOpacity = AssistantPrefs.bubbleOpacity(context)
+        idleFade = AssistantPrefs.bubbleIdleFade(context)
+        idleDelayMs = AssistantPrefs.bubbleIdleDelayMs(context)
+        idleOpacity = AssistantPrefs.bubbleIdleOpacity(context)
+        panelSize = AssistantPrefs.panelSize(context)
+        opacity = AssistantPrefs.panelOpacity(context)
+        defaultTab = AssistantPrefs.defaultTab(context)
+        snapToEdge = AssistantPrefs.snapToEdge(context)
+        collapseOnCall = AssistantPrefs.collapseOnCall(context)
+        collapseOnScreenOff = AssistantPrefs.collapseOnScreenOff(context)
+        showFavourites = AssistantPrefs.showFavourites(context)
+        showRecent = AssistantPrefs.showRecent(context)
+        actionModes = ASSISTANT_ACTIONS.associate {
+            it.id to AssistantPrefs.actionMode(context, it.id)
+        }
+        refreshLayout()
+    }
 
     Scaffold(
         topBar = {
@@ -333,6 +358,13 @@ fun AssistantSettingsScreen() {
             }
 
             item {
+                BackupRestoreCard(
+                    viewModel = viewModel,
+                    onRestored = { refreshAssistantSettingsState() }
+                )
+            }
+
+            item {
                 SettingsCard(title = "Reset") {
                     OutlinedButton(
                         onClick = { showResetConfirm = true },
@@ -361,23 +393,7 @@ fun AssistantSettingsScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     AssistantPrefs.resetLayout(context)
-                    bubbleSize = AssistantPrefs.bubbleSize(context)
-                    bubbleOpacity = AssistantPrefs.bubbleOpacity(context)
-                    idleFade = AssistantPrefs.bubbleIdleFade(context)
-                    idleDelayMs = AssistantPrefs.bubbleIdleDelayMs(context)
-                    idleOpacity = AssistantPrefs.bubbleIdleOpacity(context)
-                    panelSize = AssistantPrefs.panelSize(context)
-                    opacity = AssistantPrefs.panelOpacity(context)
-                    defaultTab = AssistantPrefs.defaultTab(context)
-                    snapToEdge = AssistantPrefs.snapToEdge(context)
-                    collapseOnCall = AssistantPrefs.collapseOnCall(context)
-                    collapseOnScreenOff = AssistantPrefs.collapseOnScreenOff(context)
-                    showFavourites = AssistantPrefs.showFavourites(context)
-                    showRecent = AssistantPrefs.showRecent(context)
-                    actionModes = ASSISTANT_ACTIONS.associate {
-                        it.id to AssistantPrefs.actionMode(context, it.id)
-                    }
-                    refreshLayout()
+                    refreshAssistantSettingsState()
                     showResetConfirm = false
                 }) { Text("Reset") }
             },

@@ -155,10 +155,8 @@ dependencies {
   implementation(libs.odr)
   // Linux Terminal (PRoot): terminal emulator/view modules + xz rootfs extraction.
   implementation(project(":terminal-view"))
-  implementation(project(":j2me"))
   implementation(project(":Bcore"))
   implementation(libs.xz)
-  testImplementation(project(":dexlib"))
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
