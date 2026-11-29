@@ -89,8 +89,15 @@ import java.io.File
 
 private val externalOpenVnc = androidx.compose.runtime.mutableStateOf(false)
 
+private fun isKnownWebAppTarget(context: Context, appId: String): Boolean {
+    if (com.example.ui.screens.webapp.webAppModule(appId) != null) return true
+    return com.example.ui.screens.webapp.CustomWebApps.isSlotId(appId) &&
+        com.example.ui.screens.webapp.CustomWebApps.forId(context, appId) != null
+}
+
 /** Routes a web-app id (built-in or custom slot) to the right Gecko host intent. */
 private fun buildWebAppLaunchIntent(context: Context, appId: String): Intent? {
+    if (!isKnownWebAppTarget(context, appId)) return null
     val n = com.example.ui.screens.webapp.CustomWebApps.slotIndex(appId)
     return if (n != null) {
         when (n) {
@@ -286,6 +293,12 @@ fun MainAppContent(viewModel: MainViewModel) {
     fun restoredFile(path: String?): File? =
         path?.let { runCatching { File(it) }.getOrNull() }?.takeIf { it.exists() }
 
+    fun restorableAppId(id: String?): String? {
+        if (id == null || !id.startsWith("webapp:")) return id
+        val appId = id.removePrefix("webapp:")
+        return id.takeIf { isKnownWebAppTarget(context, appId) }
+    }
+
     var activeVideoFile by remember { mutableStateOf(restoredFile(viewModel.lastVideoFile.value)) }
     // Playlist of the folder the video was opened from (for prev/next + autoplay
     // + the on-screen playlist in the player). Reset with the active video.
@@ -305,10 +318,11 @@ fun MainAppContent(viewModel: MainViewModel) {
     var editorImageName by remember { mutableStateOf<String?>(null) }
     var immersiveAppId by remember {
         mutableStateOf(
-            viewModel.lastAppId.value?.takeIf {
+            restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "retro", "j2me", "ppsspp", "linuxvm"
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "retro", "ppsspp", "linuxvm",
+                    "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
         )
@@ -392,11 +406,16 @@ fun MainAppContent(viewModel: MainViewModel) {
     val restoredWebAppId = remember {
         viewModel.lastAppId.value?.takeIf { it.startsWith("geckowebapp:") }
             ?.removePrefix("geckowebapp:")
+            ?.takeIf { isKnownWebAppTarget(context, it) }
     }
     LaunchedEffect(Unit) {
         restoredWebAppId?.let { id ->
-            val intent = buildWebAppLaunchIntent(context, id)
-            if (intent != null) runCatching { context.startActivity(intent) }
+            buildWebAppLaunchIntent(context, id)?.let { intent ->
+                runCatching { context.startActivity(intent) }
+            }
+        }
+        if (viewModel.lastAppId.value?.startsWith("geckowebapp:") == true && restoredWebAppId == null) {
+            viewModel.setLastAppId(null)
         }
     }
 
@@ -457,7 +476,7 @@ fun MainAppContent(viewModel: MainViewModel) {
 
     val shadeBlockedRoutes = listOf(
         "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
-        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro", "j2me", "ppsspp"
+        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro", "ppsspp"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
             !activeCallState.hasActiveCall &&
@@ -944,7 +963,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                         viewModel = viewModel,
                         onGameplayChanged = { retroPlaying = it }
                     )
-                    "j2me" -> com.example.ui.screens.j2me.J2meScreen(viewModel = viewModel)
                     "ppsspp" -> com.example.ui.screens.ppsspp.PpssppScreen(
                         viewModel = viewModel,
                         onGameplayChanged = { ppssppPlaying = it }
@@ -1013,7 +1031,9 @@ fun MainAppContent(viewModel: MainViewModel) {
                         onClose = { immersiveAppId = null }
                     )
                     "settings" -> SettingsScreen(viewModel = viewModel)
-                    "assistantsettings" -> com.example.ui.screens.assistant.AssistantSettingsScreen()
+                    "assistantsettings" -> com.example.ui.screens.assistant.AssistantSettingsScreen(
+                        viewModel = viewModel
+                    )
                     "launchersettings" -> com.example.ui.screens.launchersettings.LauncherSettingsScreen(
                         viewModel = viewModel
                     )
@@ -1149,14 +1169,22 @@ fun MainAppContent(viewModel: MainViewModel) {
                     else -> {
                         val id = immersiveAppId
                         if (id?.startsWith("webapp:") == true) {
-                            val mod = com.example.ui.screens.webapp.webAppModule(
-                                id.removePrefix("webapp:")
-                            )
-                            if (mod != null) {
-                                WebAppScreen(
+                            val appId = id.removePrefix("webapp:")
+                            val mod = com.example.ui.screens.webapp.webAppModule(appId)
+                            when {
+                                mod != null -> WebAppScreen(
                                     appId = mod.id,
                                     onExit = { immersiveAppId = null }
                                 )
+                                isKnownWebAppTarget(context, appId) -> LaunchedEffect(id) {
+                                    buildWebAppLaunchIntent(context, appId)?.let { intent ->
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                    immersiveAppId = null
+                                }
+                                else -> LaunchedEffect(id) {
+                                    immersiveAppId = null
+                                }
                             }
                         }
                     }

@@ -99,22 +99,15 @@ val WEB_APP_MODULES = listOf(
     WebAppModule("telegram", "https://web.telegram.org/a", "Telegram Web", true),
     WebAppModule("facebook", "https://www.facebook.com/", "Facebook", true),
     WebAppModule("youtube", "https://www.youtube.com/", "YouTube", false),
-    WebAppModule("gemini", "https://gemini.google.com/", "Gemini", true),
     WebAppModule("tiktok", "https://www.tiktok.com/", "TikTok", true),
+    WebAppModule("gemini", "https://gemini.google.com/", "Gemini", true),
     WebAppModule("chatgpt", "https://chatgpt.com/", "ChatGPT", true),
     WebAppModule("perplexity", "https://www.perplexity.ai/", "Perplexity", true),
     WebAppModule("aistudio", "https://aistudio.google.com/", "AI Studio", true),
     WebAppModule("classroom", "https://classroom.google.com/", "Google Classroom", true),
     WebAppModule("meet", "https://meet.google.com/", "Google Meet", true),
-    WebAppModule("drive", "https://drive.google.com/", "Google Drive", true),
-    WebAppModule("docs", "https://docs.google.com/", "Google Docs", true),
     WebAppModule("gmail", "https://mail.google.com/", "Gmail", true),
-    WebAppModule("claude", "https://claude.ai/new", "Claude", true),
-    WebAppModule("grok", "https://grok.com/", "Grok", true),
-    WebAppModule("photos", "https://photos.google.com/", "Google Photos", true),
-    WebAppModule("copilot", "https://copilot.microsoft.com/", "Microsoft Copilot", true),
-    WebAppModule("deepseek", "https://chat.deepseek.com/", "DeepSeek", true),
-    WebAppModule("manus", "https://manus.im/", "Manus AI", true)
+    WebAppModule("grok", "https://grok.com/", "Grok", true)
 )
 
 fun webAppModule(id: String): WebAppModule? = WEB_APP_MODULES.firstOrNull { it.id == id }

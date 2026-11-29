@@ -438,6 +438,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putFloat("launcher_scrim", v).apply()
     }
 
+    fun refreshLauncherBackgroundPrefs() {
+        val wallpaper = prefs.getString("launcher_wallpaper", null)?.takeIf { it.isNotBlank() }
+        val mode = if (prefs.getInt("launcher_wallpaper_mode", 0) == 1) 1 else 0
+        val paths = parseWallpaperPaths(prefs.getString("launcher_wallpaper_paths", null))
+            .filter { it.isNotBlank() }
+            .distinct()
+        val interval = prefs.getInt("launcher_slideshow_interval", 60).coerceAtLeast(15)
+        val shuffle = prefs.getBoolean("launcher_slideshow_shuffle", false)
+        val opacity = prefs.getFloat("launcher_bg_opacity", 1f).coerceIn(0.1f, 1f)
+        val scrim = prefs.getFloat("launcher_scrim", LAUNCHER_DEFAULT_SCRIM).coerceIn(0f, 0.85f)
+
+        _launcherWallpaper.value = wallpaper
+        _launcherWallpaperMode.value = mode
+        _launcherWallpaperPaths.value = paths
+        _launcherSlideshowIntervalSec.value = interval
+        _launcherSlideshowShuffle.value = shuffle
+        _launcherBackgroundOpacity.value = opacity
+        _launcherScrim.value = scrim
+
+        prefs.edit()
+            .putString("launcher_wallpaper", wallpaper)
+            .putInt("launcher_wallpaper_mode", mode)
+            .putString("launcher_wallpaper_paths", JSONArray(paths).toString())
+            .putInt("launcher_slideshow_interval", interval)
+            .putBoolean("launcher_slideshow_shuffle", shuffle)
+            .putFloat("launcher_bg_opacity", opacity)
+            .putFloat("launcher_scrim", scrim)
+            .apply()
+    }
+
     // 0 = follow the system 12/24-hour setting, 1 = force 12-hour, 2 = force 24-hour.
     private val _launcherClockFormat = MutableStateFlow(
         prefs.getInt("launcher_clock_format", LAUNCHER_CLOCK_SYSTEM).coerceIn(0, 2)

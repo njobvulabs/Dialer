@@ -14,8 +14,8 @@ import java.io.File
 
 /**
  * Process-wide GeckoRuntime holder for the 12 GeckoView web apps (Telegram,
- * Facebook, YouTube, Gemini, TikTok, ChatGPT,
- * Perplexity, AI Studio).
+ * Facebook, YouTube, TikTok, Gemini, ChatGPT, Perplexity, AI Studio, Classroom,
+ * Meet, Gmail, Grok).
  *
  * The apps run in their OWN OS process (`:webapps`, hosted by
  * [GeckoWebAppActivity]) on their OWN Gecko profile directory, so the in-app

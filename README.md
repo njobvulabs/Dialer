@@ -172,8 +172,8 @@ or text for New Tab, Incognito, Copy Link/Text, Select All, and media-aware down
 Downloads go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
 
 Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Facebook,
-YouTube, Gemini, TikTok, Perplexity, ChatGPT, Claude, Grok, AI Studio, Classroom, Meet, Drive,
-Docs, Gmail, Photos, Microsoft Copilot, DeepSeek, and Manus AI. WhatsApp 1 and 2 use separate
+YouTube, TikTok, Gemini, Perplexity, ChatGPT, Grok, AI Studio, Classroom, Meet, and Gmail.
+WhatsApp 1 and 2 use separate
 OS processes and profiles, so both stay logged in and browser data clears cannot sign them out.
 The other hub web apps share an isolated `:webapps` process with its own profile.
 
@@ -243,9 +243,6 @@ Import `.gb`, `.gbc`, and `.gba` files yourself. It has a custom Compose gamepad
 size, opacity, and offset, portrait gameplay, and a compact ⋮ menu for slots, pause, reset,
 settings, and stop.
 
-**J2ME** uses a vendored runtime for user-imported `.jar` / `.jad` games inside NJ-Dialer. Imports
-are copied to app-private storage and deduplicated. No games, JARs, or JADs are bundled.
-
 **PPSSPP** uses a vendored libretro PPSSPP core for user-imported `.iso`, `.cso`, `.pbp`, and
 `.chd` images. No BIOS, firmware, or game images are bundled. Gameplay is landscape with a custom
 Compose gamepad. PPSSPP uses a separate native library (`libppssppjni.so`) to avoid duplicate
@@ -283,13 +280,13 @@ Floating Assistant; and device admin for optional uninstall protection and doubl
 
 ## Developer notes
 
-- Main modules: `:app`, `:j2me`, `:Bcore`, `:black-reflection`, and `:compiler`.
+- Main modules: `:app`, `:Bcore`, `:black-reflection`, and `:compiler`.
 - App package/namespace is `com.example`; application id is `com.aistudio.phone.dialer.app`.
 - `MainActivity.kt` routes the launcher, Phone surface, and immersive tool screens.
 - Room uses KSP; rebuild after changing entities or DAOs.
 - GeckoView web apps isolate sessions by process and profile. Each process may have only one
   GeckoRuntime.
-- Native emulator/core code is vendored under `app/src/main/cpp`, `j2me`, and related modules.
+- Native emulator/core code is vendored under `app/src/main/cpp` and related modules.
 - R8 settings for release builds are present but have not been runtime-validated on-device.
 - See `AGENTS.md` for detailed maintenance rules and `THIRD_PARTY_NOTICES.md` for source and
   licence notices.

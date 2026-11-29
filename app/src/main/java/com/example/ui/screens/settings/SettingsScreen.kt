@@ -41,15 +41,13 @@ import com.example.ui.components.landscapeContentWidth
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
 
-import com.example.util.AppBackupManager
 import com.example.util.CallScreening
 import com.example.util.KeepAliveTimeout
 import com.example.util.SystemCallHelper
 import android.os.PowerManager
-import com.example.util.copyUriToCache
 import com.example.data.db.AppDatabase
 import com.example.data.repository.AppRepository
-import kotlinx.coroutines.launch
+import com.example.ui.components.BackupRestoreCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +70,6 @@ fun SettingsScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showDeactivateAdminDialog by remember { mutableStateOf(false) }
     var newBlockNumberInput by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
 
     // Extended call features
     val appPrefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
@@ -93,7 +90,6 @@ fun SettingsScreen(
     var showBatteryDialog by remember { mutableStateOf(false) }
     var showKeepAliveDialog by remember { mutableStateOf(false) }
     var showBackupDialog by remember { mutableStateOf(false) }
-    var backupStatus by remember { mutableStateOf("") }
 
     val dynamicColors by viewModel.dynamicColors.collectAsState()
     val amoledBlack by viewModel.amoledBlack.collectAsState()
@@ -104,28 +100,6 @@ fun SettingsScreen(
     val powerManager = remember { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
     var batteryIgnoring by remember { mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName)) }
 
-    val pickBackupLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode != android.app.Activity.RESULT_OK || result.data == null) return@rememberLauncherForActivityResult
-        val uri = result.data!!.clipData?.getItemAt(0)?.uri ?: result.data!!.data ?: return@rememberLauncherForActivityResult
-        val file = copyUriToCache(context, uri, "json") ?: run {
-            Toast.makeText(context, "Could not read backup file", Toast.LENGTH_LONG).show()
-            return@rememberLauncherForActivityResult
-        }
-        scope.launch {
-            backupStatus = "Restoring..."
-            val res = AppBackupManager.import(context, file, repository)
-            backupStatus = if (res != null) {
-                "Restored: ${res.notes} notes, ${res.bookmarks} bookmarks, " +
-                    "${res.history} history, ${res.contacts} contacts, " +
-                    "${res.calendarEvents} calendar events" +
-                    if (res.todos) ", todos" else ""
-            } else "Restore failed - invalid backup file"
-            Toast.makeText(context, backupStatus, Toast.LENGTH_LONG).show()
-        }
-    }
-
     // System Status
     var isDefault by remember { mutableStateOf(SystemCallHelper.isDefaultDialer(context)) }
     val dpm = remember { context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager }
@@ -135,6 +109,24 @@ fun SettingsScreen(
     var isOverlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var assistantRunning by remember { mutableStateOf(AssistantOverlayService.isRunning()) }
     var canWriteSettings by remember { mutableStateOf(Settings.System.canWrite(context)) }
+
+    fun refreshLocalSettingsState() {
+        announceCaller = appPrefs.getBoolean("announce_caller", false)
+        autoRecordCalls = appPrefs.getBoolean("auto_record_calls", false)
+        blockPrivate = appPrefs.getBoolean("block_private_callers", false)
+        blockInternational = appPrefs.getBoolean("block_international", false)
+        silentFirstTime = appPrefs.getBoolean("silent_first_time", false)
+        missedReminderEnabled = appPrefs.getBoolean("missed_reminder_enabled", false)
+        missedReminderInterval = appPrefs.getString("missed_reminder_interval", "10") ?: "10"
+        prefixesDraft = CallScreening.blockedPrefixes(context).sorted().joinToString(", ")
+        batteryIgnoring = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+        isDefault = SystemCallHelper.isDefaultDialer(context)
+        isDeviceAdmin = dpm.isAdminActive(adminComponent)
+        isStorageAccessGranted = Environment.isExternalStorageManager()
+        isOverlayGranted = Settings.canDrawOverlays(context)
+        assistantRunning = AssistantOverlayService.isRunning()
+        canWriteSettings = Settings.System.canWrite(context)
+    }
 
     val adminActivateIntent = remember {
         Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
@@ -162,12 +154,7 @@ fun SettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                isDefault = SystemCallHelper.isDefaultDialer(context)
-                isDeviceAdmin = dpm.isAdminActive(adminComponent)
-                isStorageAccessGranted = Environment.isExternalStorageManager()
-                isOverlayGranted = Settings.canDrawOverlays(context)
-                assistantRunning = AssistantOverlayService.isRunning()
-                canWriteSettings = Settings.System.canWrite(context)
+                refreshLocalSettingsState()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -926,11 +913,11 @@ fun SettingsScreen(
                     HorizontalDivider()
                     ListItem(
                         headlineContent = { Text("Backup & Restore") },
-                        supportingContent = { Text("One file with notes, to-dos, bookmarks, history & settings") },
+                        supportingContent = { Text("ZIP backup with app data, wallpapers, launcher and assistant settings") },
                         leadingContent = { Icon(AppIcons.Backup, contentDescription = null) },
-                        modifier = Modifier.clickable { showBackupDialog = true; backupStatus = "" },
+                        modifier = Modifier.clickable { showBackupDialog = true },
                         trailingContent = {
-                            Button(onClick = { showBackupDialog = true; backupStatus = "" }) {
+                            Button(onClick = { showBackupDialog = true }) {
                                 Text("Open")
                             }
                         }
@@ -1457,40 +1444,19 @@ fun SettingsScreen(
             )
         }
 
-        // Backup & restore dialog
         if (showBackupDialog) {
             AlertDialog(
                 onDismissRequest = { showBackupDialog = false },
                 title = { Text("Backup & Restore") },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Saves notes, to-dos, bookmarks, browser history, contacts, blocked numbers and key settings into one JSON file in Download/NJ-Dialer.")
-                        if (backupStatus.isNotBlank()) {
-                            Text(backupStatus,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
+                    BackupRestoreCard(
+                        viewModel = viewModel,
+                        repository = repository,
+                        onRestored = { refreshLocalSettingsState() }
+                    )
                 },
                 confirmButton = {
-                    Button(onClick = {
-                        scope.launch {
-                            backupStatus = "Backing up..."
-                            val f = AppBackupManager.export(context, repository)
-                            backupStatus = if (f != null) "Saved: ${f.name}" else "Backup failed"
-                            Toast.makeText(context, backupStatus, Toast.LENGTH_LONG).show()
-                        }
-                    }) { Text("Export Now") }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        pickBackupLauncher.launch(
-                            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                                addCategory(Intent.CATEGORY_OPENABLE)
-                                type = "*/*"
-                            }
-                        )
-                    }) { Text("Restore From File") }
+                    TextButton(onClick = { showBackupDialog = false }) { Text("Close") }
                 }
             )
         }

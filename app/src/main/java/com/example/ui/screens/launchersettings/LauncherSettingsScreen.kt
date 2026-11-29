@@ -38,6 +38,7 @@ import com.example.ui.LAUNCHER_LAYOUT_LIST
 import com.example.ui.MainViewModel
 import com.example.ui.components.formatFileSize
 import com.example.ui.components.AppIcons
+import com.example.ui.components.BackupRestoreCard
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.screens.home.decodeSampledBitmap
 import com.example.ui.theme.AppCornerRadius
@@ -721,6 +722,10 @@ fun LauncherSettingsScreen(
                             }
                         }
                     }
+                }
+
+                item {
+                    BackupRestoreCard(viewModel = viewModel)
                 }
 
                 item {

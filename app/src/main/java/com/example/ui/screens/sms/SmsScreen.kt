@@ -663,6 +663,9 @@ private fun MessageThread(
     var simSlot by remember { mutableStateOf(0) }
     var actionFor by remember { mutableStateOf<SmsMessage?>(null) }
     var forwardingMsg by remember { mutableStateOf<SmsMessage?>(null) }
+    var templates by remember { mutableStateOf(SmsTemplates.load(context)) }
+    var showTemplateAdd by remember { mutableStateOf(false) }
+    var templateDraft by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val contactNames = rememberContactNameMap()
     val clipboardManager = LocalClipboardManager.current
@@ -867,7 +870,7 @@ private fun MessageThread(
                                     )
                                 }
                                 Text(
-                                    text = formatTime(msg.date),
+                                    text = formatDateTime(msg.date),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                                 if (isSent && liveStatus != null) {
@@ -904,12 +907,17 @@ private fun MessageThread(
             )
             SimSelectorChip("SIM 1", selected = simSlot == 1) { simSlot = 1 }
             SimSelectorChip("SIM 2", selected = simSlot == 2) { simSlot = 2 }
+            if (templates.isEmpty()) {
+                IconButton(
+                    onClick = { templateDraft = ""; showTemplateAdd = true },
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(AppIcons.Add, contentDescription = "Add template", modifier = Modifier.size(18.dp))
+                }
+            }
         }
 
-        var templates by remember { mutableStateOf(SmsTemplates.load(context)) }
-        var showTemplateAdd by remember { mutableStateOf(false) }
-        var templateDraft by remember { mutableStateOf("") }
-        if (templates.isNotEmpty() || true) {
+        if (templates.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth().landscapeContentWidth().align(Alignment.CenterHorizontally).padding(horizontal = 12.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1907,5 +1915,5 @@ private fun formatDate(ts: Long): String {
     return SimpleDateFormat(format, Locale.getDefault()).format(Date(ts))
 }
 
-private fun formatTime(ts: Long): String =
-    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ts))
+private fun formatDateTime(ts: Long): String =
+    SimpleDateFormat("MMM d HH:mm", Locale.getDefault()).format(Date(ts))
