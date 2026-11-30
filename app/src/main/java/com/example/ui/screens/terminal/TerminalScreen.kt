@@ -77,6 +77,14 @@ fun TerminalScreen(onBack: () -> Unit) {
     var installStatus by remember { mutableStateOf("") }
     var textSize by remember { mutableStateOf(TerminalManager.getTerminalFontSize(context)) }
     var scaleFactor by remember { mutableStateOf(TerminalManager.getTerminalScale(context)) }
+    var resetZoom by remember { mutableStateOf(false) }
+
+    LaunchedEffect(resetZoom) {
+        if (resetZoom) {
+            scaleFactor = 1f
+            resetZoom = false
+        }
+    }
 
     // Sticky modifier keys
     var isCtrlSticky by remember { mutableStateOf(false) }
