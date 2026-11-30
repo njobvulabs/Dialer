@@ -1,5 +1,4 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-import java.io.File
 
 plugins {
   alias(libs.plugins.android.application)
@@ -8,32 +7,10 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
-val generatedPpssppAssetsDir = layout.buildDirectory.get().dir("generated/ppsspp/assets").asFile
-
-val copyPpssppAssets = tasks.register<Copy>("copyPpssppAssets") {
-  from("src/main/cpp/ppsspp/assets") {
-    include("ppge_atlas.zim")
-    include("ppge_atlas.meta")
-    include("compat.ini")
-    include("lang/en_US.ini")
-  }
-  into(File(generatedPpssppAssetsDir, "ppsspp"))
-}
-
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
-  dependsOn(copyPpssppAssets)
-}
-
 android {
   namespace = "com.example"
   compileSdk { version = release(37) }
   ndkVersion = "27.1.12297006"
-
-  sourceSets {
-    getByName("main") {
-      assets.srcDir(generatedPpssppAssetsDir.absolutePath)
-    }
-  }
 
   externalNativeBuild {
     cmake {

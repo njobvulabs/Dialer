@@ -28,7 +28,6 @@
     native <methods>;
 }
 -keep class com.example.ui.screens.retro.RetroNative { *; }
--keep class com.example.ui.screens.ppsspp.PpssppRetroNative { *; }
 -keepclassmembers class * implements android.os.Parcelable {
     public static final android.os.Parcelable$Creator *;
 }
