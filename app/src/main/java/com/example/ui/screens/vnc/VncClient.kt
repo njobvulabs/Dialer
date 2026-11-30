@@ -74,7 +74,8 @@ class VncClient(private val listener: Listener) : Closeable {
                 output = dout
 
                 val serverVersion = negotiateVersion(din, dout)
-                authenticate(din, dout, password)
+                val effectivePassword = if (password.isNotEmpty()) password else "default"
+                authenticate(din, dout, effectivePassword)
                 dout.writeByte(1)
                 dout.flush()
 
