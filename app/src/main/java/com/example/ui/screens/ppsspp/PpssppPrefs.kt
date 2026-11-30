@@ -17,15 +17,16 @@ enum class PpssppPreset(
 ) {
     RECOMMENDED(
         "Recommended",
-        "Balanced software rendering",
+        "Software rendering with adaptive frameskip",
         "JIT",
         "480x272",
         mapOf(
             "ppsspp_backend" to "none",
             "ppsspp_software_rendering" to "enabled",
             "ppsspp_internal_resolution" to "480x272",
-            "ppsspp_frameskip" to "disabled",
-            "ppsspp_auto_frameskip" to "disabled",
+            "ppsspp_frameskip" to "1",
+            "ppsspp_auto_frameskip" to "enabled",
+            "ppsspp_frame_duplication" to "disabled",
             "ppsspp_button_preference" to "Cross",
             "ppsspp_analog_is_circular" to "enabled"
         )
@@ -41,6 +42,7 @@ enum class PpssppPreset(
             "ppsspp_internal_resolution" to "480x272",
             "ppsspp_frameskip" to "disabled",
             "ppsspp_auto_frameskip" to "disabled",
+            "ppsspp_frame_duplication" to "disabled",
             "ppsspp_fast_memory" to "disabled",
             "ppsspp_ignore_bad_memory_access" to "enabled",
             "ppsspp_io_timing_method" to "Host",

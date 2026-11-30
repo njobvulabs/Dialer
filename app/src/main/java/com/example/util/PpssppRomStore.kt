@@ -20,7 +20,14 @@ data class PpssppRom(
 
 object PpssppRomStore {
     private const val MAX_ROM_BYTES = 4L * 1024L * 1024L * 1024L
+    private const val ASSET_VERSION = "1"
     private val EXTENSIONS = setOf("iso", "cso", "pbp", "chd")
+    private val SYSTEM_ASSETS = listOf(
+        "compat.ini",
+        "lang/en_US.ini",
+        "ppge_atlas.zim",
+        "ppge_atlas.meta"
+    )
 
     data class Dirs(
         val root: File,
@@ -42,6 +49,32 @@ object PpssppRomStore {
         listOf(root, roms, saves, states, system, content).forEach { it.mkdirs() }
         return Dirs(root, roms, saves, states, system, content, File(root, "library.json"))
     }
+
+    fun ensureSystemAssets(context: Context): Boolean = runCatching {
+        val base = File(dirs(context).system, "PPSSPP")
+        val marker = File(base, ".nj-assets")
+        base.mkdirs()
+        if (marker.exists() && marker.readText().trim() == ASSET_VERSION &&
+            SYSTEM_ASSETS.all { asset -> File(base, asset).let { it.exists() && it.length() > 0L } }
+        ) {
+            return@runCatching true
+        }
+        SYSTEM_ASSETS.forEach { asset ->
+            val target = File(base, asset)
+            val parent = target.parentFile ?: error("Invalid PPSSPP asset path")
+            parent.mkdirs()
+            val temp = File(parent, "${target.name}.njtmp")
+            context.assets.open("ppsspp/$asset").use { input ->
+                FileOutputStream(temp).use { output ->
+                    input.copyTo(output, 64 * 1024)
+                }
+            }
+            if (target.exists() && !target.delete()) error("Could not replace PPSSPP asset $asset")
+            if (!temp.renameTo(target)) error("Could not install PPSSPP asset $asset")
+        }
+        marker.writeText(ASSET_VERSION)
+        true
+    }.getOrDefault(false)
 
     private fun discardTemp(context: Context, file: File) {
         if (file.exists()) runCatching { RecycleBin.trash(context, file) }

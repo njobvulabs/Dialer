@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdarg>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <mutex>
@@ -23,9 +24,15 @@ struct State {
     std::atomic<ANativeWindow*> window{nullptr};
     std::atomic<unsigned> pixelFormat{RETRO_PIXEL_FORMAT_XRGB8888};
     std::atomic<uint64_t> videoFrames{0};
+    std::atomic<uint64_t> noSurfaceFrames{0};
+    std::atomic<bool> shutdown{false};
+    std::atomic<int> surfaceGeneration{0};
     std::mutex renderMutex;
     std::mutex audioMutex;
     std::mutex optionMutex;
+    std::mutex logMutex;
+    std::ofstream logStream;
+    size_t logBytes = 0;
     std::string systemDir;
     std::string saveDir;
     std::string contentDir;
@@ -60,29 +67,57 @@ std::string jniString(JNIEnv* env, jstring value) {
     return result;
 }
 
+constexpr size_t MAX_LOG_BYTES = 512 * 1024;
+
+void appendRuntimeLog(const std::string& line) {
+    std::lock_guard<std::mutex> lock(g.logMutex);
+    if (!g.logStream.is_open() || g.logBytes >= MAX_LOG_BYTES) return;
+    g.logStream << line << '\n';
+    g.logStream.flush();
+    g.logBytes += line.size() + 1;
+}
+
+void nativeLog(int priority, const char* fmt, ...) {
+    if (!fmt) return;
+    char message[1024];
+    va_list args;
+    va_start(args, fmt);
+    std::vsnprintf(message, sizeof(message), fmt, args);
+    va_end(args);
+    __android_log_write(priority, "NJPPSSPP", message);
+    appendRuntimeLog(std::string("[NJPPSSPP] ") + message);
+}
+
 void coreLogCallback(retro_log_level level, const char* fmt, ...) {
     if (!fmt) return;
     int priority = ANDROID_LOG_INFO;
+    const char* levelName = "INFO";
     switch (level) {
         case RETRO_LOG_DEBUG:
             priority = ANDROID_LOG_DEBUG;
+            levelName = "DEBUG";
             break;
         case RETRO_LOG_INFO:
             priority = ANDROID_LOG_INFO;
             break;
         case RETRO_LOG_WARN:
             priority = ANDROID_LOG_WARN;
+            levelName = "WARN";
             break;
         case RETRO_LOG_ERROR:
             priority = ANDROID_LOG_ERROR;
+            levelName = "ERROR";
             break;
         default:
             break;
     }
+    char message[1024];
     va_list args;
     va_start(args, fmt);
-    __android_log_vprint(priority, "NJPPSSPP", fmt, args);
+    std::vsnprintf(message, sizeof(message), fmt, args);
     va_end(args);
+    __android_log_write(priority, "NJPPSSPP", message);
+    appendRuntimeLog(std::string("[") + levelName + "] " + message);
 }
 
 bool environmentCallback(unsigned command, void* data) {
@@ -122,7 +157,7 @@ bool environmentCallback(unsigned command, void* data) {
             auto it = g.options.find(variable->key);
             if (it == g.options.end()) return false;
             variable->value = it->second.c_str();
-            __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "option %s=%s", variable->key, variable->value);
+            nativeLog(ANDROID_LOG_INFO, "option %s=%s", variable->key, variable->value);
             return true;
         }
         case RETRO_ENVIRONMENT_SET_VARIABLES:
@@ -130,7 +165,10 @@ bool environmentCallback(unsigned command, void* data) {
         case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
         case RETRO_ENVIRONMENT_SET_GEOMETRY:
         case RETRO_ENVIRONMENT_SET_MESSAGE:
+            return true;
         case RETRO_ENVIRONMENT_SHUTDOWN:
+            g.shutdown.store(true);
+            nativeLog(ANDROID_LOG_ERROR, "RETRO_ENVIRONMENT_SHUTDOWN");
             return true;
         case RETRO_ENVIRONMENT_SET_HW_RENDER:
         case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE:
@@ -145,15 +183,18 @@ void videoRefreshCallback(const void* data, unsigned width, unsigned height, siz
     if (!data || width == 0 || height == 0) return;
     ANativeWindow* window = g.window.load();
     if (!window) {
-        if (g.videoFrames.load() == 0) {
-            __android_log_print(ANDROID_LOG_WARN, "NJPPSSPP", "video frame with no surface %ux%u", width, height);
+        const uint64_t missing = ++g.noSurfaceFrames;
+        if (missing == 1u || (missing % 300u) == 0u) {
+            nativeLog(ANDROID_LOG_WARN, "video frame with no surface %ux%u count=%llu", width, height,
+                      static_cast<unsigned long long>(missing));
         }
         return;
     }
+    g.noSurfaceFrames.store(0);
     const uint64_t frame = ++g.videoFrames;
     if (frame == 1 || (frame % 300u) == 0u) {
-        __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "video frame=%llu %ux%u pitch=%zu fmt=%u",
-                            static_cast<unsigned long long>(frame), width, height, pitch, g.pixelFormat.load());
+        nativeLog(ANDROID_LOG_INFO, "video frame=%llu %ux%u pitch=%zu fmt=%u",
+                  static_cast<unsigned long long>(frame), width, height, pitch, g.pixelFormat.load());
     }
     std::lock_guard<std::mutex> lock(g.renderMutex);
     if (g.windowWidth != static_cast<int>(width) || g.windowHeight != static_cast<int>(height)) {
@@ -231,9 +272,10 @@ void ensureCore() {
     retro_set_audio_sample_batch(audioSampleBatchCallback);
     retro_set_input_poll(inputPollCallback);
     retro_set_input_state(inputStateCallback);
+    g.shutdown.store(false);
     retro_init();
     g.initialized = true;
-    __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "retro_init complete");
+    nativeLog(ANDROID_LOG_INFO, "retro_init complete shutdown=%d", g.shutdown.load() ? 1 : 0);
 }
 
 void clearAudio(JNIEnv* env) {
@@ -280,8 +322,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetro
     g.systemDir = jniString(env, systemDir);
     g.saveDir = jniString(env, saveDir);
     g.contentDir = jniString(env, contentDir);
-    __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "paths system=%s save=%s content=%s",
-                        g.systemDir.c_str(), g.saveDir.c_str(), g.contentDir.c_str());
+    nativeLog(ANDROID_LOG_INFO, "paths system=%s save=%s content=%s",
+              g.systemDir.c_str(), g.saveDir.c_str(), g.contentDir.c_str());
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_setOption(JNIEnv* env, jobject, jstring key, jstring value) {
@@ -295,14 +337,62 @@ extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetro
     g.options[name] = jniString(env, value);
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_setSurface(JNIEnv* env, jobject, jobject surface) {
+extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_setLogPath(JNIEnv* env, jobject, jstring path) {
+    std::string resolved = jniString(env, path);
+    bool opened = false;
+    {
+        std::lock_guard<std::mutex> lock(g.logMutex);
+        if (g.logStream.is_open()) g.logStream.close();
+        g.logBytes = 0;
+        if (!resolved.empty()) {
+            g.logStream.open(resolved.c_str(), std::ios::out | std::ios::trunc);
+            opened = g.logStream.is_open();
+        }
+    }
+    g.videoFrames.store(0);
+    g.noSurfaceFrames.store(0);
+    nativeLog(ANDROID_LOG_INFO, "runtime log opened=%d path=%s", opened ? 1 : 0, resolved.c_str());
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_logEvent(JNIEnv* env, jobject, jstring tag, jstring message) {
+    std::string tagText = jniString(env, tag);
+    std::string messageText = jniString(env, message);
+    if (tagText.empty()) tagText = "PpssppScreen";
+    std::replace(messageText.begin(), messageText.end(), '\n', ' ');
+    std::replace(messageText.begin(), messageText.end(), '\r', ' ');
+    appendRuntimeLog("[" + tagText + "] " + messageText);
+    __android_log_print(ANDROID_LOG_INFO, tagText.c_str(), "%s", messageText.c_str());
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_setSurface(JNIEnv* env, jobject, jobject surface, jint generation) {
     ANativeWindow* next = surface ? ANativeWindow_fromSurface(env, surface) : nullptr;
+    if (generation < g.surfaceGeneration.load()) {
+        if (next) ANativeWindow_release(next);
+        nativeLog(ANDROID_LOG_WARN, "ignored stale setSurface generation=%d current=%d", generation, g.surfaceGeneration.load());
+        return;
+    }
     std::lock_guard<std::mutex> lock(g.renderMutex);
     ANativeWindow* previous = g.window.exchange(next);
     if (previous) ANativeWindow_release(previous);
+    g.surfaceGeneration.store(generation);
     g.windowWidth = 0;
     g.windowHeight = 0;
-    __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "setSurface=%d", next != nullptr ? 1 : 0);
+    g.noSurfaceFrames.store(0);
+    nativeLog(ANDROID_LOG_INFO, "setSurface=%d generation=%d", next != nullptr ? 1 : 0, generation);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_clearSurface(JNIEnv*, jobject, jint generation) {
+    if (generation != g.surfaceGeneration.load()) {
+        nativeLog(ANDROID_LOG_WARN, "ignored stale clearSurface generation=%d current=%d", generation, g.surfaceGeneration.load());
+        return;
+    }
+    std::lock_guard<std::mutex> lock(g.renderMutex);
+    ANativeWindow* previous = g.window.exchange(nullptr);
+    if (previous) ANativeWindow_release(previous);
+    g.windowWidth = 0;
+    g.windowHeight = 0;
+    g.noSurfaceFrames.store(0);
+    nativeLog(ANDROID_LOG_INFO, "clearSurface generation=%d", generation);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_setAudioTrack(JNIEnv* env, jobject, jobject track, jint frames, jint mode) {
@@ -336,6 +426,9 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_ui_screens_ppsspp_PpssppR
         retro_unload_game();
         g.loaded = false;
     }
+    g.shutdown.store(false);
+    g.videoFrames.store(0);
+    g.noSurfaceFrames.store(0);
     std::string resolved = jniString(env, path);
     if (resolved.empty()) return JNI_FALSE;
     retro_game_info info{};
@@ -343,10 +436,11 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_ui_screens_ppsspp_PpssppR
     info.data = nullptr;
     info.size = 0;
     info.meta = nullptr;
+    nativeLog(ANDROID_LOG_INFO, "retro_load_game start path=%s", resolved.c_str());
     g.loaded = retro_load_game(&info);
-    __android_log_print(ANDROID_LOG_INFO, "NJPPSSPP", "retro_load_game=%d path=%s",
-                        g.loaded ? 1 : 0, resolved.c_str());
-    return g.loaded ? JNI_TRUE : JNI_FALSE;
+    nativeLog(ANDROID_LOG_INFO, "retro_load_game=%d shutdown=%d path=%s",
+              g.loaded ? 1 : 0, g.shutdown.load() ? 1 : 0, resolved.c_str());
+    return g.loaded && !g.shutdown.load() ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_unload(JNIEnv*) {
@@ -358,11 +452,18 @@ extern "C" JNIEXPORT void JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetro
         retro_deinit();
         g.initialized = false;
     }
+    g.shutdown.store(false);
+    nativeLog(ANDROID_LOG_INFO, "unload complete");
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_com_example_ui_screens_ppsspp_PpssppRetroNative_runFrame(JNIEnv*, jobject) {
-    if (!g.loaded) return JNI_FALSE;
+    if (!g.loaded || g.shutdown.load()) return JNI_FALSE;
     retro_run();
+    if (g.shutdown.load()) {
+        g.loaded = false;
+        nativeLog(ANDROID_LOG_ERROR, "core stopped during retro_run");
+        return JNI_FALSE;
+    }
     return JNI_TRUE;
 }
 
