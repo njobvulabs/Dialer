@@ -7,6 +7,8 @@ import android.content.pm.ActivityInfo
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Environment
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.widget.Toast
@@ -129,27 +131,40 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
 
     val showFpsState = remember { mutableStateOf(showFps) }
     showFpsState.value = showFps
+    val surfaceGenerationCounter = remember { AtomicInteger(0) }
+    val surfaceGenerations = remember { mutableMapOf<Surface, Int>() }
+
+    fun applyNativeSurface(surface: Surface?) {
+        val valid = surface?.takeIf { it.isValid } ?: return
+        val generation = synchronized(surfaceGenerations) {
+            surfaceGenerations[valid] ?: surfaceGenerationCounter.incrementAndGet().also {
+                surfaceGenerations[valid] = it
+            }
+        }
+        runCatching { PpssppRetroNative.setSurface(valid, generation) }
+    }
+
+    fun clearNativeSurface(surface: Surface?) {
+        val generation = synchronized(surfaceGenerations) {
+            if (surface != null) surfaceGenerations.remove(surface) else null
+        } ?: surfaceGenerationCounter.get()
+        runCatching { PpssppRetroNative.clearSurface(generation) }
+    }
 
     val surfaceView = remember(context) {
         SurfaceView(context).apply {
             setZOrderOnTop(false)
             holder.addCallback(object : SurfaceHolder.Callback {
                 override fun surfaceCreated(holder: SurfaceHolder) {
-                    val surface = holder.surface
-                    if (surface != null && surface.isValid) {
-                        runCatching { PpssppRetroNative.setSurface(surface) }
-                    }
+                    applyNativeSurface(holder.surface)
                 }
 
                 override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                    val surface = holder.surface
-                    if (surface != null && surface.isValid) {
-                        runCatching { PpssppRetroNative.setSurface(surface) }
-                    }
+                    applyNativeSurface(holder.surface)
                 }
 
                 override fun surfaceDestroyed(holder: SurfaceHolder) {
-                    runCatching { PpssppRetroNative.setSurface(null) }
+                    clearNativeSurface(holder.surface)
                 }
             })
         }
@@ -230,29 +245,33 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
     fun startEmulationLoop(token: Int, targetFps: Int) {
         val fps = targetFps.coerceIn(1, 120)
         val frameBudgetNs = 1_000_000_000L / fps
-        emuExecutor.execute {
-            var frameCount = 0
-            var lastFpsTime = System.currentTimeMillis()
-            while (token == session.get() && emuActive.get()) {
+        var frameCount = 0
+        var lastFpsTime = System.currentTimeMillis()
+        fun scheduleFrame(): Unit {
+            if (token != session.get() || !emuActive.get()) return
+            emuExecutor.execute {
+                if (token != session.get() || !emuActive.get()) return@execute
                 if (emuPaused.get()) {
                     try {
                         Thread.sleep(25L)
                     } catch (_: InterruptedException) {
-                        break
+                        return@execute
                     }
-                    continue
+                    scheduleFrame()
+                    return@execute
                 }
                 val startNs = System.nanoTime()
                 val ok = runCatching { PpssppRetroNative.runFrame() }.getOrDefault(false)
                 if (!ok) {
                     emuActive.set(false)
+                    PpssppRetroNative.logEvent("PpssppScreen", "runFrame failed; stopping emulation loop")
                     scope.launch(Dispatchers.Main) {
                         if (token == session.get()) {
                             running = false
                             Toast.makeText(context, "Game core stopped unexpectedly", Toast.LENGTH_SHORT).show()
                         }
                     }
-                    break
+                    return@execute
                 }
                 frameCount++
                 if (showFpsState.value) {
@@ -276,12 +295,22 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
                     try {
                         Thread.sleep(sleepMs.coerceAtMost(50L))
                     } catch (_: InterruptedException) {
-                        break
+                        return@execute
                     }
                 } else {
                     Thread.yield()
                 }
+                scheduleFrame()
             }
+        }
+        PpssppRetroNative.logEvent("PpssppScreen", "emulation loop start fps=$fps")
+        scheduleFrame()
+    }
+
+    fun clearInput() {
+        runCatching {
+            PpssppRetroNative.setButtons(0L)
+            PpssppRetroNative.setAnalog(0, 0)
         }
     }
 
@@ -294,15 +323,22 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
         loading = true
         gameMenuOpen = false
         lastInputHex = "0"
+        val crashDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "NJCrash")
+        runCatching {
+            if (!crashDir.exists()) crashDir.mkdirs()
+            PpssppRetroNative.setLogPath(File(crashDir, "ppsspp_${System.currentTimeMillis()}.log").absolutePath)
+        }
+        PpssppRetroNative.logEvent("PpssppScreen", "startRom id=${rom.id} name=${rom.name}")
+        clearInput()
         releaseAudio()
 
         emuExecutor.execute {
-            runCatching {
-                PpssppRetroNative.setButtons(0L)
-                PpssppRetroNative.setAnalog(0, 0)
-            }
+            clearInput()
             val dirs = PpssppRomStore.dirs(context)
+            val assetsReady = PpssppRomStore.ensureSystemAssets(context)
             val runtimeOptions = PpssppPrefs.runtimeOptions(context)
+            PpssppRetroNative.logEvent("PpssppScreen", "system assets ready=$assetsReady")
+            PpssppRetroNative.logEvent("PpssppScreen", "setup start options=${runtimeOptions.size}")
             runCatching {
                 PpssppRetroNative.setPaths(
                     dirs.system.absolutePath,
@@ -314,7 +350,9 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
                 }
                 PpssppRetroNative.init()
             }
+            PpssppRetroNative.logEvent("PpssppScreen", "loadRom start")
             val loaded = runCatching { PpssppRetroNative.loadRom(rom.path) }.getOrDefault(false)
+            PpssppRetroNative.logEvent("PpssppScreen", "loadRom result=$loaded")
             val info = if (loaded) {
                 runCatching { PpssppRetroNative.avInfo() }.getOrDefault(intArrayOf(480, 272, 60, 44100))
             } else {
@@ -375,15 +413,14 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
         activeRom = null
         gameMenuOpen = false
         lastInputHex = "0"
+        PpssppRetroNative.logEvent("PpssppScreen", "stopRom saveSram=$saveSram")
+        clearInput()
         releaseAudio()
         applyGameplaySystemUi(false)
 
         emuExecutor.execute {
             if (token != session.get()) return@execute
-            runCatching {
-                PpssppRetroNative.setButtons(0L)
-                PpssppRetroNative.setAnalog(0, 0)
-            }
+            clearInput()
             if (current != null && saveSram && PpssppPrefs.autoSave(context)) {
                 runCatching {
                     val savesDir = PpssppRomStore.dirs(context).saves
@@ -401,6 +438,7 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
     fun saveState(slot: Int) {
         val rom = activeRom ?: return
         val wasPaused = emuPaused.get()
+        PpssppRetroNative.logEvent("PpssppScreen", "saveState slot=$slot")
         emuPaused.set(true)
         emuExecutor.execute {
             val ok = runCatching {
@@ -415,6 +453,7 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
 
     fun loadState(slot: Int) {
         val rom = activeRom ?: return
+        PpssppRetroNative.logEvent("PpssppScreen", "loadState slot=$slot")
         emuPaused.set(true)
         emuExecutor.execute {
             val ok = runCatching {
@@ -442,15 +481,14 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
             session.incrementAndGet()
             emuActive.set(false)
             emuPaused.set(false)
+            PpssppRetroNative.logEvent("PpssppScreen", "dispose")
+            clearInput()
             releaseAudio()
             applyGameplaySystemUi(false)
             onGameplayChanged(false)
             emuExecutor.execute {
-                runCatching {
-                    PpssppRetroNative.setButtons(0L)
-                    PpssppRetroNative.setAnalog(0, 0)
-                    PpssppRetroNative.unload()
-                }
+                clearInput()
+                runCatching { PpssppRetroNative.unload() }
             }
             emuExecutor.shutdown()
         }
@@ -605,10 +643,7 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
                         AndroidView(
                             factory = { surfaceView },
                             update = { view ->
-                                val valid = view.holder.surface?.takeIf { it.isValid }
-                                if (valid != null) {
-                                    runCatching { PpssppRetroNative.setSurface(valid) }
-                                }
+                                applyNativeSurface(view.holder.surface)
                             },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -662,16 +697,12 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
                         .fillMaxHeight(if (isLandscape) 1f else 0.56f),
                     onButtons = { mask ->
                         lastInputHex = java.lang.Long.toHexString(mask).uppercase()
-                        emuExecutor.execute {
-                            runCatching { PpssppRetroNative.setButtons(mask) }
-                        }
+                        runCatching { PpssppRetroNative.setButtons(mask) }
                     },
                     onAnalog = { x, y ->
                         val sx = x.toInt().coerceIn(-32767, 32767).toShort()
                         val sy = y.toInt().coerceIn(-32767, 32767).toShort()
-                        emuExecutor.execute {
-                            runCatching { PpssppRetroNative.setAnalog(sx, sy) }
-                        }
+                        runCatching { PpssppRetroNative.setAnalog(sx, sy) }
                     }
                 )
 
@@ -695,6 +726,7 @@ fun PpssppScreen(viewModel: MainViewModel, onGameplayChanged: (Boolean) -> Unit)
                                 val nextPaused = !paused
                                 paused = nextPaused
                                 emuPaused.set(nextPaused)
+                                PpssppRetroNative.logEvent("PpssppScreen", "pause=$nextPaused")
                             }
                         )
                         DropdownMenuItem(

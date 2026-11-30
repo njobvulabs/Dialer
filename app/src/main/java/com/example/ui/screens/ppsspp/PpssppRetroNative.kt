@@ -11,7 +11,10 @@ object PpssppRetroNative {
     external fun init()
     external fun setPaths(systemDir: String, saveDir: String, contentDir: String)
     external fun setOption(key: String, value: String?)
-    external fun setSurface(surface: Surface?)
+    external fun setLogPath(path: String)
+    external fun logEvent(tag: String, message: String)
+    external fun setSurface(surface: Surface, generation: Int)
+    external fun clearSurface(generation: Int)
     external fun setAudioTrack(track: AudioTrack?, frames: Int, mode: Int)
     external fun loadRom(path: String): Boolean
     external fun unload()
