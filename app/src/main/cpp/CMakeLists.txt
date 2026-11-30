@@ -19,6 +19,3 @@ add_subdirectory(mgba ${CMAKE_BINARY_DIR}/mgba EXCLUDE_FROM_ALL)
 add_library(njretro SHARED RetroNative.cpp)
 target_include_directories(njretro PRIVATE mgba/src/platform/libretro)
 target_link_libraries(njretro mgba_libretro android log)
-
-set(PPSSPP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ppsspp")
-add_subdirectory(ppsspp-libretro ${CMAKE_BINARY_DIR}/ppsspp-libretro EXCLUDE_FROM_ALL)

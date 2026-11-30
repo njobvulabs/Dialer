@@ -11,20 +11,6 @@ others. The MPL 2.0 license text is included in that directory.
 
 No BIOS images or game ROMs are bundled with this application.
 
-## PPSSPP libretro core
-
-Source: https://github.com/hrydgard/ppsspp
-License: GNU General Public License v2.0 or later (see `app/src/main/cpp/ppsspp/LICENSE.TXT`)
-
-This application includes a modified vendored copy of the PPSSPP libretro core
-under `app/src/main/cpp/ppsspp/`, built as `libppssppjni.so` by
-`app/src/main/cpp/ppsspp-libretro/CMakeLists.txt`. PPSSPP is Copyright (c) 2012-
-2026 PPSSPP Project and contributors. The GPL license text and PSPSDK notice are
-included in `app/src/main/cpp/ppsspp/LICENSE.TXT`.
-
-No PSP firmware, BIOS images, ISOs, CSOs, PBPs, or game ROMs are bundled with
-this application.
-
 ## OpenDocument.core
 
 Source: https://github.com/opendocument-app/OpenDocument.core

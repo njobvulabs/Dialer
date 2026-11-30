@@ -350,11 +350,9 @@ fun MainAppContent(viewModel: MainViewModel) {
 
     var isBrowserFullscreen by remember { mutableStateOf(false) }
     var retroPlaying by remember { mutableStateOf(false) }
-    var ppssppPlaying by remember { mutableStateOf(false) }
 
     fun closeImmersive() {
         retroPlaying = false
-        ppssppPlaying = false
         val returnTo = immersiveReturnId
         if (returnTo != null) {
             immersiveReturnId = null
@@ -471,12 +469,11 @@ fun MainAppContent(viewModel: MainViewModel) {
             immersiveAppId in listOf("web", "browserdownloads") ||
             immersiveAppId?.startsWith("webapp:") == true ||
             isBrowserFullscreen ||
-            (immersiveAppId == "retro" && retroPlaying) ||
-            (immersiveAppId == "ppsspp" && ppssppPlaying)
+            (immersiveAppId == "retro" && retroPlaying)
 
     val shadeBlockedRoutes = listOf(
         "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
-        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro", "ppsspp"
+        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
             !activeCallState.hasActiveCall &&
@@ -806,8 +803,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         val edgeToEdgeImmersive =
             immersiveAppId == "camera" ||
                 (immersiveAppId == "gallery" && galleryViewerOpen) ||
-                (immersiveAppId == "retro" && retroPlaying) ||
-                (immersiveAppId == "ppsspp" && ppssppPlaying)
+                (immersiveAppId == "retro" && retroPlaying)
         Scaffold(
         ) { innerPadding ->
             // imePadding shrinks the immersive web content (GeckoView/WebView)
@@ -962,10 +958,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "retro" -> com.example.ui.screens.retro.RetroScreen(
                         viewModel = viewModel,
                         onGameplayChanged = { retroPlaying = it }
-                    )
-                    "ppsspp" -> com.example.ui.screens.ppsspp.PpssppScreen(
-                        viewModel = viewModel,
-                        onGameplayChanged = { ppssppPlaying = it }
                     )
                     "ocr" -> com.example.ui.screens.ocr.OcrScreen(
                         onClose = ::closeImmersive,

@@ -243,12 +243,6 @@ Import `.gb`, `.gbc`, and `.gba` files yourself. It has a custom Compose gamepad
 size, opacity, and offset, portrait gameplay, and a compact ⋮ menu for slots, pause, reset,
 settings, and stop.
 
-**PPSSPP** uses a vendored libretro PPSSPP core for user-imported `.iso`, `.cso`, `.pbp`, and
-`.chd` images. No BIOS, firmware, or game images are bundled. Gameplay is landscape with a custom
-Compose gamepad. PPSSPP uses a separate native library (`libppssppjni.so`) to avoid duplicate
-libretro symbols. It defaults to software rendering for reliability. On-device verified: PSP
-games play.
-
 **Terminal** runs a Debian aarch64 rootfs through proot, fully offline after first install. It has
 a root prompt with `apt`/`dpkg`, Google DNS, multi-tab support, pinch zoom, extra keys, and a
 long-press Copy/Paste menu. Terminal settings live in the ⋮ menu. The terminal is always dark, and
