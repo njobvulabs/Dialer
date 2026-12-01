@@ -1643,25 +1643,35 @@ const val LAUNCHER_QS_MAX_TILES = 12
 
 val LAUNCHER_QS_DEFAULT_TILES = listOf(
     "flashlight",
+    "hotspot",
+    "airplane_mode",
     "rotation",
+    "dark_theme",
+    "screenshot",
+    "vibrate",
+    "do_not_disturb",
+    "screen_recorder",
+    "power_boost",
+    "ultra_power_saver",
+    "system:location"
+)
+
+val LAUNCHER_QS_KNOWN_TILES = LAUNCHER_QS_DEFAULT_TILES + listOf(
     "system:settings",
     "system:sim",
     "system:clock",
     "wifi",
     "bluetooth",
     "data",
-    "hotspot",
     "sound",
-    "display"
-)
-
-val LAUNCHER_QS_KNOWN_TILES = LAUNCHER_QS_DEFAULT_TILES + listOf(
+    "display",
     "system:battery",
-    "system:location",
     "system:accessibility",
     "system:apps",
     "system:date",
-    "system:developer"
+    "system:developer",
+    "extra_dim",
+    "screen_cast"
 )
 
 /**

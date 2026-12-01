@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -155,6 +156,93 @@ object SystemShortcuts {
         ).show()
     }
 
+    fun toggleAirplaneMode(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val intent = Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(context, "Airplane mode settings not available", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        val newValue = if (isAirplaneModeEnabled(context)) 0 else 1
+        try {
+            Settings.System.putInt(
+                context.contentResolver,
+                Settings.System.AIRPLANE_MODE_ON,
+                newValue
+            )
+            val intent = Intent(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+            intent.putExtra("state", newValue == 1)
+            context.sendBroadcast(intent)
+            Toast.makeText(
+                context,
+                "Airplane mode: ${if (newValue == 1) "On" else "Off"}",
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (e: Exception) {
+            Toast.makeText(context, "Cannot toggle airplane mode", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun isAirplaneModeEnabled(context: Context): Boolean {
+        return try {
+            Settings.System.getInt(context.contentResolver, Settings.System.AIRPLANE_MODE_ON) == 1
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun toggleVibrate(context: Context) {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (audio == null) {
+            Toast.makeText(context, "Vibrate not available", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val target = if (audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE) {
+            AudioManager.RINGER_MODE_NORMAL
+        } else {
+            AudioManager.RINGER_MODE_VIBRATE
+        }
+        try {
+            audio.ringerMode = target
+            Toast.makeText(
+                context,
+                "Vibrate: ${if (target == AudioManager.RINGER_MODE_VIBRATE) "On" else "Off"}",
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (e: Exception) {
+            Toast.makeText(context, "Cannot toggle vibrate", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun isVibrateOn(context: Context): Boolean {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return try {
+            audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun takeScreenshot(context: Context) {
+        Toast.makeText(
+            context,
+            "Use the power + volume down buttons to screenshot",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    fun toggleDarkTheme(context: Context) {
+        Toast.makeText(
+            context,
+            "Use Settings → Appearance to change theme",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
     private fun launchInstalledApp(
         context: Context,
         title: String,
@@ -219,6 +307,20 @@ object SystemShortcuts {
             "system:display" -> launchSettings(context, Settings.ACTION_DISPLAY_SETTINGS)
             "system:sound" -> launchSettings(context, Settings.ACTION_SOUND_SETTINGS)
             "system:rotation" -> toggleScreenRotation(context)
+            "airplane_mode" -> toggleAirplaneMode(context)
+            "dark_theme" -> toggleDarkTheme(context)
+            "screenshot" -> takeScreenshot(context)
+            "vibrate" -> toggleVibrate(context)
+            "do_not_disturb" -> launchSettings(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            "screen_recorder" -> launchInstalledApp(
+                context, "Screen Recorder",
+                listOf("com.android.desktoprecorder", "com.transsion.screenrecorder"),
+                listOf("screen recorder", "recorder")
+            )
+            "power_boost" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
+            "ultra_power_saver" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
+            "extra_dim" -> launchSettings(context, Settings.ACTION_DISPLAY_SETTINGS)
+            "screen_cast" -> launchSettings(context, Settings.ACTION_CAST_SETTINGS)
             "system:apps" -> launchSettings(context, Settings.ACTION_APPLICATION_SETTINGS)
             "system:play" -> launchInstalledApp(
                 context, "Google Play Store",

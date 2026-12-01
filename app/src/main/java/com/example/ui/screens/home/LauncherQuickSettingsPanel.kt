@@ -70,6 +70,7 @@ import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.screens.sys.SystemShortcuts
 import com.example.ui.theme.AppCornerRadius
+import com.example.ui.theme.AppThemeMode
 import kotlin.math.roundToInt
 
 private enum class TileKind { TOGGLE, SHORTCUT }
@@ -88,18 +89,28 @@ private data class QuickTile(
 
 private val QUICK_TILES = listOf(
     QuickTile("flashlight", "Flashlight", AppIcons.FlashOn, TileKind.TOGGLE),
+    QuickTile("hotspot", "Hotspot", AppIcons.WifiTethering, TileKind.TOGGLE),
+    QuickTile("airplane_mode", "Airplane Mode", AppIcons.FlightTakeoff, TileKind.TOGGLE),
     QuickTile("rotation", "Auto-rotate", AppIcons.ScreenRotation, TileKind.TOGGLE),
+    QuickTile("dark_theme", "Dark Theme", AppIcons.DarkMode, TileKind.TOGGLE),
+    QuickTile("screenshot", "Screenshot", AppIcons.Screenshot, TileKind.SHORTCUT),
+    QuickTile("vibrate", "Vibrate", AppIcons.Vibration, TileKind.TOGGLE),
+    QuickTile("do_not_disturb", "Do Not Disturb", AppIcons.DoNotDisturb, TileKind.TOGGLE),
+    QuickTile("screen_recorder", "Screen Recorder", AppIcons.ScreenRecorder, TileKind.SHORTCUT),
+    QuickTile("power_boost", "Power Boost", AppIcons.PowerBoost, TileKind.SHORTCUT),
+    QuickTile("ultra_power_saver", "Ultra Power Saver", AppIcons.UltraPowerSaver, TileKind.TOGGLE),
+    QuickTile("system:location", "Location", AppIcons.LocationOn, TileKind.SHORTCUT),
+    QuickTile("extra_dim", "Extra dim", AppIcons.ExtraDim, TileKind.TOGGLE),
+    QuickTile("screen_cast", "Screen Cast", AppIcons.ScreenCast, TileKind.SHORTCUT),
     QuickTile("system:settings", "Phone Settings", AppIcons.Settings, TileKind.SHORTCUT),
     QuickTile("system:sim", "SIM Card Manager", AppIcons.SimCard, TileKind.SHORTCUT),
     QuickTile("system:clock", "Clock", AppIcons.AccessTime, TileKind.SHORTCUT),
     QuickTile("wifi", "Wi-Fi", AppIcons.Wifi, TileKind.SHORTCUT),
     QuickTile("bluetooth", "Bluetooth", AppIcons.Bluetooth, TileKind.SHORTCUT),
     QuickTile("data", "Mobile data", AppIcons.NetworkCheck, TileKind.SHORTCUT),
-    QuickTile("hotspot", "Hotspot", AppIcons.WifiTethering, TileKind.SHORTCUT),
     QuickTile("sound", "Sound", AppIcons.VolumeUp, TileKind.SHORTCUT),
     QuickTile("display", "Display", AppIcons.Brightness6, TileKind.SHORTCUT),
     QuickTile("system:battery", "Battery", AppIcons.BatteryChargingFull, TileKind.SHORTCUT),
-    QuickTile("system:location", "Location", AppIcons.LocationOn, TileKind.SHORTCUT),
     QuickTile("system:accessibility", "Accessibility", AppIcons.Accessibility, TileKind.SHORTCUT),
     QuickTile("system:apps", "Apps", AppIcons.Apps, TileKind.SHORTCUT),
     QuickTile("system:date", "Date & time", AppIcons.CalendarToday, TileKind.SHORTCUT),
@@ -147,6 +158,14 @@ private fun readSystemBrightness(context: Context): Float {
     return (value / 255f).coerceIn(0.01f, 1f)
 }
 
+private fun isDndOn(context: Context): Boolean {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        ?: return false
+    return runCatching {
+        manager.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+    }.getOrDefault(false)
+}
+
 private fun isAutoBrightness(context: Context): Boolean = runCatching {
     Settings.System.getInt(
         context.contentResolver,
@@ -185,6 +204,7 @@ fun LauncherQuickSettingsPanel(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val visibleTileIds by viewModel.launcherQsTiles.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
 
     var torchOn by remember { mutableStateOf(LauncherTorchState.on) }
     var torchSupported by remember { mutableStateOf(true) }
@@ -195,6 +215,11 @@ fun LauncherQuickSettingsPanel(
     var bluetoothState by remember { mutableStateOf(readBluetoothState(context)) }
     var brightness by remember { mutableStateOf(readSystemBrightness(context)) }
     var autoBrightness by remember { mutableStateOf(isAutoBrightness(context)) }
+    var airplaneMode by remember { mutableStateOf(SystemShortcuts.isAirplaneModeEnabled(context)) }
+    var vibrateOn by remember { mutableStateOf(SystemShortcuts.isVibrateOn(context)) }
+    var dndOn by remember { mutableStateOf(isDndOn(context)) }
+    var ultraPowerSaver by remember { mutableStateOf(false) }
+    var extraDim by remember { mutableStateOf(false) }
     var originalWindowBrightness by remember { mutableStateOf<Float?>(null) }
     var showEditor by remember { mutableStateOf(false) }
 
@@ -215,6 +240,9 @@ fun LauncherQuickSettingsPanel(
         wifiState = readWifiState(context)
         bluetoothState = readBluetoothState(context)
         autoBrightness = isAutoBrightness(context)
+        airplaneMode = SystemShortcuts.isAirplaneModeEnabled(context)
+        vibrateOn = SystemShortcuts.isVibrateOn(context)
+        dndOn = isDndOn(context)
         if (originalWindowBrightness == null) brightness = readSystemBrightness(context)
     }
 
@@ -297,10 +325,39 @@ fun LauncherQuickSettingsPanel(
         }.onFailure { Toast.makeText(context, "Settings not available", Toast.LENGTH_SHORT).show() }
     }
 
+    fun toggleAirplaneMode() {
+        SystemShortcuts.toggleAirplaneMode(context)
+        airplaneMode = SystemShortcuts.isAirplaneModeEnabled(context)
+    }
+
+    fun toggleVibrate() {
+        SystemShortcuts.toggleVibrate(context)
+        vibrateOn = SystemShortcuts.isVibrateOn(context)
+    }
+
+    fun toggleDarkTheme() {
+        val next = if (viewModel.themeMode.value == AppThemeMode.DARK) {
+            AppThemeMode.LIGHT
+        } else {
+            AppThemeMode.DARK
+        }
+        viewModel.setThemeMode(next)
+    }
+
     fun performTile(id: String) {
         when (id) {
             "flashlight" -> toggleTorch()
             "rotation" -> toggleRotation()
+            "airplane_mode" -> toggleAirplaneMode()
+            "dark_theme" -> toggleDarkTheme()
+            "screenshot" -> SystemShortcuts.takeScreenshot(context)
+            "vibrate" -> toggleVibrate()
+            "do_not_disturb" -> SystemShortcuts.launch(context, "do_not_disturb")
+            "screen_recorder" -> SystemShortcuts.launch(context, "screen_recorder")
+            "power_boost" -> SystemShortcuts.launch(context, "power_boost")
+            "ultra_power_saver" -> SystemShortcuts.launch(context, "ultra_power_saver")
+            "extra_dim" -> SystemShortcuts.launch(context, "extra_dim")
+            "screen_cast" -> SystemShortcuts.launch(context, "screen_cast")
             "wifi" -> SystemShortcuts.launch(context, "system:wifi")
             "bluetooth" -> {
                 if (!hasBluetoothAccess(context)) {
@@ -481,6 +538,12 @@ fun LauncherQuickSettingsPanel(
                                     autoRotate -> "On"
                                     else -> "Off"
                                 }
+                                "airplane_mode" -> airplaneMode to if (airplaneMode) "On" else "Off"
+                                "dark_theme" -> (themeMode == AppThemeMode.DARK) to if (themeMode == AppThemeMode.DARK) "On" else "Off"
+                                "vibrate" -> vibrateOn to if (vibrateOn) "On" else "Off"
+                                "do_not_disturb" -> dndOn to if (dndOn) "On" else "Off"
+                                "ultra_power_saver" -> ultraPowerSaver to if (ultraPowerSaver) "On" else "Off"
+                                "extra_dim" -> extraDim to if (extraDim) "On" else "Off"
                                 "wifi" -> false to wifiState
                                 "bluetooth" -> false to bluetoothState
                                 else -> false to "Open"
