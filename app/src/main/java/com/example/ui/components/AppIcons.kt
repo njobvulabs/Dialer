@@ -284,4 +284,12 @@ object AppIcons {
     val WifiTethering = Icons.Filled.WifiTethering
     val ZoomIn = Icons.Filled.ZoomIn
     val ZoomOut = Icons.Filled.ZoomOut
+    val FlightTakeoff = Icons.Filled.FlightTakeoff
+    val DoNotDisturb = Icons.Filled.DoNotDisturb
+    val ScreenCast = Icons.Filled.CastConnected
+    val ScreenRecorder = Icons.Filled.Videocam
+    val Screenshot = Icons.Filled.Screenshot
+    val PowerBoost = Icons.Filled.Bolt
+    val ExtraDim = Icons.Filled.BrightnessAuto
+    val UltraPowerSaver = Icons.Filled.BatterySaver
 }
