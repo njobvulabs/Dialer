@@ -64,6 +64,8 @@ import com.example.ui.screens.media.VideoPlayerScreen
 import com.example.ui.screens.media.VideoTabScreen
 import com.example.ui.screens.notes.NotesScreen
 import com.example.ui.screens.samba.SambaScreen
+import com.example.ui.screens.sandbox.SandboxActions
+import com.example.ui.screens.sandbox.SandboxLaunchRoute
 import com.example.ui.screens.sandbox.SandboxScreen
 import com.example.ui.screens.settings.SettingsScreen
 import com.example.ui.screens.sys.SysScreen
@@ -86,6 +88,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import java.io.File
+import top.niunaijun.blackbox.BlackBoxCore
 
 private val externalOpenVnc = androidx.compose.runtime.mutableStateOf(false)
 
@@ -294,9 +297,40 @@ fun MainAppContent(viewModel: MainViewModel) {
         path?.let { runCatching { File(it) }.getOrNull() }?.takeIf { it.exists() }
 
     fun restorableAppId(id: String?): String? {
-        if (id == null || !id.startsWith("webapp:")) return id
+        if (id == null) return null
+        if (id.startsWith("sandbox:")) return null
+        if (!id.startsWith("webapp:")) return id
         val appId = id.removePrefix("webapp:")
         return id.takeIf { isKnownWebAppTarget(context, appId) }
+    }
+
+    var pendingSandboxLaunch by remember { mutableStateOf<Pair<Int, String>?>(null) }
+
+    fun launchSandboxApp(packageName: String, userId: Int) {
+        if (SandboxActions.needsAllFilesAccessPrompt() && !SandboxActions.hasAllFilesAccess()) {
+            pendingSandboxLaunch = userId to packageName
+            android.widget.Toast.makeText(
+                context,
+                SandboxActions.allFilesAccessMessage(),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            runCatching { BlackBoxCore.get().requestAllFilesAccess(this@MainActivity) }
+            return
+        }
+        pendingSandboxLaunch = null
+        lifecycleScope.launch {
+            val label = runCatching {
+                SandboxActions.loadApp(context, packageName, userId)?.label
+            }.getOrNull().takeUnless { it.isNullOrBlank() } ?: packageName
+            val result = SandboxActions.launch(packageName, label, userId)
+            if (!result.ok) {
+                android.widget.Toast.makeText(context, result.message, android.widget.Toast.LENGTH_LONG).show()
+            }
+            if (result.needsAllFilesAccess) {
+                pendingSandboxLaunch = userId to packageName
+                runCatching { BlackBoxCore.get().requestAllFilesAccess(this@MainActivity) }
+            }
+        }
     }
 
     var activeVideoFile by remember { mutableStateOf(restoredFile(viewModel.lastVideoFile.value)) }
@@ -524,6 +558,11 @@ fun MainAppContent(viewModel: MainViewModel) {
                 viewModel.syncSystemCallLog()
                 viewModel.refreshDeviceContacts()
                 viewModel.refreshSmsUnread()
+                pendingSandboxLaunch?.let { pending ->
+                    if (!SandboxActions.needsAllFilesAccessPrompt() || SandboxActions.hasAllFilesAccess()) {
+                        launchSandboxApp(pending.second, pending.first)
+                    }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -1275,12 +1314,12 @@ fun MainAppContent(viewModel: MainViewModel) {
                             context.startActivity(GeckoWebActivity2.intent(context))
                         }
                         else -> {
-                            if (com.example.ui.screens.webapp.webAppModule(id) != null) {
-                                launchWebApp(id)
-                            } else if (com.example.ui.screens.webapp.CustomWebApps.isSlotId(id)) {
-                                launchCustomWebApp(id)
-                            } else {
-                                immersiveAppId = id
+                            val sandboxTarget = SandboxLaunchRoute.parse(id)
+                            when {
+                                sandboxTarget != null -> launchSandboxApp(sandboxTarget.second, sandboxTarget.first)
+                                com.example.ui.screens.webapp.webAppModule(id) != null -> launchWebApp(id)
+                                com.example.ui.screens.webapp.CustomWebApps.isSlotId(id) -> launchCustomWebApp(id)
+                                else -> immersiveAppId = id
                             }
                         }
                     }

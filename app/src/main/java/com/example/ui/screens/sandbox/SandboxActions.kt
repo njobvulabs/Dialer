@@ -76,6 +76,23 @@ data class SandboxActionResult(
     val needsAllFilesAccess: Boolean = false
 )
 
+object SandboxLaunchRoute {
+    private const val PREFIX = "sandbox:"
+
+    fun id(userId: Int, packageName: String): String = "$PREFIX$userId:$packageName"
+
+    fun parse(id: String): Pair<Int, String>? {
+        if (!id.startsWith(PREFIX)) return null
+        val rest = id.removePrefix(PREFIX)
+        val separator = rest.indexOf(':')
+        if (separator <= 0) return null
+        val userId = rest.substring(0, separator).toIntOrNull() ?: return null
+        val packageName = rest.substring(separator + 1)
+        if (userId < 0 || packageName.isBlank()) return null
+        return userId to packageName
+    }
+}
+
 data class SandboxInstallResult(
     val ok: Boolean,
     val message: String,
