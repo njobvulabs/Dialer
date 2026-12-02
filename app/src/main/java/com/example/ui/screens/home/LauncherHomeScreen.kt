@@ -53,6 +53,10 @@ import com.example.service.AudioEngine
 import com.example.ui.components.AppSearchField
 import com.example.ui.screens.apps.AppItem
 import com.example.ui.screens.apps.LAUNCHER_SECTIONS
+import com.example.ui.screens.sandbox.SandboxActions
+import com.example.ui.screens.sandbox.SandboxApp
+import com.example.ui.screens.sandbox.SandboxLaunchRoute
+import com.example.ui.screens.sandbox.SandboxPrefs
 import com.example.ui.screens.webapp.CustomWebApps
 import com.example.ui.theme.AppCornerRadius
 import com.example.util.ContactNumbers
@@ -138,21 +142,40 @@ fun LauncherHomeScreen(
         }
     }
 
+    val sandboxUserId = remember(context) { SandboxPrefs.selectedUser(context) }
+    val sandboxApps by produceState(emptyList<SandboxApp>(), context, sandboxUserId) {
+        value = runCatching { SandboxActions.loadApps(context, sandboxUserId) }.getOrDefault(emptyList())
+    }
+    val sandboxItems = remember(sandboxApps) {
+        sandboxApps.map { app ->
+            AppItem(
+                id = SandboxLaunchRoute.id(app.userId, app.packageName),
+                title = app.label.ifBlank { app.packageName },
+                icon = AppIcons.Android,
+                description = app.version.ifBlank { app.packageName },
+                keywords = "sandbox,virtual,apk,${app.packageName}",
+                section = "Sandbox apps"
+            )
+        }
+    }
+
     val customWebApps = remember { CustomWebApps.list(context) }
 
     // Filter first, THEN group, so a section header never shows with no tiles.
-    val sections = remember(query, launcherSearchAll, installedApps) {
+    val sections = remember(query, launcherSearchAll, installedApps, customWebApps, sandboxItems) {
         val q = query.trim()
         if (q.isEmpty()) {
-            LAUNCHER_SECTIONS.map { (name, items) ->
+            val merged = LAUNCHER_SECTIONS.map { (name, items) ->
                 name to (if (name == "Web apps") items + customWebApps.map { CustomWebApps.toAppItem(it) } else items)
+            }.toMutableList()
+            if (sandboxItems.isNotEmpty()) {
+                val emulators = merged.indexOfFirst { it.first == "Emulators" }
+                val insertAt = if (emulators >= 0) emulators + 1 else merged.size
+                merged.add(insertAt, "Sandbox apps" to sandboxItems)
             }
+            merged
         } else {
-            val baseList = if (launcherSearchAll) {
-                LAUNCHER_SECTIONS.flatMap { it.second }
-            } else {
-                LAUNCHER_SECTIONS.flatMap { it.second }
-            }
+            val baseList = LAUNCHER_SECTIONS.flatMap { it.second } + sandboxItems
             val matchedBuiltIn = baseList.filter { item ->
                 item.title.contains(q, ignoreCase = true) ||
                     item.description.contains(q, ignoreCase = true) ||
@@ -183,11 +206,11 @@ fun LauncherHomeScreen(
         }
     }
     val anyResults = sections.isNotEmpty() || query.trim().isEmpty()
-    val allItems = remember { LAUNCHER_SECTIONS.flatMap { it.second } }
-    val pinnedItems = remember(pinnedIds) {
+    val allItems = remember(sandboxItems) { LAUNCHER_SECTIONS.flatMap { it.second } + sandboxItems }
+    val pinnedItems = remember(pinnedIds, allItems) {
         pinnedIds.mapNotNull { id -> allItems.firstOrNull { it.id == id } }
     }
-    val recentItems = remember(recentIds) {
+    val recentItems = remember(recentIds, allItems) {
         recentIds.mapNotNull { id -> allItems.firstOrNull { it.id == id } }
     }
     val favorites = remember(favoriteContacts) { favoriteContacts.take(12) }
