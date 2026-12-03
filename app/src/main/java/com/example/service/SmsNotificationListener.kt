@@ -9,8 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.media.AudioManager
-import android.media.Ringtone
-import android.media.RingtoneManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -57,7 +56,7 @@ class SmsNotificationListener : NotificationListenerService() {
 
         // Only one incoming ringtone plays at a time; a new SMS stops the previous one.
         @Volatile
-        private var previousRingtone: Ringtone? = null
+        private var previousMediaPlayer: MediaPlayer? = null
 
         /** Whether an audible incoming-SMS ringtone should play. Default on. */
         fun shouldPlayRingtone(context: Context): Boolean {
@@ -202,17 +201,27 @@ class SmsNotificationListener : NotificationListenerService() {
 
         // Play the bundled SMS tone for incoming SMS (default on; silenced when
         // the ringer is in silent mode). Only bundled tones are used — no system
-        // default ringtone is played.
+        // default ringtone is played. Uses MediaPlayer + audio focus so the tone
+        // is audible even when the listener service is in the background.
         if (shouldPlayRingtone(this)) {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             if (am.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                val uri = Uri.parse(
-                    "android.resource://${packageName}/raw/${R.raw.sms_tone_fav}"
-                )
-                previousRingtone?.stop()
-                val ringtone = RingtoneManager.getRingtone(this, uri)
-                previousRingtone = ringtone
-                ringtone.play()
+                previousMediaPlayer?.release()
+                previousMediaPlayer = MediaPlayer.create(this, R.raw.sms_tone_fav)
+                    .apply {
+                        setOnCompletionListener { mp ->
+                            mp.release()
+                            previousMediaPlayer = null
+                            am.abandonAudioFocus(null)
+                        }
+                    }
+                val focus = am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                if (focus == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                    previousMediaPlayer?.start()
+                } else {
+                    previousMediaPlayer?.release()
+                    previousMediaPlayer = null
+                }
             }
         }
 
