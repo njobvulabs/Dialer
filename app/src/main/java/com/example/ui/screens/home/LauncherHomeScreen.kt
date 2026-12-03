@@ -53,7 +53,6 @@ import com.example.service.AudioEngine
 import com.example.ui.components.AppSearchField
 import com.example.ui.screens.apps.AppItem
 import com.example.ui.screens.apps.LAUNCHER_SECTIONS
-import com.example.ui.screens.sandbox.SandboxActions
 import com.example.ui.screens.sandbox.SandboxApp
 import com.example.ui.screens.sandbox.SandboxLaunchRoute
 import com.example.ui.screens.sandbox.SandboxPrefs
@@ -143,8 +142,13 @@ fun LauncherHomeScreen(
     }
 
     val sandboxUserId = remember(context) { SandboxPrefs.selectedUser(context) }
-    val sandboxApps by produceState(emptyList<SandboxApp>(), context, sandboxUserId) {
-        value = runCatching { SandboxActions.loadApps(context, sandboxUserId) }.getOrDefault(emptyList())
+    val sandboxApps by viewModel.sandboxApps.collectAsState()
+    // Load sandbox apps once into the ViewModel cache; the cache survives the
+    // launcher leaving Composition while an immersive tool is open, so exiting
+    // back to the launcher shows the sandbox apps instantly instead of re-running
+    // BlackBox loadApps (which took several seconds).
+    LaunchedEffect(sandboxUserId) {
+        viewModel.loadSandboxAppsIfNeeded(sandboxUserId)
     }
     val sandboxItems = remember(sandboxApps) {
         sandboxApps.map { app ->
