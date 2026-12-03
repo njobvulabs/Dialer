@@ -74,11 +74,12 @@ fun LauncherPager(
     val slideshowPaths = remember(wallpaperPaths, slideshowShuffle) {
         if (slideshowShuffle) wallpaperPaths.shuffled() else wallpaperPaths
     }
-    var slideIndex by remember { mutableIntStateOf(0) }
-    // Restart from the first slide whenever the set, mode or interval changes. Kept
-    // out of the ticker so that a lifecycle transition cannot reset the position.
+    val slideIndex by viewModel.launcherSlideIndex.collectAsState()
+    val wallpaperCachedPath by viewModel.launcherWallpaperCachedPath.collectAsState()
+    val wallpaper by viewModel.launcherWallpaperBitmap.collectAsState()
+    // Restart from the first slide whenever the set, mode or interval changes.
     LaunchedEffect(wallpaperMode, slideshowPaths, slideshowInterval) {
-        slideIndex = 0
+        viewModel.setLauncherWallpaperSlideIndex(0)
     }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     // Plain ticker while the launcher is on screen; the launcher is only composed on
@@ -88,11 +89,13 @@ fun LauncherPager(
         if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return@LaunchedEffect
         while (true) {
             delay(slideshowInterval.coerceAtLeast(15) * 1000L)
-            slideIndex = (slideIndex + 1) % slideshowPaths.size
+            viewModel.setLauncherWallpaperSlideIndex((slideIndex + 1) % slideshowPaths.size)
         }
     }
     LaunchedEffect(slideshowPaths.size) {
-        if (slideshowPaths.isNotEmpty() && slideIndex >= slideshowPaths.size) slideIndex = 0
+        if (slideshowPaths.isNotEmpty() && slideIndex >= slideshowPaths.size) {
+            viewModel.setLauncherWallpaperSlideIndex(0)
+        }
     }
     val activeWallpaperPath = if (wallpaperMode == 1 && slideshowPaths.isNotEmpty()) {
         slideshowPaths.getOrNull(slideIndex) ?: slideshowPaths.first()
@@ -101,19 +104,24 @@ fun LauncherPager(
     }
 
     // Hold the previous frame until the next one has decoded, so switching slides
-    // never blanks the background on a slow device.
-    var wallpaper by remember { mutableStateOf<ImageBitmap?>(null) }
+    // never blanks the background on a slow device. The decoded bitmap is cached in
+    // the ViewModel so it survives the launcher leaving Composition while a tool is
+    // open — exiting back to the launcher hits the cache and shows instantly.
     val wallpaperBlank = activeWallpaperPath == null || opacity <= 0.05f
-    LaunchedEffect(activeWallpaperPath, wallpaperBlank) {
+    LaunchedEffect(activeWallpaperPath, wallpaperCachedPath, wallpaperBlank) {
         if (wallpaperBlank) {
-            wallpaper = null
+            viewModel.setLauncherWallpaperBitmap(null, null)
             return@LaunchedEffect
         }
+        // Cache hit: same path already decoded, keep the bitmap (instant on return).
+        if (activeWallpaperPath == wallpaperCachedPath && wallpaper != null) return@LaunchedEffect
         val decoded = withContext(Dispatchers.IO) {
             runCatching { decodeSampledBitmap(activeWallpaperPath!!) }.getOrNull()
                 ?.asImageBitmap()
         }
-        if (decoded != null) wallpaper = decoded
+        if (decoded != null) {
+            viewModel.setLauncherWallpaperBitmap(activeWallpaperPath, decoded)
+        }
     }
 
     val pages = buildList {
