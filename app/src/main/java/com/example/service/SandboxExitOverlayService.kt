@@ -12,11 +12,14 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.hardware.display.DisplayManager
+import android.hardware.display.DisplayManager.DisplayListener
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -43,6 +46,14 @@ class SandboxExitOverlayService : Service() {
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var displayManager: DisplayManager? = null
+    private val displayListener = object : DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            runCatching { recomputeClampAndReposition() }
+        }
+    }
 
     private var targetPackage: String? = null
     private var targetLabel: String = ""
@@ -54,6 +65,7 @@ class SandboxExitOverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
             NotificationChannel(
@@ -62,6 +74,7 @@ class SandboxExitOverlayService : Service() {
                 NotificationManager.IMPORTANCE_LOW
             ).apply { setShowBadge(false) }
         )
+        displayManager?.registerDisplayListener(displayListener, null)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -100,14 +113,18 @@ class SandboxExitOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        displayManager?.unregisterDisplayListener(displayListener)
         removeOverlay()
         scope.cancel()
         super.onDestroy()
     }
 
     private fun showOverlay() {
-        if (overlayView != null) return
         val wm = windowManager ?: return
+        if (overlayView != null) {
+            recomputeClampAndReposition()
+            return
+        }
         val size = dp(48)
         val bubble = FrameLayout(this).apply {
             background = GradientDrawable().apply {
@@ -126,12 +143,13 @@ class SandboxExitOverlayService : Service() {
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
 
-        val metrics = resources.displayMetrics
+        val real = android.util.DisplayMetrics()
+        wm.defaultDisplay.getRealMetrics(real)
         val halfOverhang = size / 2
         val minX = -halfOverhang
-        val maxX = (metrics.widthPixels - size + halfOverhang).coerceAtLeast(minX)
-        val maxY = (metrics.heightPixels - size).coerceAtLeast(0)
-        val defaultX = (metrics.widthPixels - size - dp(16)).coerceIn(minX, maxX)
+        val maxX = (real.widthPixels - size + halfOverhang).coerceAtLeast(minX)
+        val maxY = (real.heightPixels - size).coerceAtLeast(0)
+        val defaultX = (real.widthPixels - size - dp(16)).coerceIn(minX, maxX)
         val savedX = SandboxPrefs.exitOverlayX(this)
         val savedY = SandboxPrefs.exitOverlayY(this)
         val params = WindowManager.LayoutParams(
@@ -208,6 +226,24 @@ class SandboxExitOverlayService : Service() {
             layoutParams = null
             hideAndStop()
         }
+        recomputeClampAndReposition()
+    }
+
+    private fun recomputeClampAndReposition() {
+        val wm = windowManager ?: return
+        val bubble = overlayView ?: return
+        val params = layoutParams ?: return
+        val real = android.util.DisplayMetrics()
+        wm.defaultDisplay.getRealMetrics(real)
+        val size = params.width
+        val halfOverhang = size / 2
+        val minX = -halfOverhang
+        val maxX = (real.widthPixels - size + halfOverhang).coerceAtLeast(minX)
+        val maxY = (real.heightPixels - size).coerceAtLeast(0)
+        params.x = params.x.coerceIn(minX, maxX)
+        params.y = params.y.coerceIn(0, maxY)
+        runCatching { wm.updateViewLayout(bubble, params) }
+        SandboxPrefs.setExitOverlayPosition(this, params.x, params.y)
     }
 
     private fun removeOverlay() {
