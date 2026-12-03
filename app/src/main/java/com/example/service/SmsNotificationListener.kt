@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.media.AudioManager
-import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -53,10 +52,6 @@ class SmsNotificationListener : NotificationListenerService() {
 
         @Volatile
         private var instance: SmsNotificationListener? = null
-
-        // Only one incoming ringtone plays at a time; a new SMS stops the previous one.
-        @Volatile
-        private var previousMediaPlayer: MediaPlayer? = null
 
         /** Whether an audible incoming-SMS ringtone should play. Default on. */
         fun shouldPlayRingtone(context: Context): Boolean {
@@ -199,31 +194,14 @@ class SmsNotificationListener : NotificationListenerService() {
         // Only surface notifications that look like an actual SMS (sender + body)
         if (title.isBlank() || text.isBlank()) return
 
-        // Play the bundled SMS tone for incoming SMS (default on; silenced when
-        // the ringer is in silent mode). Only bundled tones are used — no system
-        // default ringtone is played. Uses MediaPlayer + audio focus so the tone
-        // is audible even when the listener service is in the background.
-        if (shouldPlayRingtone(this)) {
+        // Build the bundled SMS tone URI (only bundled tones are used — no system
+        // default ringtone). Silenced when the ringer is in silent mode.
+        val soundUri = if (shouldPlayRingtone(this)) {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             if (am.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                previousMediaPlayer?.release()
-                previousMediaPlayer = MediaPlayer.create(this, R.raw.sms_tone_fav)
-                    .apply {
-                        setOnCompletionListener { mp ->
-                            mp.release()
-                            previousMediaPlayer = null
-                            am.abandonAudioFocus(null)
-                        }
-                    }
-                val focus = am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-                if (focus == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                    previousMediaPlayer?.start()
-                } else {
-                    previousMediaPlayer?.release()
-                    previousMediaPlayer = null
-                }
-            }
-        }
+                Uri.parse("android.resource://${packageName}/raw/${R.raw.sms_tone_fav}")
+            } else null
+        } else null
 
         ensureChannel(this)
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -232,6 +210,7 @@ class SmsNotificationListener : NotificationListenerService() {
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
+            .setSound(soundUri)
             .build()
         runCatching { nm.notify(2002, notif) }
 
