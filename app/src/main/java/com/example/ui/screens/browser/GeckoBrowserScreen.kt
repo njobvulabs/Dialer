@@ -376,6 +376,9 @@ fun GeckoBrowserScreen(
         val tab = manager.activeTab() ?: return
         var url = rawUrl.trim()
         if (url.isEmpty()) return
+        if (url.equals(WEBRTC_PROBE_ALIAS, ignoreCase = true)) {
+            url = WEBRTC_PROBE_URL
+        }
         if (readerActive) {
             readerActive = false
             readerOriginalUrl = null
@@ -394,15 +397,17 @@ fun GeckoBrowserScreen(
         val shortcut = GeckoTabManager.resolveSearchShortcut(url)
         if (shortcut != null) {
             url = shortcut.second
-        } else if (!GeckoTabManager.looksLikeUrl(url)) {
-            url = GeckoTabManager.engineSearchUrl(
-                manager.searchEngine(),
-                url,
-                manager.customEngineUrl(),
-                manager.searxngInstance()
-            )
-        } else if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            url = "https://$url"
+        } else if (url != WEBRTC_PROBE_URL) {
+            if (!GeckoTabManager.looksLikeUrl(url)) {
+                url = GeckoTabManager.engineSearchUrl(
+                    manager.searchEngine(),
+                    url,
+                    manager.customEngineUrl(),
+                    manager.searxngInstance()
+                )
+            } else if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://$url"
+            }
         }
         tab.url = url
         val s = tab.session
@@ -1180,6 +1185,10 @@ fun GeckoBrowserScreen(
                             }
                             MenuRow(AppIcons.Lock, "Site Permissions") {
                                 showMenu = false; showSiteInfo = true
+                            }
+                            MenuRow(AppIcons.Mic, "WebRTC mic probe") {
+                                showMenu = false
+                                loadInActive(WEBRTC_PROBE_URL)
                             }
                             MenuRow(
                                 if (chromeAtTop) AppIcons.ArrowDownward

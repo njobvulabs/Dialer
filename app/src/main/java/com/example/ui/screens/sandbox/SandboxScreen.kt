@@ -107,10 +107,7 @@ private fun sandboxNow(): String =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SandboxScreen(
-    viewModel: MainViewModel,
-    installRequestKey: Int = 0,
-    onInstallRequestConsumed: () -> Unit = {},
-    onClose: () -> Unit = {}
+    viewModel: MainViewModel
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -140,7 +137,6 @@ fun SandboxScreen(
     var confirmUninstall by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf<String?>(null) }
     var pendingInstall by remember { mutableStateOf<SandboxApkInspection?>(null) }
-    var installFromLauncher by remember { mutableStateOf(false) }
     var diagnostics by remember { mutableStateOf<String?>(null) }
     var diagnosticsTitle by remember { mutableStateOf("Sandbox diagnostics") }
     var diagnosticsApp by remember { mutableStateOf<SandboxApp?>(null) }
@@ -229,7 +225,6 @@ fun SandboxScreen(
 
     fun installApk(inspection: SandboxApkInspection) {
         scope.launch {
-            val closeWhenDone = installFromLauncher
             busy = true
             setStatus("Installing ${inspection.preview?.label ?: "APK"}…")
             val result = SandboxActions.installApk(context, inspection, currentUserId)
@@ -237,25 +232,11 @@ fun SandboxScreen(
             pendingInstall = null
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
             refreshApps()
-            if (closeWhenDone && result.ok) {
-                installFromLauncher = false
-                android.widget.Toast.makeText(
-                    context.applicationContext,
-                    result.message,
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-                onClose()
-            }
         }
     }
 
     val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            inspectApk(uri)
-        } else if (installFromLauncher) {
-            installFromLauncher = false
-            onClose()
-        }
+        if (uri != null) inspectApk(uri)
     }
 
     fun openApkPicker() {
@@ -267,14 +248,6 @@ fun SandboxScreen(
                 "application/octet-stream"
             )
         )
-    }
-
-    LaunchedEffect(installRequestKey) {
-        if (installRequestKey > 0) {
-            installFromLauncher = true
-            openApkPicker()
-            onInstallRequestConsumed()
-        }
     }
 
     fun openCloneInstalled() {
@@ -1156,22 +1129,14 @@ fun SandboxScreen(
         }
     }
 
-    fun cancelPendingInstall() {
-        val inspection = pendingInstall ?: return
-        val close = installFromLauncher
-        SandboxActions.discardInspection(inspection)
-        pendingInstall = null
-        if (close) {
-            installFromLauncher = false
-            onClose()
-        }
-    }
-
     pendingInstall?.let { inspection ->
         val preview = inspection.preview
         val compatibility = inspection.compatibility
         AlertDialog(
-            onDismissRequest = { cancelPendingInstall() },
+            onDismissRequest = {
+                SandboxActions.discardInspection(inspection)
+                pendingInstall = null
+            },
             title = { Text("Install in sandbox?") },
             text = {
                 Column {
@@ -1219,7 +1184,10 @@ fun SandboxScreen(
                 ) { Text(if (busy) "Installing…" else "Install") }
             },
             dismissButton = {
-                TextButton(onClick = { cancelPendingInstall() }) { Text("Cancel") }
+                TextButton(onClick = {
+                    SandboxActions.discardInspection(inspection)
+                    pendingInstall = null
+                }) { Text("Cancel") }
             }
         )
     }

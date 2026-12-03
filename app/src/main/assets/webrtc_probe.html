@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebRTC mic probe</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --error: #f87171;
+    --ok: #4ade80;
+    --meter: #22c55e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0369a1;
+      --error: #b91c1c;
+      --ok: #15803d;
+      --meter: #16a34a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; color: var(--muted); }
+  .env {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--surface-2);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 13px;
+    text-align: center;
+  }
+  button:active { background: var(--surface-2); }
+  button.primary { border-color: var(--accent); color: var(--accent); }
+  button.danger { border-color: var(--error); color: var(--error); }
+  .status {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    word-break: break-word;
+  }
+  .videos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  video {
+    width: 100%;
+    min-height: 90px;
+    max-height: 180px;
+    background: #000;
+    border-radius: 10px;
+    display: none;
+    object-fit: cover;
+  }
+  .meters {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .meter-row {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .meter {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .meter > div {
+    height: 100%;
+    width: 0%;
+    background: var(--meter);
+    transition: width 80ms linear;
+  }
+  pre {
+    margin: 0;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 42vh;
+    overflow: auto;
+  }
+</style>
+</head>
+<body>
+  <h1>WebRTC mic probe</h1>
+  <p>Run each audio test, then run the loopback. Copy the report and send it back.</p>
+  <div class="env" id="env">checking environment...</div>
+  <div class="grid">
+    <button class="primary" data-mode="audio-default">Audio default</button>
+    <button data-mode="audio-ec-off">Audio EC off</button>
+    <button data-mode="audio-ns-off">Audio NS off</button>
+    <button data-mode="audio-agc-off">Audio AGC off</button>
+    <button data-mode="audio-all-off">Audio all off</button>
+    <button data-mode="av-default">Audio + video default</button>
+    <button data-mode="av-all-off">Audio + video all off</button>
+    <button class="primary" id="webrtc">WebRTC loopback</button>
+    <button class="danger" id="stop">Stop tracks</button>
+    <button id="copy">Copy report</button>
+  </div>
+  <div class="status" id="status">Idle</div>
+  <div class="videos">
+    <video id="localVideo" autoplay muted playsinline></video>
+    <video id="remoteVideo" autoplay muted playsinline></video>
+  </div>
+  <div class="meters">
+    <div class="meter-row">
+      <div class="meter-label"><span>Local mic</span><span id="localLevel">silent</span></div>
+      <div class="meter"><div id="localMeter"></div></div>
+    </div>
+    <div class="meter-row">
+      <div class="meter-label"><span>Loopback receive</span><span id="remoteLevel">silent</span></div>
+      <div class="meter"><div id="remoteMeter"></div></div>
+    </div>
+  </div>
+  <pre id="log"></pre>
+<script>
+(function () {
+  "use strict";
+
+  var localVideo = document.getElementById("localVideo");
+  var remoteVideo = document.getElementById("remoteVideo");
+  var localMeter = document.getElementById("localMeter");
+  var remoteMeter = document.getElementById("remoteMeter");
+  var localLevel = document.getElementById("localLevel");
+  var remoteLevel = document.getElementById("remoteLevel");
+  var statusEl = document.getElementById("status");
+  var logEl = document.getElementById("log");
+  var envEl = document.getElementById("env");
+
+  var localStream = null;
+  var remoteStream = null;
+  var pc1 = null;
+  var pc2 = null;
+  var audioContext = null;
+  var localAnalyser = null;
+  var remoteAnalyser = null;
+  var localSource = null;
+  var remoteSource = null;
+  var raf = 0;
+  var report = [];
+  var levelData = null;
+
+  var MODES = {
+    "audio-default": { audio: true, video: false },
+    "audio-ec-off": { audio: { echoCancellation: false }, video: false },
+    "audio-ns-off": { audio: { noiseSuppression: false }, video: false },
+    "audio-agc-off": { audio: { autoGainControl: false }, video: false },
+    "audio-all-off": { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false },
+    "av-default": { audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } },
+    "av-all-off": { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: { width: { ideal: 640 }, height: { ideal: 480 } } }
+  };
+
+  function stamp() {
+    return new Date().toISOString().slice(11, 23);
+  }
+
+  function log(message, data) {
+    var entry = { t: stamp(), message: message, data: data === undefined ? null : data };
+    report.push(entry);
+    var line = entry.t + " " + message;
+    if (entry.data !== null) {
+      try { line += " " + JSON.stringify(entry.data); } catch (e) { line += " [unserializable]"; }
+    }
+    logEl.textContent += line + "\n";
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function describeError(error) {
+    return {
+      name: error && error.name ? error.name : String(error),
+      message: error && error.message ? error.message : "",
+      constraint: error && error.constraint ? error.constraint : null
+    };
+  }
+
+  function trackInfo(track) {
+    var info = {
+      kind: track.kind,
+      label: track.label,
+      enabled: track.enabled,
+      muted: track.muted,
+      readyState: track.readyState
+    };
+    try { info.settings = track.getSettings ? track.getSettings() : null; } catch (e) { info.settings = String(e); }
+    try { info.constraints = track.getConstraints ? track.getConstraints() : null; } catch (e) { info.constraints = String(e); }
+    try { info.capabilities = track.getCapabilities ? track.getCapabilities() : null; } catch (e) { info.capabilities = String(e); }
+    return info;
+  }
+
+  function streamInfo(stream, name) {
+    var tracks = stream.getTracks().map(trackInfo);
+    log(name + " stream", { id: stream.id, active: stream.active, tracks: tracks });
+    updateStatus();
+  }
+
+  function updateStatus() {
+    function describe(stream) {
+      if (!stream) return "none";
+      return stream.getTracks().map(function (track) {
+        return track.kind + ":" + track.readyState +
+          (track.enabled ? "" : " disabled") +
+          (track.muted ? " muted" : "");
+      }).join(" | ");
+    }
+    statusEl.textContent = "local " + describe(localStream) + " / remote " + describe(remoteStream);
+  }
+
+  function watchTrackEvents(stream, name) {
+    stream.getTracks().forEach(function (track) {
+      track.addEventListener("mute", function () {
+        log(name + " track mute", trackInfo(track));
+        updateStatus();
+      });
+      track.addEventListener("unmute", function () {
+        log(name + " track unmute", trackInfo(track));
+        updateStatus();
+      });
+      track.addEventListener("ended", function () {
+        log(name + " track ended", trackInfo(track));
+        updateStatus();
+      });
+    });
+  }
+
+  async function ensureAudioContext() {
+    if (!audioContext) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      audioContext = new Ctx();
+    }
+    if (audioContext.state === "suspended") await audioContext.resume();
+    return audioContext;
+  }
+
+  function watchStream(stream, name) {
+    var analyser = audioContext.createAnalyser();
+    analyser.fftSize = 1024;
+    var source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+    if (name === "local") {
+      localAnalyser = analyser;
+      localSource = source;
+    } else {
+      remoteAnalyser = analyser;
+      remoteSource = source;
+    }
+    if (!levelData) levelData = new Uint8Array(analyser.fftSize);
+    if (!raf) raf = requestAnimationFrame(tickMeters);
+  }
+
+  function updateMeter(analyser, bar, label) {
+    if (!analyser) {
+      bar.style.width = "0%";
+      label.textContent = "silent";
+      return;
+    }
+    if (!levelData || levelData.length !== analyser.fftSize) levelData = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(levelData);
+    var sum = 0;
+    for (var i = 0; i < levelData.length; i++) {
+      var v = (levelData[i] - 128) / 128;
+      sum += v * v;
+    }
+    var rms = Math.sqrt(sum / levelData.length);
+    var db = 20 * Math.log10(Math.max(rms, 0.000001));
+    var pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+    bar.style.width = pct.toFixed(1) + "%";
+    label.textContent = db.toFixed(1) + " dB";
+  }
+
+  function tickMeters() {
+    updateMeter(localAnalyser, localMeter, localLevel);
+    updateMeter(remoteAnalyser, remoteMeter, remoteLevel);
+    raf = requestAnimationFrame(tickMeters);
+  }
+
+  function stopAll() {
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    if (localSource) { try { localSource.disconnect(); } catch (e) {} localSource = null; }
+    if (remoteSource) { try { remoteSource.disconnect(); } catch (e) {} remoteSource = null; }
+    localAnalyser = null;
+    remoteAnalyser = null;
+    if (localStream) {
+      localStream.getTracks().forEach(function (track) { track.stop(); });
+      localStream = null;
+    }
+    if (remoteStream) {
+      remoteStream.getTracks().forEach(function (track) { track.stop(); });
+      remoteStream = null;
+    }
+    if (pc1) { try { pc1.close(); } catch (e) {} pc1 = null; }
+    if (pc2) { try { pc2.close(); } catch (e) {} pc2 = null; }
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+    localVideo.style.display = "none";
+    remoteVideo.style.display = "none";
+    localMeter.style.width = "0%";
+    remoteMeter.style.width = "0%";
+    localLevel.textContent = "silent";
+    remoteLevel.textContent = "silent";
+    updateStatus();
+  }
+
+  async function acquire(constraints, label) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      log(label + " failed", { name: "NotSupported", message: "navigator.mediaDevices.getUserMedia is unavailable", secure: window.isSecureContext });
+      return null;
+    }
+    log(label + " requesting", constraints);
+    try {
+      await ensureAudioContext();
+      var stream = await navigator.mediaDevices.getUserMedia(constraints);
+      return stream;
+    } catch (error) {
+      log(label + " failed", describeError(error));
+      return null;
+    }
+  }
+
+  async function runMode(mode) {
+    stopAll();
+    var constraints = MODES[mode];
+    if (!constraints) {
+      log("unknown mode", { mode: mode });
+      return;
+    }
+    log("test start", { mode: mode });
+    var stream = await acquire(constraints, mode);
+    if (!stream) return;
+    localStream = stream;
+    localVideo.srcObject = stream;
+    localVideo.style.display = constraints.video ? "block" : "none";
+    watchTrackEvents(stream, "local");
+    streamInfo(stream, "local");
+    watchStream(stream, "local");
+    log("local readiness", {
+      audio: stream.getAudioTracks().length,
+      video: stream.getVideoTracks().length,
+      active: stream.active
+    });
+  }
+
+  function candidateHandler(peer, other) {
+    return function (event) {
+      if (event.candidate && other) {
+        other.addIceCandidate(event.candidate).catch(function (error) {
+          log("addIceCandidate failed", describeError(error));
+        });
+      }
+    };
+  }
+
+  function statSummary(stat) {
+    var summary = {
+      type: stat.type,
+      id: stat.id,
+      kind: stat.kind || null,
+      state: stat.state || null,
+      mimeType: stat.mimeType || null,
+      bytesSent: stat.bytesSent === undefined ? null : stat.bytesSent,
+      bytesReceived: stat.bytesReceived === undefined ? null : stat.bytesReceived,
+      packetsSent: stat.packetsSent === undefined ? null : stat.packetsSent,
+      packetsReceived: stat.packetsReceived === undefined ? null : stat.packetsReceived,
+      audioLevel: stat.audioLevel === undefined ? null : stat.audioLevel,
+      totalAudioEnergy: stat.totalAudioEnergy === undefined ? null : stat.totalAudioEnergy,
+      currentRoundTripTime: stat.currentRoundTripTime === undefined ? null : stat.currentRoundTripTime,
+      nominated: stat.nominated === undefined ? null : stat.nominated
+    };
+    return summary;
+  }
+
+  async function dumpStats() {
+    if (!pc1 || !pc2) return;
+    try {
+      var reports = await Promise.all([pc1.getStats(), pc2.getStats()]);
+      reports.forEach(function (stats, index) {
+        var picked = [];
+        stats.forEach(function (stat) {
+          if (stat.type === "outbound-rtp" || stat.type === "inbound-rtp" || stat.type === "codec" || stat.type === "candidate-pair" || stat.type === "transport") {
+            picked.push(statSummary(stat));
+          }
+        });
+        log("pc" + (index + 1) + " stats", picked);
+      });
+    } catch (error) {
+      log("getStats failed", describeError(error));
+    }
+  }
+
+  async function runLoopback() {
+    stopAll();
+    log("loopback start");
+    var constraints = MODES["av-all-off"];
+    var stream = await acquire(constraints, "loopback local");
+    if (!stream) return;
+    localStream = stream;
+    localVideo.srcObject = stream;
+    localVideo.style.display = "block";
+    watchTrackEvents(stream, "local");
+    streamInfo(stream, "local");
+    watchStream(stream, "local");
+
+    pc1 = new RTCPeerConnection({ iceServers: [] });
+    pc2 = new RTCPeerConnection({ iceServers: [] });
+    pc1.onicecandidate = candidateHandler(pc1, pc2);
+    pc2.onicecandidate = candidateHandler(pc2, pc1);
+
+    pc1.onconnectionstatechange = function () {
+      log("pc1 connection", { state: pc1.connectionState, ice: pc1.iceConnectionState });
+    };
+    pc2.onconnectionstatechange = function () {
+      log("pc2 connection", { state: pc2.connectionState, ice: pc2.iceConnectionState });
+    };
+
+    pc2.ontrack = function (event) {
+      remoteStream = event.streams && event.streams[0] ? event.streams[0] : new MediaStream([event.track]);
+      remoteVideo.srcObject = remoteStream;
+      remoteVideo.style.display = "block";
+      watchTrackEvents(remoteStream, "remote");
+      streamInfo(remoteStream, "remote");
+      watchStream(remoteStream, "remote");
+    };
+
+    stream.getTracks().forEach(function (track) {
+      pc1.addTrack(track, stream);
+    });
+
+    try {
+      var offer = await pc1.createOffer();
+      await pc1.setLocalDescription(offer);
+      await pc2.setRemoteDescription(offer);
+      var answer = await pc2.createAnswer();
+      await pc2.setLocalDescription(answer);
+      await pc1.setRemoteDescription(answer);
+      log("offer/answer complete", {
+        offerType: pc1.localDescription.type,
+        answerType: pc2.localDescription.type,
+        offerSdpLength: pc1.localDescription.sdp.length,
+        answerSdpLength: pc2.localDescription.sdp.length
+      });
+      setTimeout(dumpStats, 2500);
+      setTimeout(dumpStats, 6000);
+    } catch (error) {
+      log("loopback negotiation failed", describeError(error));
+    }
+  }
+
+  async function copyReport() {
+    var text = report.map(function (entry) {
+      var line = entry.t + " " + entry.message;
+      if (entry.data !== null) {
+        try { line += " " + JSON.stringify(entry.data); } catch (e) { line += " [unserializable]"; }
+      }
+      return line;
+    }).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      log("report copied");
+    } catch (error) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      area.remove();
+      log(ok ? "report copied (fallback)" : "copy failed", ok ? null : describeError(error));
+    }
+  }
+
+  async function environment() {
+    var permission = "unsupported";
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        var result = await navigator.permissions.query({ name: "microphone" });
+        permission = result.state;
+      } catch (error) {
+        permission = describeError(error).name;
+      }
+    }
+    envEl.textContent = [
+      "url: " + location.href,
+      "secureContext: " + window.isSecureContext,
+      "mediaDevices: " + !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+      "RTCPeerConnection: " + !!window.RTCPeerConnection,
+      "AudioContext: " + !!(window.AudioContext || window.webkitAudioContext),
+      "microphone permission: " + permission,
+      "userAgent: " + navigator.userAgent
+    ].join("\n");
+    log("environment", {
+      secureContext: window.isSecureContext,
+      mediaDevices: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+      peerConnection: !!window.RTCPeerConnection,
+      audioContext: !!(window.AudioContext || window.webkitAudioContext),
+      microphonePermission: permission
+    });
+  }
+
+  document.querySelectorAll("[data-mode]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      runMode(button.getAttribute("data-mode")).catch(function (error) {
+        log("test threw", describeError(error));
+      });
+    });
+  });
+
+  document.getElementById("webrtc").addEventListener("click", function () {
+    runLoopback().catch(function (error) {
+      log("loopback threw", describeError(error));
+    });
+  });
+
+  document.getElementById("stop").addEventListener("click", function () {
+    log("stop requested");
+    stopAll();
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    copyReport().catch(function (error) {
+      log("copy threw", describeError(error));
+    });
+  });
+
+  window.addEventListener("pagehide", stopAll);
+
+  environment().catch(function (error) {
+    log("environment threw", describeError(error));
+  });
+})();
+</script>
+</body>
+</html>
