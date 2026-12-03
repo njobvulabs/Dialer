@@ -8,7 +8,10 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import com.example.util.CrashLog
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.entity.location.BLocation
@@ -704,6 +707,12 @@ object SandboxActions {
 
     suspend fun stopRunningApps(userId: Int) = withContext(Dispatchers.IO) {
         stopRunningAppsNow(userId)
+    }
+
+    fun stopRunningAppsAsync(userId: Int) {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            stopRunningAppsNow(userId)
+        }
     }
 
     fun stopRunningAppsNow(userId: Int) {

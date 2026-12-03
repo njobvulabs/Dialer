@@ -316,6 +316,15 @@
         </service>
 
         <service
+            android:name=".service.SandboxExitOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="sandbox_exit" />
+        </service>
+
+        <service
             android:name=".service.ScreenRecorderService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />

@@ -42,6 +42,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.data.db.CallType
 import com.example.service.CustomInCallService
 import com.example.service.HidOverlayController
+import com.example.service.SandboxExitOverlayService
 import com.example.ui.MainViewModel
 import com.example.ui.screens.home.LauncherPager
 import com.example.ui.screens.home.LauncherShadeOverlay
@@ -305,6 +306,7 @@ fun MainAppContent(viewModel: MainViewModel) {
     }
 
     var pendingSandboxLaunch by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var sandboxInstallRequest by remember { mutableIntStateOf(0) }
 
     fun launchSandboxApp(packageName: String, userId: Int) {
         if (SandboxActions.needsAllFilesAccessPrompt() && !SandboxActions.hasAllFilesAccess()) {
@@ -325,6 +327,8 @@ fun MainAppContent(viewModel: MainViewModel) {
             val result = SandboxActions.launch(packageName, label, userId)
             if (!result.ok) {
                 android.widget.Toast.makeText(context, result.message, android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                SandboxExitOverlayService.onAppLaunched(context, packageName, label, userId)
             }
             if (result.needsAllFilesAccess) {
                 pendingSandboxLaunch = userId to packageName
@@ -993,7 +997,12 @@ fun MainAppContent(viewModel: MainViewModel) {
                     )
                     "deviceinfo" -> DeviceInfoScreen(viewModel = viewModel)
                     "apkbackup" -> DeviceInfoScreen(viewModel = viewModel, initialTab = "apps")
-                    "sandbox" -> SandboxScreen(viewModel = viewModel)
+                    "sandbox" -> SandboxScreen(
+                        viewModel = viewModel,
+                        installRequestKey = sandboxInstallRequest,
+                        onInstallRequestConsumed = { sandboxInstallRequest = 0 },
+                        onClose = { closeImmersive() }
+                    )
                     "retro" -> com.example.ui.screens.retro.RetroScreen(
                         viewModel = viewModel,
                         onGameplayChanged = { retroPlaying = it }
@@ -1300,13 +1309,17 @@ fun MainAppContent(viewModel: MainViewModel) {
                 // main surface / open a known screen; everything else is a plain
                 // immersive route (the same ids the old hubs handed to immersiveAppId).
                 fun launchById(id: String) {
-                    viewModel.recordRecentApp(id)
+                    if (id != "sandbox:install") viewModel.recordRecentApp(id)
                     when (id) {
                         "phone" -> showPhone(0)
                         "contacts" -> showPhone(1)
                         "messages" -> showPhone(2)
                         "settings" -> immersiveAppId = "settings"
                         "assistant" -> AssistantActions.start(context)
+                        "sandbox:install" -> {
+                            sandboxInstallRequest++
+                            immersiveAppId = "sandbox"
+                        }
                         "whatsapp" -> runCatching {
                             context.startActivity(GeckoWebActivity.whatsappIntent(context))
                         }

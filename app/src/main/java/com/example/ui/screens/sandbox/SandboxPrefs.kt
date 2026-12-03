@@ -11,6 +11,9 @@ object SandboxPrefs {
     private const val KEY_KEEP_SAF_BRIDGE = "keep_saf_bridge_with_any_shared_folder"
     private const val KEY_SELECTED_USER = "selected_user"
     private const val KEY_STOP_APPS_ON_LEAVE = "stop_apps_on_leave"
+    private const val KEY_EXIT_OVERLAY_ENABLED = "exit_overlay_enabled"
+    private const val KEY_EXIT_OVERLAY_X = "exit_overlay_x"
+    private const val KEY_EXIT_OVERLAY_Y = "exit_overlay_y"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -59,6 +62,26 @@ object SandboxPrefs {
 
     fun setStopAppsOnLeave(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_STOP_APPS_ON_LEAVE, enabled).apply()
+    }
+
+    fun exitOverlayEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_EXIT_OVERLAY_ENABLED, true)
+
+    fun setExitOverlayEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_EXIT_OVERLAY_ENABLED, enabled).apply()
+    }
+
+    fun exitOverlayX(context: Context): Int =
+        prefs(context).getInt(KEY_EXIT_OVERLAY_X, Int.MIN_VALUE)
+
+    fun exitOverlayY(context: Context): Int =
+        prefs(context).getInt(KEY_EXIT_OVERLAY_Y, Int.MIN_VALUE)
+
+    fun setExitOverlayPosition(context: Context, x: Int, y: Int) {
+        prefs(context).edit()
+            .putInt(KEY_EXIT_OVERLAY_X, x)
+            .putInt(KEY_EXIT_OVERLAY_Y, y)
+            .apply()
     }
 }
 
