@@ -232,6 +232,7 @@ fun SandboxScreen(
             pendingInstall = null
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
             refreshApps()
+            if (result.ok) viewModel.refreshSandboxApps(currentUserId)
         }
     }
 
@@ -270,6 +271,7 @@ fun SandboxScreen(
             if (result.ok) {
                 showCloneInstalled = false
                 refreshApps()
+                viewModel.refreshSandboxApps(currentUserId)
             }
         }
     }
@@ -283,6 +285,7 @@ fun SandboxScreen(
             cloneTargetFor = null
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
             if (result.ok && targetUserId == currentUserId) refreshApps()
+            if (result.ok) viewModel.refreshSandboxApps(currentUserId)
             refreshUsers()
         }
     }
@@ -296,12 +299,14 @@ fun SandboxScreen(
         currentUserId = userId
         SandboxPrefs.setSelectedUser(context, userId)
         refreshApps()
+        viewModel.refreshSandboxApps(userId)
     }
 
     fun createUser() {
         scope.launch {
             val result = SandboxActions.createUser()
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
+            if (result.ok) viewModel.refreshSandboxApps(currentUserId)
             refreshUsers()
         }
     }
@@ -311,6 +316,7 @@ fun SandboxScreen(
             val result = SandboxActions.deleteUser(user.id)
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
             if (result.ok && currentUserId == user.id) switchUser(0)
+            if (result.ok) viewModel.refreshSandboxApps(currentUserId)
             refreshUsers()
         }
     }
@@ -451,6 +457,7 @@ fun SandboxScreen(
             if (result.ok) {
                 SandboxExitOverlayService.onAppStopped(context, app.packageName, app.userId)
                 refreshApps()
+                viewModel.refreshSandboxApps(currentUserId)
             }
         }
     }

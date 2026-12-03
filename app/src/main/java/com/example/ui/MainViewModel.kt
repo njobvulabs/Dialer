@@ -20,6 +20,8 @@ import com.example.data.db.*
 import com.example.data.repository.AppRepository
 import com.example.service.SmsNotificationListener
 import com.example.ui.screens.browser.NTP_URL
+import com.example.ui.screens.sandbox.SandboxApp
+import com.example.ui.screens.sandbox.SandboxActions
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
 import com.example.util.ContactNumbers
@@ -682,6 +684,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MutableStateFlow<List<com.example.service.LauncherNotification>>(emptyList())
     val launcherNotifications: StateFlow<List<com.example.service.LauncherNotification>> =
         _launcherNotifications.asStateFlow()
+
+    // --- Sandbox apps list, cached in the ViewModel so it survives the launcher
+    // --- leaving Composition while an immersive tool is open. Returns instantly
+    // --- on exit instead of re-running BlackBox loadApps (which took seconds).
+    private val _sandboxApps = MutableStateFlow<List<SandboxApp>>(emptyList())
+    val sandboxApps: StateFlow<List<SandboxApp>> = _sandboxApps.asStateFlow()
+    private var sandboxAppsUserId = -1
+    private var sandboxAppsJob: Job? = null
+
+    suspend fun loadSandboxAppsIfNeeded(userId: Int) {
+        if (userId == sandboxAppsUserId && _sandboxApps.value.isNotEmpty()) return
+        sandboxAppsJob?.cancel()
+        sandboxAppsJob = viewModelScope.launch(Dispatchers.IO) {
+            val loaded = runCatching { SandboxActions.loadApps(getApplication<Application>(), userId) }
+                .getOrDefault(emptyList())
+            if (userId == sandboxAppsUserId || _sandboxApps.value.isEmpty()) {
+                sandboxAppsUserId = userId
+                _sandboxApps.value = loaded
+            }
+        }
+    }
+
+    fun refreshSandboxApps(userId: Int) {
+        sandboxAppsJob?.cancel()
+        sandboxAppsJob = viewModelScope.launch(Dispatchers.IO) {
+            val loaded = runCatching { SandboxActions.loadApps(getApplication<Application>(), userId) }
+                .getOrDefault(emptyList())
+            sandboxAppsUserId = userId
+            _sandboxApps.value = loaded
+        }
+    }
 
     private var notificationReceiver: BroadcastReceiver? = null
 
