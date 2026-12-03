@@ -23,6 +23,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.service.WebAppKeepAliveService
+import com.example.ui.screens.browser.WEBRTC_PROBE_URL
 import com.example.util.autoDownloadExternal
 import com.example.util.contextViewTheme
 import com.example.util.PickedUpload
@@ -894,7 +895,11 @@ open class GeckoWebActivity : ComponentActivity() {
     private fun showRenderDebugDialog() {
         if (isFinishing || isDestroyed) return
         val mode = currentProcessingMode(this)
-        val items = arrayOf("Reload WhatsApp", "Gecko audio processing: ${processingLabel(mode)}")
+        val items = arrayOf(
+            "Reload WhatsApp",
+            "Gecko audio processing: ${processingLabel(mode)}",
+            "Open WebRTC mic probe"
+        )
         android.app.AlertDialog.Builder(this)
             .setTitle("WhatsApp")
             .setItems(items) { _, which ->
@@ -922,6 +927,10 @@ open class GeckoWebActivity : ComponentActivity() {
                             "Audio processing: ${processingLabel(next)} \u2014 fully close WhatsApp and reopen",
                             Toast.LENGTH_LONG
                         ).show()
+                    }
+                    2 -> {
+                        Toast.makeText(this, "Opening WebRTC mic probe\u2026", Toast.LENGTH_SHORT).show()
+                        runCatching { session?.loadUri(WEBRTC_PROBE_URL) }
                     }
                 }
             }

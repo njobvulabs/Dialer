@@ -147,16 +147,7 @@ fun LauncherHomeScreen(
         value = runCatching { SandboxActions.loadApps(context, sandboxUserId) }.getOrDefault(emptyList())
     }
     val sandboxItems = remember(sandboxApps) {
-        listOf(
-            AppItem(
-                id = "sandbox:install",
-                title = "Install APK",
-                icon = AppIcons.Add,
-                description = "Add an app to the sandbox",
-                keywords = "sandbox,install,apk,virtual,sideload",
-                section = "Sandbox apps"
-            )
-        ) + sandboxApps.map { app ->
+        sandboxApps.map { app ->
             AppItem(
                 id = SandboxLaunchRoute.id(app.userId, app.packageName),
                 title = app.label.ifBlank { app.packageName },
@@ -215,12 +206,10 @@ fun LauncherHomeScreen(
     val anyResults = sections.isNotEmpty() || query.trim().isEmpty()
     val allItems = remember(sandboxItems) { LAUNCHER_SECTIONS.flatMap { it.second } + sandboxItems }
     val pinnedItems = remember(pinnedIds, allItems) {
-        pinnedIds.filter { it != "sandbox:install" }
-            .mapNotNull { id -> allItems.firstOrNull { it.id == id } }
+        pinnedIds.mapNotNull { id -> allItems.firstOrNull { it.id == id } }
     }
     val recentItems = remember(recentIds, allItems) {
-        recentIds.filter { it != "sandbox:install" }
-            .mapNotNull { id -> allItems.firstOrNull { it.id == id } }
+        recentIds.mapNotNull { id -> allItems.firstOrNull { it.id == id } }
     }
     val favorites = remember(favoriteContacts) { favoriteContacts.take(12) }
 
@@ -556,7 +545,7 @@ fun LauncherHomeScreen(
                             item = item,
                             pinned = pinnedIds.contains(item.id),
                             onClick = { closeKeyboardAndLaunch(item.id) },
-                            onTogglePin = if (item.id.startsWith("pkg:") || item.id == "sandbox:install") null else { { viewModel.togglePinnedApp(item.id) } },
+                            onTogglePin = if (item.id.startsWith("pkg:")) null else { { viewModel.togglePinnedApp(item.id) } },
                             badgeCount = badgeFor(item.id),
                             iconShape = launcherIconShape
                         )
@@ -567,7 +556,7 @@ fun LauncherHomeScreen(
                                 swatch = swatch,
                                 iconSize = iconSize,
                                 onClick = { closeKeyboardAndLaunch(item.id) },
-                                onTogglePin = if (item.id.startsWith("pkg:") || item.id == "sandbox:install") null else { { viewModel.togglePinnedApp(item.id) } },
+                                onTogglePin = if (item.id.startsWith("pkg:")) null else { { viewModel.togglePinnedApp(item.id) } },
                                 badgeCount = badgeFor(item.id),
                                 showLabel = showLabels,
                                 iconShape = launcherIconShape

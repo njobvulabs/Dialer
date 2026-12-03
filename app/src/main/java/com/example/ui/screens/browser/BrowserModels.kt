@@ -14,6 +14,9 @@ import org.mozilla.geckoview.WebResponse
 /** Marker URL for the built-in new-tab page (never sent to the engine). */
 const val NTP_URL = "about:njnewtab"
 
+const val WEBRTC_PROBE_ALIAS = "about:njwebrtc"
+const val WEBRTC_PROBE_URL = "resource://android/assets/webrtc_probe.html"
+
 /** Process-wide cap on live Gecko sessions (each is a content process). */
 internal const val MAX_LIVE_BROWSER_SESSIONS = 3
 

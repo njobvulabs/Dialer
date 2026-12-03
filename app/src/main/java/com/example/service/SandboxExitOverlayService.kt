@@ -139,7 +139,8 @@ class SandboxExitOverlayService : Service() {
             size,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -154,6 +155,7 @@ class SandboxExitOverlayService : Service() {
         var downTime = 0L
         var moved = false
         val touchSlop = dp(8)
+        val snapMargin = dp(24)
 
         bubble.setOnTouchListener { _, event ->
             when (event.actionMasked) {
@@ -184,8 +186,10 @@ class SandboxExitOverlayService : Service() {
                     if (!moved && elapsed < 600) {
                         exitCurrentApp()
                     } else {
-                        params.x =
-                            if (params.x + size / 2 < metrics.widthPixels / 2) minX else maxX
+                        when {
+                            params.x <= minX + snapMargin -> params.x = minX
+                            params.x >= maxX - snapMargin -> params.x = maxX
+                        }
                         params.y = params.y.coerceIn(0, maxY)
                         runCatching { wm.updateViewLayout(bubble, params) }
                         SandboxPrefs.setExitOverlayPosition(this, params.x, params.y)
