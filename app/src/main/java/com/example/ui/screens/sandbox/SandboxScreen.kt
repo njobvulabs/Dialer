@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.example.service.SandboxExitOverlayService
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
@@ -105,7 +106,12 @@ private fun sandboxNow(): String =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SandboxScreen(viewModel: MainViewModel) {
+fun SandboxScreen(
+    viewModel: MainViewModel,
+    installRequestKey: Int = 0,
+    onInstallRequestConsumed: () -> Unit = {},
+    onClose: () -> Unit = {}
+) {
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
@@ -134,6 +140,7 @@ fun SandboxScreen(viewModel: MainViewModel) {
     var confirmUninstall by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf<String?>(null) }
     var pendingInstall by remember { mutableStateOf<SandboxApkInspection?>(null) }
+    var installFromLauncher by remember { mutableStateOf(false) }
     var diagnostics by remember { mutableStateOf<String?>(null) }
     var diagnosticsTitle by remember { mutableStateOf("Sandbox diagnostics") }
     var diagnosticsApp by remember { mutableStateOf<SandboxApp?>(null) }
@@ -146,6 +153,8 @@ fun SandboxScreen(viewModel: MainViewModel) {
     var cloneTargetFor by remember { mutableStateOf<SandboxApp?>(null) }
     var runningPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
     var stopAppsOnLeave by remember { mutableStateOf(SandboxPrefs.stopAppsOnLeave(context)) }
+    var exitOverlayEnabled by remember { mutableStateOf(SandboxPrefs.exitOverlayEnabled(context)) }
+    var overlayPermissionGranted by remember { mutableStateOf(SandboxExitOverlayService.canDraw(context)) }
     var fakeLocationFor by remember { mutableStateOf<SandboxApp?>(null) }
     var fakeLocationMode by remember { mutableStateOf("Off") }
     var fakeLocationLat by remember { mutableStateOf("") }
@@ -220,6 +229,7 @@ fun SandboxScreen(viewModel: MainViewModel) {
 
     fun installApk(inspection: SandboxApkInspection) {
         scope.launch {
+            val closeWhenDone = installFromLauncher
             busy = true
             setStatus("Installing ${inspection.preview?.label ?: "APK"}…")
             val result = SandboxActions.installApk(context, inspection, currentUserId)
@@ -227,11 +237,25 @@ fun SandboxScreen(viewModel: MainViewModel) {
             pendingInstall = null
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
             refreshApps()
+            if (closeWhenDone && result.ok) {
+                installFromLauncher = false
+                android.widget.Toast.makeText(
+                    context.applicationContext,
+                    result.message,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                onClose()
+            }
         }
     }
 
     val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) inspectApk(uri)
+        if (uri != null) {
+            inspectApk(uri)
+        } else if (installFromLauncher) {
+            installFromLauncher = false
+            onClose()
+        }
     }
 
     fun openApkPicker() {
@@ -243,6 +267,14 @@ fun SandboxScreen(viewModel: MainViewModel) {
                 "application/octet-stream"
             )
         )
+    }
+
+    LaunchedEffect(installRequestKey) {
+        if (installRequestKey > 0) {
+            installFromLauncher = true
+            openApkPicker()
+            onInstallRequestConsumed()
+        }
     }
 
     fun openCloneInstalled() {
@@ -284,7 +316,10 @@ fun SandboxScreen(viewModel: MainViewModel) {
 
     fun switchUser(userId: Int) {
         if (userId == currentUserId) return
-        if (stopAppsOnLeave) SandboxActions.stopRunningAppsNow(currentUserId)
+        if (stopAppsOnLeave) {
+            SandboxActions.stopRunningAppsNow(currentUserId)
+            SandboxExitOverlayService.hide(context)
+        }
         currentUserId = userId
         SandboxPrefs.setSelectedUser(context, userId)
         refreshApps()
@@ -404,6 +439,9 @@ fun SandboxScreen(viewModel: MainViewModel) {
             val result = SandboxActions.launch(app.packageName, app.label, app.userId, allFilesGranted)
             busy = false
             refreshRunning()
+            if (result.ok) {
+                SandboxExitOverlayService.onAppLaunched(context, app.packageName, app.label, app.userId)
+            }
             if (result.needsAllFilesAccess) {
                 pendingLaunchAfterGrant = app.packageName
                 openAllFilesAccess(app.packageName)
@@ -416,6 +454,7 @@ fun SandboxScreen(viewModel: MainViewModel) {
         scope.launch {
             val result = SandboxActions.stop(app.packageName, app.label, app.userId)
             setStatus(result.message, if (result.ok) SandboxStatusTone.Info else SandboxStatusTone.Error)
+            if (result.ok) SandboxExitOverlayService.onAppStopped(context, app.packageName, app.userId)
             refreshRunning()
         }
     }
@@ -436,7 +475,10 @@ fun SandboxScreen(viewModel: MainViewModel) {
         scope.launch {
             val result = SandboxActions.remove(app.packageName, app.label, app.userId)
             setStatus(result.message, if (result.ok) SandboxStatusTone.Success else SandboxStatusTone.Error)
-            if (result.ok) refreshApps()
+            if (result.ok) {
+                SandboxExitOverlayService.onAppStopped(context, app.packageName, app.userId)
+                refreshApps()
+            }
         }
     }
 
@@ -535,6 +577,7 @@ fun SandboxScreen(viewModel: MainViewModel) {
 
     fun handleResume() {
         refreshApps()
+        overlayPermissionGranted = SandboxExitOverlayService.canDraw(context)
         val pending = pendingLaunchAfterGrant
         val pendingToggle = pendingStorageToggle
         if (pending == null && pendingToggle == null) return
@@ -583,7 +626,8 @@ fun SandboxScreen(viewModel: MainViewModel) {
     DisposableEffect(currentUserId) {
         onDispose {
             if (SandboxPrefs.stopAppsOnLeave(context)) {
-                SandboxActions.stopRunningAppsNow(currentUserId)
+                SandboxExitOverlayService.hide(context)
+                SandboxActions.stopRunningAppsAsync(currentUserId)
             }
         }
     }
@@ -969,6 +1013,30 @@ fun SandboxScreen(viewModel: MainViewModel) {
                                         SandboxPrefs.setConfirmBeforeStop(context, enabled)
                                     }
                                 )
+                                SandboxSwitchRow(
+                                    label = "Floating exit button",
+                                    detail = "Shows a small button over sandbox apps. Tap it to stop the app.",
+                                    checked = exitOverlayEnabled,
+                                    onCheckedChange = { enabled ->
+                                        exitOverlayEnabled = enabled
+                                        SandboxPrefs.setExitOverlayEnabled(context, enabled)
+                                    }
+                                )
+                                if (exitOverlayEnabled && !overlayPermissionGranted) {
+                                    Spacer(Modifier.height(8.dp))
+                                    AppSecondaryButton(
+                                        text = "Grant overlay permission",
+                                        icon = AppIcons.OpenInNew,
+                                        onClick = {
+                                            SandboxExitOverlayService.requestOverlayPermission(context)
+                                        }
+                                    )
+                                    Text(
+                                        "The floating exit button needs permission to draw over other apps.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     "Default shared folders",
@@ -1088,14 +1156,22 @@ fun SandboxScreen(viewModel: MainViewModel) {
         }
     }
 
+    fun cancelPendingInstall() {
+        val inspection = pendingInstall ?: return
+        val close = installFromLauncher
+        SandboxActions.discardInspection(inspection)
+        pendingInstall = null
+        if (close) {
+            installFromLauncher = false
+            onClose()
+        }
+    }
+
     pendingInstall?.let { inspection ->
         val preview = inspection.preview
         val compatibility = inspection.compatibility
         AlertDialog(
-            onDismissRequest = {
-                SandboxActions.discardInspection(inspection)
-                pendingInstall = null
-            },
+            onDismissRequest = { cancelPendingInstall() },
             title = { Text("Install in sandbox?") },
             text = {
                 Column {
@@ -1143,10 +1219,7 @@ fun SandboxScreen(viewModel: MainViewModel) {
                 ) { Text(if (busy) "Installing…" else "Install") }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    SandboxActions.discardInspection(inspection)
-                    pendingInstall = null
-                }) { Text("Cancel") }
+                TextButton(onClick = { cancelPendingInstall() }) { Text("Cancel") }
             }
         )
     }

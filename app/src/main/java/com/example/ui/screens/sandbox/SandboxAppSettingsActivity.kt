@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.example.service.SandboxExitOverlayService
 import com.example.ui.components.AppConfirmDialog
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppPrimaryButton
@@ -303,6 +304,9 @@ fun SandboxAppSettingsScreen(
             setStatus("Launching $label…")
             val result = SandboxActions.launch(packageName, label, userId, allFilesGranted)
             busy = false
+            if (result.ok) {
+                SandboxExitOverlayService.onAppLaunched(context, packageName, label, userId)
+            }
             if (result.needsAllFilesAccess) {
                 pendingLaunch = true
                 onRequestAllFilesAccess()
@@ -314,6 +318,9 @@ fun SandboxAppSettingsScreen(
     fun stopApp() {
         scope.launch {
             val result = SandboxActions.stop(packageName, label, userId)
+            if (result.ok) {
+                SandboxExitOverlayService.onAppStopped(context, packageName, userId)
+            }
             setStatus(result.message, if (result.ok) SettingsStatusTone.Success else SettingsStatusTone.Error)
         }
     }
@@ -329,7 +336,10 @@ fun SandboxAppSettingsScreen(
         scope.launch {
             val result = SandboxActions.remove(packageName, label, userId)
             setStatus(result.message, if (result.ok) SettingsStatusTone.Success else SettingsStatusTone.Error)
-            if (result.ok) onClose()
+            if (result.ok) {
+                SandboxExitOverlayService.onAppStopped(context, packageName, userId)
+                onClose()
+            }
         }
     }
 
