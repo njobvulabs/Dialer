@@ -8,6 +8,7 @@ import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
@@ -135,12 +136,22 @@ class SmsNotificationListener : NotificationListenerService() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 nm.getNotificationChannel(CHANNEL_ID) == null
             ) {
+                val soundUri = Uri.parse(
+                    "android.resource://${context.packageName}/raw/${R.raw.sms_tone_fav}"
+                )
+                val attributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
                 nm.createNotificationChannel(
                     NotificationChannel(
                         CHANNEL_ID,
                         "Incoming SMS",
                         NotificationManager.IMPORTANCE_HIGH
-                    ).apply { description = "Incoming SMS alert from NJ-Dialer" }
+                    ).apply {
+                        description = "Incoming SMS alert from NJ-Dialer"
+                        setSound(soundUri, attributes)
+                    }
                 )
             }
         }
@@ -205,13 +216,15 @@ class SmsNotificationListener : NotificationListenerService() {
 
         ensureChannel(this)
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val notif = NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
-            .setSound(soundUri)
-            .build()
+        if (soundUri != null) {
+            builder.setSound(soundUri)
+        }
+        val notif = builder.build()
         runCatching { nm.notify(2002, notif) }
 
         // Refresh the SMS screen / conversation list if it is open
