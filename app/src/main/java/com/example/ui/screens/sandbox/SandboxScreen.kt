@@ -72,7 +72,9 @@ import com.example.ui.components.SearchIconButton
 import com.example.ui.components.SectionCard
 import com.example.ui.components.landscapeContentWidth
 import com.example.util.AssistantActions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.niunaijun.blackbox.BlackBoxCore
 import java.text.DateFormat
 import java.util.Date
@@ -159,6 +161,17 @@ fun SandboxScreen(
     var globalLocationLat by remember { mutableStateOf("") }
     var globalLocationLng by remember { mutableStateOf("") }
     var applyGlobalToAll by remember { mutableStateOf(false) }
+    var gmsInstalled by remember { mutableStateOf(false) }
+    var gmsBusy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(currentUserId) {
+        gmsBusy = true
+        val installed = withContext(Dispatchers.IO) {
+            runCatching { BlackBoxCore.get().isInstallGms(currentUserId) }.getOrDefault(false)
+        }
+        gmsInstalled = installed
+        gmsBusy = false
+    }
 
     fun setStatus(message: String, tone: SandboxStatusTone = SandboxStatusTone.Info) {
         status = SandboxStatus(message, tone, sandboxNow())
@@ -1128,6 +1141,94 @@ fun SandboxScreen(
                                     icon = AppIcons.SaveAlt,
                                     onClick = { exportCrashLogs() }
                                 )
+                                Spacer(Modifier.height(16.dp))
+                                Text(
+                                    "Google Mobile Services",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        if (gmsBusy) "Checking…"
+                                        else if (gmsInstalled) "Installed for user $currentUserId"
+                                        else "Not installed for user $currentUserId",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                    if (gmsBusy) {
+                                        CircularProgressIndicator(Modifier.size(16.dp))
+                                    } else if (gmsInstalled) {
+                                        AppSecondaryButton(
+                                            text = "Uninstall GMS",
+                                            icon = AppIcons.Delete,
+                                            onClick = {
+                                                gmsBusy = true
+                                                scope.launch {
+                                                    val success = withContext(Dispatchers.IO) {
+                                                        runCatching {
+                                                            BlackBoxCore.get().uninstallGms(currentUserId)
+                                                        }.getOrDefault(false)
+                                                    }
+                                                    gmsBusy = false
+                                                    if (success) {
+                                                        gmsInstalled = false
+                                                        setStatus(
+                                                            "GMS uninstalled for user $currentUserId.",
+                                                            SandboxStatusTone.Success
+                                                        )
+                                                    } else {
+                                                        setStatus(
+                                                            "GMS uninstall failed for user $currentUserId.",
+                                                            SandboxStatusTone.Error
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        )
+                                    } else {
+                                        AppSecondaryButton(
+                                            text = "Install GMS",
+                                            icon = AppIcons.Add,
+                                            onClick = {
+                                                gmsBusy = true
+                                                scope.launch {
+                                                    val result = withContext(Dispatchers.IO) {
+                                                        runCatching {
+                                                            BlackBoxCore.get().installGms(currentUserId)
+                                                        }
+                                                    }
+                                                    gmsBusy = false
+                                                    result.fold(
+                                                        onSuccess = { install ->
+                                                            gmsInstalled = install.success
+                                                            setStatus(
+                                                                if (install.success) {
+                                                                    "GMS installed for user $currentUserId."
+                                                                } else {
+                                                                    "GMS install failed: ${install.msg}"
+                                                                },
+                                                                if (install.success) {
+                                                                    SandboxStatusTone.Success
+                                                                } else {
+                                                                    SandboxStatusTone.Error
+                                                                }
+                                                            )
+                                                        },
+                                                        onFailure = {
+                                                            setStatus(
+                                                                "GMS install failed: ${errorText(it)}",
+                                                                SandboxStatusTone.Error
+                                                            )
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
