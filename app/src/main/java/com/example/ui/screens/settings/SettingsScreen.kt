@@ -655,7 +655,7 @@ fun SettingsScreen(
                     HorizontalDivider()
                     ListItem(
                         headlineContent = { Text("Incoming SMS Ringtone") },
-                        supportingContent = { Text("Play the default notification sound on new SMS") },
+                        supportingContent = { Text("Play the bundled SMS tone on new SMS") },
                         leadingContent = { Icon(AppIcons.VolumeUp, contentDescription = null) },
                         trailingContent = {
                             Switch(

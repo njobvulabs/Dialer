@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -199,18 +200,19 @@ class SmsNotificationListener : NotificationListenerService() {
         // Only surface notifications that look like an actual SMS (sender + body)
         if (title.isBlank() || text.isBlank()) return
 
-        // Play the default notification ringtone for incoming SMS (default on;
-        // silenced when the ringer is in silent mode).
+        // Play the bundled SMS tone for incoming SMS (default on; silenced when
+        // the ringer is in silent mode). Only bundled tones are used — no system
+        // default ringtone is played.
         if (shouldPlayRingtone(this)) {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             if (am.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                if (uri != null) {
-                    previousRingtone?.stop()
-                    val ringtone = RingtoneManager.getRingtone(this, uri)
-                    previousRingtone = ringtone
-                    ringtone.play()
-                }
+                val uri = Uri.parse(
+                    "android.resource://${packageName}/raw/${R.raw.sms_tone_fav}"
+                )
+                previousRingtone?.stop()
+                val ringtone = RingtoneManager.getRingtone(this, uri)
+                previousRingtone = ringtone
+                ringtone.play()
             }
         }
 
