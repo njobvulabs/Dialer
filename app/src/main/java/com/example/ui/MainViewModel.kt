@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.db.*
@@ -264,6 +265,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_launcherWallpaper.value == v) return
         _launcherWallpaper.value = v
         prefs.edit().putString("launcher_wallpaper", v).apply()
+        clearLauncherWallpaperCache()
+        setLauncherWallpaperSlideIndex(0)
     }
 
     // Slideshow backgrounds: mode 0 uses the single image above, mode 1 rotates
@@ -290,6 +293,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_launcherWallpaperPaths.value == v) return
         _launcherWallpaperPaths.value = v
         prefs.edit().putString("launcher_wallpaper_paths", JSONArray(v).toString()).apply()
+        clearLauncherWallpaperCache()
+        setLauncherWallpaperSlideIndex(0)
     }
 
     private val _launcherSlideshowIntervalSec = MutableStateFlow(
@@ -313,6 +318,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_launcherSlideshowShuffle.value == enabled) return
         _launcherSlideshowShuffle.value = enabled
         prefs.edit().putBoolean("launcher_slideshow_shuffle", enabled).apply()
+        clearLauncherWallpaperCache()
+        setLauncherWallpaperSlideIndex(0)
+    }
+
+    // Slideshow position persists across composition teardown (launcher -> tool -> launcher)
+    // so exiting an in-app app does not reset the slide index or re-decode the wallpaper.
+    private val _launcherSlideIndex = MutableStateFlow(
+        prefs.getInt("launcher_slideshow_index", 0).coerceAtLeast(0)
+    )
+    val launcherSlideIndex: StateFlow<Int> = _launcherSlideIndex.asStateFlow()
+
+    fun setLauncherWallpaperSlideIndex(index: Int) {
+        val v = index.coerceAtLeast(0)
+        if (_launcherSlideIndex.value == v) return
+        _launcherSlideIndex.value = v
+        prefs.edit().putInt("launcher_slideshow_index", v).apply()
+    }
+
+    // Decoded wallpaper bitmap cached in the ViewModel so it survives the launcher
+    // leaving the Composition while an immersive tool is open.
+    private val _launcherWallpaperBitmap = MutableStateFlow<ImageBitmap?>(null)
+    val launcherWallpaperBitmap: StateFlow<ImageBitmap?> = _launcherWallpaperBitmap.asStateFlow()
+    private val _launcherWallpaperCachedPath = MutableStateFlow<String?>(null)
+    val launcherWallpaperCachedPath: StateFlow<String?> = _launcherWallpaperCachedPath.asStateFlow()
+
+    fun setLauncherWallpaperBitmap(path: String?, bitmap: ImageBitmap?) {
+        _launcherWallpaperCachedPath.value = path
+        _launcherWallpaperBitmap.value = bitmap
+    }
+
+    fun clearLauncherWallpaperCache() {
+        _launcherWallpaperCachedPath.value = null
+        _launcherWallpaperBitmap.value = null
     }
 
     private fun parseWallpaperPaths(raw: String?): List<String> {
@@ -466,6 +504,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .putFloat("launcher_bg_opacity", opacity)
             .putFloat("launcher_scrim", scrim)
             .apply()
+
+        // Restored prefs may point at a different image; drop the decoded cache so
+        // the next frame re-decodes from the restored path.
+        clearLauncherWallpaperCache()
     }
 
     // 0 = follow the system 12/24-hour setting, 1 = force 12-hour, 2 = force 24-hour.
@@ -584,6 +626,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _launcherSlideshowIntervalSec.value = 60
         _launcherSlideshowShuffle.value = false
         _launcherBackgroundOpacity.value = 1f
+        clearLauncherWallpaperCache()
+        setLauncherWallpaperSlideIndex(0)
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { LauncherWallpapers.clear(getApplication<Application>()) }
         }

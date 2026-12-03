@@ -84,6 +84,7 @@ fun SettingsScreen(
     }
     var missedReminderEnabled by remember { mutableStateOf(appPrefs.getBoolean("missed_reminder_enabled", false)) }
     var missedReminderInterval by remember { mutableStateOf(appPrefs.getString("missed_reminder_interval", "10") ?: "10") }
+    var smsRingtoneEnabled by remember { mutableStateOf(appPrefs.getBoolean("sms_ringtone_enabled", true)) }
     var showScreeningDialog by remember { mutableStateOf(false) }
     var showMissedDialog by remember { mutableStateOf(false) }
     var showContactTools by remember { mutableStateOf(false) }
@@ -118,6 +119,7 @@ fun SettingsScreen(
         silentFirstTime = appPrefs.getBoolean("silent_first_time", false)
         missedReminderEnabled = appPrefs.getBoolean("missed_reminder_enabled", false)
         missedReminderInterval = appPrefs.getString("missed_reminder_interval", "10") ?: "10"
+        smsRingtoneEnabled = appPrefs.getBoolean("sms_ringtone_enabled", true)
         prefixesDraft = CallScreening.blockedPrefixes(context).sorted().joinToString(", ")
         batteryIgnoring = powerManager.isIgnoringBatteryOptimizations(context.packageName)
         isDefault = SystemCallHelper.isDefaultDialer(context)
@@ -647,7 +649,22 @@ fun SettingsScreen(
                         trailingContent = {
                             IconButton(onClick = { showMissedDialog = true }) {
                                 Icon(AppIcons.ChevronRight, contentDescription = "Configure Reminders")
-                            }
+                        }
+                    }
+                    )
+                    HorizontalDivider()
+                    ListItem(
+                        headlineContent = { Text("Incoming SMS Ringtone") },
+                        supportingContent = { Text("Play the default notification sound on new SMS") },
+                        leadingContent = { Icon(AppIcons.VolumeUp, contentDescription = null) },
+                        trailingContent = {
+                            Switch(
+                                checked = smsRingtoneEnabled,
+                                onCheckedChange = {
+                                    smsRingtoneEnabled = it
+                                    appPrefs.edit().putBoolean("sms_ringtone_enabled", it).apply()
+                                }
+                            )
                         }
                     )
                 }

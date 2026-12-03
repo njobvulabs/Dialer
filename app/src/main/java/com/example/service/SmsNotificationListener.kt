@@ -7,6 +7,9 @@ import android.app.NotificationManager
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -50,6 +53,16 @@ class SmsNotificationListener : NotificationListenerService() {
 
         @Volatile
         private var instance: SmsNotificationListener? = null
+
+        // Only one incoming ringtone plays at a time; a new SMS stops the previous one.
+        @Volatile
+        private var previousRingtone: Ringtone? = null
+
+        /** Whether an audible incoming-SMS ringtone should play. Default on. */
+        fun shouldPlayRingtone(context: Context): Boolean {
+            return context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+                .getBoolean("sms_ringtone_enabled", true)
+        }
 
         fun snapshotCounts(): Map<String, Int> =
             activeKeys.entries
@@ -185,6 +198,21 @@ class SmsNotificationListener : NotificationListenerService() {
 
         // Only surface notifications that look like an actual SMS (sender + body)
         if (title.isBlank() || text.isBlank()) return
+
+        // Play the default notification ringtone for incoming SMS (default on;
+        // silenced when the ringer is in silent mode).
+        if (shouldPlayRingtone(this)) {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (am.ringerMode != AudioManager.RINGER_MODE_SILENT) {
+                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                if (uri != null) {
+                    previousRingtone?.stop()
+                    val ringtone = RingtoneManager.getRingtone(this, uri)
+                    previousRingtone = ringtone
+                    ringtone.play()
+                }
+            }
+        }
 
         ensureChannel(this)
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
