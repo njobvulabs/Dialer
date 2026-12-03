@@ -54,6 +54,10 @@ class SmsNotificationListener : NotificationListenerService() {
         @Volatile
         private var instance: SmsNotificationListener? = null
 
+        /** Set once the SMS notification channel has (re)created with our bundled tone. */
+        @Volatile
+        private var channelReady = false
+
         /** Whether an audible incoming-SMS ringtone should play. Default on. */
         fun shouldPlayRingtone(context: Context): Boolean {
             return context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
@@ -132,10 +136,10 @@ class SmsNotificationListener : NotificationListenerService() {
         }
 
         fun ensureChannel(context: Context) {
+            if (channelReady) return
             val nm = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                nm.getNotificationChannel(CHANNEL_ID) == null
-            ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                nm.deleteNotificationChannel(CHANNEL_ID)
                 val soundUri = Uri.parse(
                     "android.resource://${context.packageName}/raw/${R.raw.sms_tone_fav}"
                 )
@@ -154,6 +158,7 @@ class SmsNotificationListener : NotificationListenerService() {
                     }
                 )
             }
+            channelReady = true
         }
     }
 
