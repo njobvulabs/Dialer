@@ -37,6 +37,9 @@ class NjApp : Application() {
                 override fun isEnableDaemonService(): Boolean = true
                 override fun isEnableLauncherActivity(): Boolean = true
                 override fun isHideRoot(): Boolean = SandboxPrefs.hideRoot(base)
+                override fun isDisableFlagSecure(): Boolean = SandboxPrefs.disableFlagSecure(base)
+                override fun requestInstallPackage(file: File, userId: Int): Boolean =
+                    SandboxPrefs.requestInstallPackage(base)
             })
             BlackBoxCore.get().addAppLifecycleCallback(object : AppLifecycleCallback() {
                 override fun beforeCreateApplication(

@@ -164,6 +164,8 @@ fun SandboxScreen(
     var globalLocationLng by remember { mutableStateOf("") }
     var applyGlobalToAll by remember { mutableStateOf(false) }
     var hideRootEnabled by remember { mutableStateOf(SandboxPrefs.hideRoot(context)) }
+    var disableFlagSecureEnabled by remember { mutableStateOf(SandboxPrefs.disableFlagSecure(context)) }
+    var requestInstallPackageEnabled by remember { mutableStateOf(SandboxPrefs.requestInstallPackage(context)) }
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember { mutableStateOf(false) }
@@ -1139,6 +1141,26 @@ fun SandboxScreen(
                                     onCheckedChange = { enabled ->
                                         hideRootEnabled = enabled
                                         SandboxPrefs.setHideRoot(context, enabled)
+                                    }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                SandboxSwitchRow(
+                                    label = "Disable Flag Secure",
+                                    detail = "Allows screenshots/recording inside sandboxed apps.",
+                                    checked = disableFlagSecureEnabled,
+                                    onCheckedChange = { enabled ->
+                                        disableFlagSecureEnabled = enabled
+                                        SandboxPrefs.setDisableFlagSecure(context, enabled)
+                                    }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                SandboxSwitchRow(
+                                    label = "Request install package",
+                                    detail = "Intercept install requests from sandboxed apps.",
+                                    checked = requestInstallPackageEnabled,
+                                    onCheckedChange = { enabled ->
+                                        requestInstallPackageEnabled = enabled
+                                        SandboxPrefs.setRequestInstallPackage(context, enabled)
                                     }
                                 )
                                 Spacer(Modifier.height(16.dp))
