@@ -184,7 +184,15 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                         || auth.equals("com.google.android.gms.chimera")
                         || auth.equals("com.huawei.android.launcher.settings")
                         || auth.equals("com.hihonor.android.launcher.settings")) {
-                    content = method.invoke(who, args);
+                    try {
+                        content = method.invoke(who, args);
+                    } catch (SecurityException e) {
+                        // GMS providers (e.g. GservicesProvider) require signature-level
+                        // permissions the host app does not have. Return a stub provider
+                        // so sandboxed GMS apps get a safe default instead of crashing.
+                        Slog.w(TAG, "getContentProvider SecurityException for " + auth + ": " + e.getMessage());
+                        content = new ContentProviderStub().wrapper(null, BlackBoxCore.getHostPkg());
+                    }
                     ContentProviderDelegate.update(content, (String) auth);
                     return content;
                 } else {
