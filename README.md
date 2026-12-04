@@ -235,7 +235,8 @@ reliable launches. Shared folders are opt-in per app. App settings open in NJ-Di
 stock Android Settings. Virtual users keep apps and data separate, and apps can have fake
 locations. Crash logs can be exported to `Download/NJCrash/`. Each virtual user can optionally
 install Google Play services from the Environment tab; this installs GMS inside the sandbox but
-does not bypass Play Integrity.
+does not bypass Play Integrity. Virtual users can be given custom remark names, and root hiding
+can be enabled for sandboxed apps from the same tab.
 
 APK Sandbox is process isolation, **not a security boundary**. Sandboxed apps share NJ-Dialer's UID
 and permissions. Apps needing Google Play services, Play Integrity, banking protections, or

@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import com.example.util.CrashLog
+import com.example.ui.screens.sandbox.SandboxPrefs
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.app.configuration.AppLifecycleCallback
 import top.niunaijun.blackbox.app.configuration.ClientConfiguration
@@ -35,6 +36,7 @@ class NjApp : Application() {
                 override fun getHostPackageName(): String = base.packageName
                 override fun isEnableDaemonService(): Boolean = true
                 override fun isEnableLauncherActivity(): Boolean = true
+                override fun isHideRoot(): Boolean = SandboxPrefs.hideRoot(base)
             })
             BlackBoxCore.get().addAppLifecycleCallback(object : AppLifecycleCallback() {
                 override fun beforeCreateApplication(

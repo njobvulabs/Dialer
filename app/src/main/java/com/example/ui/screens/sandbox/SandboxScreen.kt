@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -48,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -161,6 +163,9 @@ fun SandboxScreen(
     var globalLocationLat by remember { mutableStateOf("") }
     var globalLocationLng by remember { mutableStateOf("") }
     var applyGlobalToAll by remember { mutableStateOf(false) }
+    var hideRootEnabled by remember { mutableStateOf(SandboxPrefs.hideRoot(context)) }
+    val remarkEdits = remember { mutableStateMapOf<Int, String>() }
+    var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember { mutableStateOf(false) }
     var gmsBusy by remember { mutableStateOf(false) }
 
@@ -1068,12 +1073,14 @@ fun SandboxScreen(
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 users.forEach { user ->
+                                    val remark = SandboxPrefs.userRemark(context, user.id)
+                                    val editText = remarkEdits[user.id] ?: remark
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            "${user.name} · ${user.appCount} app(s)",
+                                            "${editText} · ${user.appCount} app(s)",
                                             style = MaterialTheme.typography.bodyMedium,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -1084,6 +1091,17 @@ fun SandboxScreen(
                                             IconButton(onClick = { deleteUser(user) }) {
                                                 Icon(AppIcons.PersonOff, contentDescription = "Delete user")
                                             }
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                editingUserId = user.id
+                                                remarkEdits[user.id] = remark
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.Edit,
+                                                contentDescription = "Edit remark"
+                                            )
                                         }
                                     }
                                 }
@@ -1114,6 +1132,16 @@ fun SandboxScreen(
                         }
                         "Environment" -> item {
                             SectionCard(title = "Environment") {
+                                SandboxSwitchRow(
+                                    label = "Hide root",
+                                    detail = "Spoofs root detection for sandboxed apps.",
+                                    checked = hideRootEnabled,
+                                    onCheckedChange = { enabled ->
+                                        hideRootEnabled = enabled
+                                        SandboxPrefs.setHideRoot(context, enabled)
+                                    }
+                                )
+                                Spacer(Modifier.height(16.dp))
                                 Text(
                                     if (allFilesGranted) "All files access: granted"
                                     else "All files access: not granted — launching cloned apps may be blocked.",
@@ -1569,6 +1597,43 @@ fun SandboxScreen(
             },
             confirmButton = { TextButton(onClick = { applyGlobalLocation() }) { Text("Apply") } },
             dismissButton = { TextButton(onClick = { showGlobalLocation = false }) { Text("Cancel") } }
+        )
+    }
+
+    // Remark name edit dialog
+    editingUserId?.let { userIdToEdit ->
+        val initialRemark = SandboxPrefs.userRemark(context, userIdToEdit)
+        var dialogText by remember(userIdToEdit) { mutableStateOf(remarkEdits[userIdToEdit] ?: initialRemark) }
+        AlertDialog(
+            onDismissRequest = {
+                editingUserId = null
+                remarkEdits -= userIdToEdit
+            },
+            title = { Text("Edit remark name") },
+            text = {
+                BasicTextField(
+                    value = dialogText,
+                    onValueChange = { newText ->
+                        dialogText = newText
+                        remarkEdits[userIdToEdit] = newText
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    SandboxPrefs.setUserRemark(context, userIdToEdit, dialogText)
+                    remarkEdits -= userIdToEdit
+                    editingUserId = null
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    editingUserId = null
+                    remarkEdits -= userIdToEdit
+                }) { Text("Cancel") }
+            }
         )
     }
 }
