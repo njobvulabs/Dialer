@@ -204,6 +204,32 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                         }
                     }
                 }
+                // Ensure INTERNET and ACCESS_NETWORK_STATE are always declared + granted
+                // for sandboxed apps, even if the APK manifest doesn't declare them.
+                // Some apps/libs inspect getPackageInfo().requestedPermissions directly
+                // and refuse to work without these permissions listed.
+                List<String> permsList = packageInfo.requestedPermissions == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(Arrays.asList(packageInfo.requestedPermissions));
+                List<Integer> flagsList = packageInfo.requestedPermissionsFlags == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>();
+                for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                    flagsList.add(packageInfo.requestedPermissionsFlags[i]);
+                }
+                if (!permsList.contains(android.Manifest.permission.INTERNET)) {
+                    permsList.add(android.Manifest.permission.INTERNET);
+                    flagsList.add(PackageInfo.REQUESTED_PERMISSION_GRANTED);
+                }
+                if (!permsList.contains(android.Manifest.permission.ACCESS_NETWORK_STATE)) {
+                    permsList.add(android.Manifest.permission.ACCESS_NETWORK_STATE);
+                    flagsList.add(PackageInfo.REQUESTED_PERMISSION_GRANTED);
+                }
+                packageInfo.requestedPermissions = permsList.toArray(new String[0]);
+                packageInfo.requestedPermissionsFlags = new int[flagsList.size()];
+                for (int i = 0; i < flagsList.size(); i++) {
+                    packageInfo.requestedPermissionsFlags[i] = flagsList.get(i);
+                }
                 return packageInfo;
             }
             if (AppSystemEnv.isOpenPackage(packageName)) {
