@@ -14,6 +14,8 @@ object SandboxPrefs {
     private const val KEY_EXIT_OVERLAY_ENABLED = "exit_overlay_enabled"
     private const val KEY_EXIT_OVERLAY_X = "exit_overlay_x"
     private const val KEY_EXIT_OVERLAY_Y = "exit_overlay_y"
+    private const val KEY_HIDE_ROOT = "hide_root"
+    private const val KEY_HIDE_XPOSED = "hide_xposed"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -82,6 +84,29 @@ object SandboxPrefs {
             .putInt(KEY_EXIT_OVERLAY_X, x)
             .putInt(KEY_EXIT_OVERLAY_Y, y)
             .apply()
+    }
+
+    fun hideRoot(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_HIDE_ROOT, false)
+
+    fun setHideRoot(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HIDE_ROOT, enabled).apply()
+    }
+
+    fun hideXposed(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_HIDE_XPOSED, false)
+
+    fun setHideXposed(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HIDE_XPOSED, enabled).apply()
+    }
+
+    fun userRemark(context: Context, userId: Int): String {
+        val stored = prefs(context).getString("remark_$userId", null)
+        return if (stored.isNullOrBlank()) "User $userId" else stored
+    }
+
+    fun setUserRemark(context: Context, userId: Int, remark: String) {
+        prefs(context).edit().putString("remark_$userId", remark.takeIf { it.isNotBlank() }).apply()
     }
 }
 
