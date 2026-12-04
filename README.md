@@ -96,7 +96,8 @@ SMS app, sent messages are stored locally in Room and merged with the system inb
 Sending / Sent / Delivered / Failed status. Search, contact names, unread badges, mark-as-read on
 open, and a live inbox watcher are supported. Long-press a bubble for Copy / Forward / Delete, or
 a conversation for Mark as read / Delete. Deleted conversations stay hidden until a newer message
-arrives; Undo is available.
+arrives; Undo is available. Incoming messages can play a bundled tone, toggled under Settings →
+Incoming SMS Ringtone.
 
 ## Files and documents
 
@@ -232,7 +233,9 @@ system file picker. Deletes go through the Recycle Bin.
 `.apks`, `.xapk`, and `.zip` bundles, including split APKs. All-files access is recommended for
 reliable launches. Shared folders are opt-in per app. App settings open in NJ-Dialer rather than
 stock Android Settings. Virtual users keep apps and data separate, and apps can have fake
-locations. Crash logs can be exported to `Download/NJCrash/`.
+locations. Crash logs can be exported to `Download/NJCrash/`. Each virtual user can optionally
+install Google Play services from the Environment tab; this installs GMS inside the sandbox but
+does not bypass Play Integrity.
 
 APK Sandbox is process isolation, **not a security boundary**. Sandboxed apps share NJ-Dialer's UID
 and permissions. Apps needing Google Play services, Play Integrity, banking protections, or
