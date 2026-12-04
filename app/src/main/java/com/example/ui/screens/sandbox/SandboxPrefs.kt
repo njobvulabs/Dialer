@@ -16,6 +16,8 @@ object SandboxPrefs {
     private const val KEY_EXIT_OVERLAY_Y = "exit_overlay_y"
     private const val KEY_HIDE_ROOT = "hide_root"
     private const val KEY_HIDE_XPOSED = "hide_xposed"
+    private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
+    private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -98,6 +100,20 @@ object SandboxPrefs {
 
     fun setHideXposed(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_HIDE_XPOSED, enabled).apply()
+    }
+
+    fun disableFlagSecure(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DISABLE_FLAG_SECURE, false)
+
+    fun setDisableFlagSecure(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DISABLE_FLAG_SECURE, enabled).apply()
+    }
+
+    fun requestInstallPackage(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_REQUEST_INSTALL_PACKAGE, false)
+
+    fun setRequestInstallPackage(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
     }
 
     fun userRemark(context: Context, userId: Int): String {
