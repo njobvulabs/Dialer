@@ -236,11 +236,14 @@ stock Android Settings. Virtual users keep apps and data separate, and apps can 
 locations. Crash logs can be exported to `Download/NJCrash/`. Each virtual user can optionally
 install Google Play services from the Environment tab; this installs GMS inside the sandbox but
 does not bypass Play Integrity. Virtual users can be given custom remark names, and root hiding
-can be enabled for sandboxed apps from the same tab.
+can be enabled for sandboxed apps from the same tab. The Environment tab also includes **Disable
+Flag Secure** (allows screenshots/recording inside sandboxed apps) and **Request install package**
+(intercepts install requests from sandboxed apps).
 
 APK Sandbox is process isolation, **not a security boundary**. Sandboxed apps share NJ-Dialer's UID
 and permissions. Apps needing Google Play services, Play Integrity, banking protections, or
-32-bit native code are likely to fail.
+32-bit native code are likely to fail. The Play Store may still crash in sandbox due to missing
+real GMS services — expected; GMS install is optional, not a Play Integrity bypass.
 
 **Retro Games** uses a vendored mGBA core for Game Boy, Game Boy Color, and Game Boy Advance ROMs.
 Import `.gb`, `.gbc`, and `.gba` files yourself. It has a custom Compose gamepad with adjustable
