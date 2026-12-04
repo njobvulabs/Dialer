@@ -208,14 +208,30 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 // for sandboxed apps, even if the APK manifest doesn't declare them.
                 // Some apps/libs inspect getPackageInfo().requestedPermissions directly
                 // and refuse to work without these permissions listed.
-                List<String> permsList = packageInfo.requestedPermissions == null
-                        ? new ArrayList<>()
-                        : new ArrayList<>(Arrays.asList(packageInfo.requestedPermissions));
-                List<Integer> flagsList = packageInfo.requestedPermissionsFlags == null
-                        ? new ArrayList<>()
-                        : new ArrayList<>();
-                for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-                    flagsList.add(packageInfo.requestedPermissionsFlags[i]);
+                List<String> permsList = new ArrayList<>();
+                List<Integer> flagsList = new ArrayList<>();
+                if (packageInfo.requestedPermissions != null) {
+                    permsList.addAll(Arrays.asList(packageInfo.requestedPermissions));
+                }
+                if (packageInfo.requestedPermissionsFlags != null) {
+                    for (int i = 0; i < packageInfo.requestedPermissionsFlags.length; i++) {
+                        flagsList.add(packageInfo.requestedPermissionsFlags[i]);
+                    }
+                }
+                // Ensure flags list aligns with perms list (pad with GRANTED if shorter)
+                while (flagsList.size() < permsList.size()) {
+                    flagsList.add(PackageInfo.REQUESTED_PERMISSION_GRANTED);
+                }
+                // Mark existing audio/network/storage permissions as GRANTED
+                for (int i = 0; i < permsList.size(); i++) {
+                    String perm = permsList.get(i);
+                    if (perm != null && (perm.equals(android.Manifest.permission.RECORD_AUDIO)
+                            || perm.equals("android.permission.FOREGROUND_SERVICE_MICROPHONE")
+                            || perm.equals(android.Manifest.permission.MODIFY_AUDIO_SETTINGS)
+                            || perm.equals(android.Manifest.permission.CAPTURE_AUDIO_OUTPUT)
+                            || isNetworkPermission(perm))) {
+                        flagsList.set(i, PackageInfo.REQUESTED_PERMISSION_GRANTED);
+                    }
                 }
                 if (!permsList.contains(android.Manifest.permission.INTERNET)) {
                     permsList.add(android.Manifest.permission.INTERNET);
