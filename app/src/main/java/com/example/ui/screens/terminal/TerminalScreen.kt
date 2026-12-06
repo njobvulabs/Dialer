@@ -763,6 +763,8 @@ private fun TerminalSettingsDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = bellVibrate, onCheckedChange = onBellVibrateChange)
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -779,7 +781,6 @@ private fun TerminalSettingsDialog(
                         onClick = { onRootfsStorageTypeChange("internal") },
                         label = { Text("Internal") }
                     )
-                }
                 }
 
                 Row(
