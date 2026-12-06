@@ -725,6 +725,7 @@ private fun TerminalSettingsDialog(
     scaleFactor: Float,
     onThemeChange: (String) -> Unit,
     onBellVibrateChange: (Boolean) -> Unit,
+    onTextSizeChange: (Float) -> Unit,
     onScaleChange: (Float) -> Unit,
     onDismiss: () -> Unit
 ) {
