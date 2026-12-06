@@ -676,6 +676,10 @@ fun MainAppContent(viewModel: MainViewModel) {
             activeAudioFile = file
             immersiveAppId = "audio"
             toolReturnToFiles = true
+        } else if (ext == "txt" || ext == "md" || ext == "xml") {
+            textEditorPendingFile = file
+            toolReturnToFiles = immersiveAppId == "files"
+            immersiveAppId = "texteditor"
         } else if (ext in docExts) {
             activeDocFile = file
         } else if (ext == "apk") {
