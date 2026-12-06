@@ -38,8 +38,15 @@ class NjApp : Application() {
                 override fun isEnableLauncherActivity(): Boolean = true
                 override fun isHideRoot(): Boolean = SandboxPrefs.hideRoot(base)
                 override fun isDisableFlagSecure(): Boolean = SandboxPrefs.disableFlagSecure(base)
-                override fun requestInstallPackage(file: File, userId: Int): Boolean =
-                    SandboxPrefs.requestInstallPackage(base)
+    override fun requestInstallPackage(file: File, userId: Int): Boolean {
+        val shouldInstall = SandboxPrefs.requestInstallPackage(base)
+        if (shouldInstall) {
+            // Install into primary user (0) via system install so the package
+            // is available across all users, avoiding "does not belong to USER_ID" errors.
+            BlackBoxCore.get().installPackageAsUser(file, 0)
+        }
+        return shouldInstall
+    }
             })
             BlackBoxCore.get().addAppLifecycleCallback(object : AppLifecycleCallback() {
                 override fun beforeCreateApplication(

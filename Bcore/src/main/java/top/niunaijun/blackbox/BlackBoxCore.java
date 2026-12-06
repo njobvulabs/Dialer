@@ -433,6 +433,10 @@ public class BlackBoxCore extends ClientConfiguration {
         try {
             
             
+            if (name != null && (name.contains("media.codec") || name.contains("media.player") || name.contains("media.drm"))) {
+                Slog.d(TAG, "Using fallback binder for media service: " + name);
+                return new android.os.Binder();
+            }
             Slog.w(TAG, "No fallback available for service: " + name + " (avoiding circular dependency)");
             return null;
         } catch (Exception e) {

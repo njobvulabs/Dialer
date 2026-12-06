@@ -672,6 +672,8 @@ fun MainAppContent(viewModel: MainViewModel) {
         } else if (mimeType.startsWith("video/") || ext in videoExts) {
             activeVideoPlaylist = siblingVideos(file)
             activeVideoFile = file
+            immersiveAppId = "video"
+            toolReturnToFiles = immersiveAppId == "files"
         } else if (mimeType.startsWith("audio/") || ext in audioExts) {
             activeAudioFile = file
             immersiveAppId = "audio"
