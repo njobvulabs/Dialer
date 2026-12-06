@@ -1043,7 +1043,7 @@ fun SandboxScreen(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                SandboxStorageFolders.ALL.forEach { folder ->
+                                SandboxPrefs.customStorageFolders(context).forEach { folder ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Checkbox(
                                             checked = folder in defaultSharedFolders,
@@ -1057,6 +1057,24 @@ fun SandboxScreen(
                                             }
                                         )
                                         Text(folder, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                                SandboxStorageFolders.ALL.forEach { folder ->
+                                    if (folder !in SandboxStorageFolders.CUSTOM) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(
+                                                checked = folder in defaultSharedFolders,
+                                                onCheckedChange = { checked ->
+                                                    defaultSharedFolders = if (checked) {
+                                                        defaultSharedFolders + folder
+                                                    } else {
+                                                        defaultSharedFolders - folder
+                                                    }
+                                                    SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
+                                                }
+                                            )
+                                            Text(folder, style = MaterialTheme.typography.bodySmall)
+                                        }
                                     }
                                 }
                                 Text(

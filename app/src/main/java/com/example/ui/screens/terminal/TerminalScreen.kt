@@ -110,6 +110,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     // Theme state
     var terminalTheme by remember { mutableStateOf(TerminalManager.getTerminalTheme(context)) }
     var bellVibrateEnabled by remember { mutableStateOf(TerminalManager.getTerminalBellVibrate(context)) }
+    var rootfsStorageType by remember { mutableStateOf(TerminalManager.rootfsStorageType(context)) }
 
     // Settings dialog
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -117,6 +118,11 @@ fun TerminalScreen(onBack: () -> Unit) {
     LaunchedEffect(textSize) { TerminalManager.setTerminalFontSize(context, textSize) }
     LaunchedEffect(scaleFactor) { TerminalManager.setTerminalScale(context, scaleFactor) }
     LaunchedEffect(showExtraKeys) { TerminalManager.setExtraKeysVisible(context, showExtraKeys) }
+    LaunchedEffect(terminalTheme) {
+        TerminalManager.setTerminalTheme(context, terminalTheme)
+        val colors = TerminalManager.getThemeColors(terminalTheme)
+        terminalViewRef.view?.setThemeColors(colors.background, colors.foreground, colors.cursor, colors.ansi)
+    }
     LaunchedEffect(terminalTheme) {
         TerminalManager.setTerminalTheme(context, terminalTheme)
         val colors = TerminalManager.getThemeColors(terminalTheme)
@@ -537,6 +543,7 @@ fun TerminalScreen(onBack: () -> Unit) {
         TerminalSettingsDialog(
             theme = terminalTheme,
             bellVibrate = bellVibrateEnabled,
+            rootfsStorageType = rootfsStorageType,
             textSize = textSize,
             scaleFactor = scaleFactor,
             onThemeChange = { terminalTheme = it },
@@ -544,6 +551,7 @@ fun TerminalScreen(onBack: () -> Unit) {
                 bellVibrateEnabled = it
                 TerminalManager.setTerminalBellVibrate(context, it)
             },
+            onRootfsStorageTypeChange = { rootfsStorageType = it },
             onTextSizeChange = { textSize = it },
             onScaleChange = { scaleFactor = it },
             onDismiss = { showSettingsDialog = false }
@@ -718,8 +726,10 @@ private fun TerminalSettingsDialog(
     bellVibrate: Boolean,
     textSize: Float,
     scaleFactor: Float,
+    rootfsStorageType: String,
     onThemeChange: (String) -> Unit,
     onBellVibrateChange: (Boolean) -> Unit,
+    onRootfsStorageTypeChange: (String) -> Unit,
     onTextSizeChange: (Float) -> Unit,
     onScaleChange: (Float) -> Unit,
     onDismiss: () -> Unit
@@ -753,6 +763,24 @@ private fun TerminalSettingsDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = bellVibrate, onCheckedChange = onBellVibrateChange)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Rootfs storage", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                    Spacer(Modifier.width(8.dp))
+                    FilterChip(
+                        selected = rootfsStorageType == "external",
+                        onClick = { onRootfsStorageTypeChange("external") },
+                        label = { Text("External") }
+                    )
+                    FilterChip(
+                        selected = rootfsStorageType == "internal",
+                        onClick = { onRootfsStorageTypeChange("internal") },
+                        label = { Text("Internal") }
+                    )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

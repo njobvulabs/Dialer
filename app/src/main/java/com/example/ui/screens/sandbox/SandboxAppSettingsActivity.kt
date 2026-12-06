@@ -596,13 +596,24 @@ fun SandboxAppSettingsScreen(
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
-                        SandboxStorageFolders.ALL.forEach { folder ->
+                        SandboxPrefs.customStorageFolders(context).forEach { folder ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
                                     checked = folder in sharedFolders,
                                     onCheckedChange = { enabled -> setSharedFolder(folder, enabled) }
                                 )
                                 Text(folder, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        SandboxStorageFolders.ALL.forEach { folder ->
+                            if (folder !in SandboxStorageFolders.CUSTOM) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = folder in sharedFolders,
+                                        onCheckedChange = { enabled -> setSharedFolder(folder, enabled) }
+                                    )
+                                    Text(folder, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
