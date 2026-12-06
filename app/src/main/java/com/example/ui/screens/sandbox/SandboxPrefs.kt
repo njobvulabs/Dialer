@@ -116,25 +116,6 @@ object SandboxPrefs {
         prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
     }
 
-    private const val KEY_CUSTOM_STORAGE_FOLDERS = "custom_storage_folders"
-
-    fun defaultCustomStorageFolders(context: Context): Set<String> {
-        val stored = prefs(context).getStringSet(KEY_CUSTOM_STORAGE_FOLDERS, emptySet()).orEmpty()
-        return stored.filter { it in SandboxStorageFolders.CUSTOM }.toSet()
-    }
-
-    fun setDefaultCustomStorageFolders(context: Context, folders: Set<String>) {
-        prefs(context).edit()
-            .putStringSet(KEY_CUSTOM_STORAGE_FOLDERS, folders.filter { it in SandboxStorageFolders.CUSTOM }.toSet())
-            .apply()
-    }
-
-    fun customStorageFolders(context: Context): Set<String> {
-        val blackbox = BlackBoxCore.getKnownSharedFolders()
-        val custom = defaultCustomStorageFolders(context)
-        return blackbox.union(custom)
-    }
-
     fun userRemark(context: Context, userId: Int): String {
         val stored = prefs(context).getString("remark_$userId", null)
         return if (stored.isNullOrBlank()) "User $userId" else stored
@@ -147,5 +128,4 @@ object SandboxPrefs {
 
 object SandboxStorageFolders {
     val ALL = BlackBoxCore.getKnownSharedFolders()
-    val CUSTOM = setOf("sdcard")
 }

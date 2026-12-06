@@ -110,7 +110,6 @@ fun TerminalScreen(onBack: () -> Unit) {
     // Theme state
     var terminalTheme by remember { mutableStateOf(TerminalManager.getTerminalTheme(context)) }
     var bellVibrateEnabled by remember { mutableStateOf(TerminalManager.getTerminalBellVibrate(context)) }
-    var rootfsStorageType by remember { mutableStateOf(TerminalManager.rootfsStorageType(context)) }
 
     // Settings dialog
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -543,7 +542,6 @@ fun TerminalScreen(onBack: () -> Unit) {
         TerminalSettingsDialog(
             theme = terminalTheme,
             bellVibrate = bellVibrateEnabled,
-            rootfsStorageType = rootfsStorageType,
             textSize = textSize,
             scaleFactor = scaleFactor,
             onThemeChange = { terminalTheme = it },
@@ -551,7 +549,6 @@ fun TerminalScreen(onBack: () -> Unit) {
                 bellVibrateEnabled = it
                 TerminalManager.setTerminalBellVibrate(context, it)
             },
-            onRootfsStorageTypeChange = { rootfsStorageType = it },
             onTextSizeChange = { textSize = it },
             onScaleChange = { scaleFactor = it },
             onDismiss = { showSettingsDialog = false }
@@ -726,11 +723,8 @@ private fun TerminalSettingsDialog(
     bellVibrate: Boolean,
     textSize: Float,
     scaleFactor: Float,
-    rootfsStorageType: String,
     onThemeChange: (String) -> Unit,
     onBellVibrateChange: (Boolean) -> Unit,
-    onRootfsStorageTypeChange: (String) -> Unit,
-    onTextSizeChange: (Float) -> Unit,
     onScaleChange: (Float) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -769,21 +763,6 @@ private fun TerminalSettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Rootfs storage", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(
-                        selected = rootfsStorageType == "external",
-                        onClick = { onRootfsStorageTypeChange("external") },
-                        label = { Text("External") }
-                    )
-                    FilterChip(
-                        selected = rootfsStorageType == "internal",
-                        onClick = { onRootfsStorageTypeChange("internal") },
-                        label = { Text("Internal") }
-                    )
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Font Size: ${textSize.toInt()} dp", style = MaterialTheme.typography.bodyMedium)
                     Slider(
                         value = textSize,
