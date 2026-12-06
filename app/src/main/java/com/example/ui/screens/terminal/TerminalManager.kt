@@ -1,8 +1,10 @@
 package com.example.ui.screens.terminal
 
 import android.content.Context
-import android.system.Os
+import android.os.Environment
 import android.os.Process
+import android.system.Os
+import android.os.storage.StorageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -31,8 +33,8 @@ object TerminalManager {
         val storageType = rootfsStorageType(context)
         return when (storageType) {
             ROOTFS_STORAGE_EXTERNAL -> {
-                val extDir = context.getExternalFilesDir(null)
-                if (extDir != null) File(extDir, ROOTFS_DIR_NAME) else File(context.filesDir, ROOTFS_DIR_NAME)
+                val sdCard = Environment.getExternalStorageDirectory()
+                if (sdCard != null && sdCard.exists()) File(sdCard, ROOTFS_DIR_NAME) else File(context.filesDir, ROOTFS_DIR_NAME)
             }
             else -> File(context.filesDir, ROOTFS_DIR_NAME)
         }

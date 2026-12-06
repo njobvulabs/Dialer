@@ -147,13 +147,5 @@ object SandboxPrefs {
 
 object SandboxStorageFolders {
     val ALL = BlackBoxCore.getKnownSharedFolders()
-    val CUSTOM = setOf(
-        "downloads",
-        "documents",
-        "pictures",
-        "music",
-        "movies",
-        "sdcard",
-        "external"
-    )
+    val CUSTOM = setOf("sdcard")
 }
