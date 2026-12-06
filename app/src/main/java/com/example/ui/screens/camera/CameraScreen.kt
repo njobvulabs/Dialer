@@ -591,7 +591,8 @@ fun CameraScreen(
                     evStep = es.exposureCompensationStep.toFloat()
                     evIndex = es.exposureCompensationIndex.coerceIn(r.lower, r.upper)
                 } else {
-                    evRange = null
+                    // Default exposure range if camera doesn't support compensation
+                    evRange = -2..2
                 }
             }
             cameraError = false
