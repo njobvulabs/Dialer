@@ -1469,7 +1469,8 @@ fun SettingsScreen(
                     BackupRestoreCard(
                         viewModel = viewModel,
                         repository = repository,
-                        onRestored = { refreshLocalSettingsState() }
+                        onRestored = { refreshLocalSettingsState() },
+                        configSet = "app"
                     )
                 },
                 confirmButton = {

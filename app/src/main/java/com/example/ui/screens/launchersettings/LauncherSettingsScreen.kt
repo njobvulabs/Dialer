@@ -725,7 +725,7 @@ fun LauncherSettingsScreen(
                 }
 
                 item {
-                    BackupRestoreCard(viewModel = viewModel)
+                    BackupRestoreCard(viewModel = viewModel, configSet = "launcher")
                 }
 
                 item {

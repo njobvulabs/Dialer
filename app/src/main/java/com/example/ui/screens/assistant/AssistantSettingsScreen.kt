@@ -360,7 +360,8 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
             item {
                 BackupRestoreCard(
                     viewModel = viewModel,
-                    onRestored = { refreshAssistantSettingsState() }
+                    onRestored = { refreshAssistantSettingsState() },
+                    configSet = "assistant"
                 )
             }
 

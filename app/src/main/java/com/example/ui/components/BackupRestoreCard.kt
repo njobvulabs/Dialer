@@ -44,7 +44,8 @@ fun BackupRestoreCard(
     modifier: Modifier = Modifier,
     viewModel: MainViewModel? = null,
     repository: AppRepository? = null,
-    onRestored: () -> Unit = {}
+    onRestored: () -> Unit = {},
+    configSet: String? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -69,6 +70,7 @@ fun BackupRestoreCard(
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri)?.use { output ->
+                        val title = if (configSet != null) "nj_backup_${configSet}_" else "nj_backup_"
                         AppBackupManager.exportTo(context, activeRepository, output)
                     } ?: false
                 }.getOrDefault(false)
