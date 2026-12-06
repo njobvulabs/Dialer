@@ -25,10 +25,32 @@ object TerminalManager {
     private const val PROOT_ARGS = "-0 --link2symlink -r {ROOTFS} -b /dev -b /proc -b /sys -b {CACHE}:/tmp -w /root /bin/bash -l"
     private const val SETUP_VERSION = "3" // bump to force re-setup
 
+    private const val ROOTFS_STORAGE_INTERNAL = "internal"
+    private const val ROOTFS_STORAGE_EXTERNAL = "external"
+
     fun rootfsDir(context: Context): File {
-        val sdCard = Environment.getExternalStorageDirectory()
-        return if (sdCard != null && sdCard.exists()) File(sdCard, ROOTFS_DIR_NAME) else File(context.filesDir, ROOTFS_DIR_NAME)
+        val storageType = rootfsStorageType(context)
+        return when (storageType) {
+            ROOTFS_STORAGE_EXTERNAL -> {
+                val sdCard = Environment.getExternalStorageDirectory()
+                if (sdCard != null && sdCard.exists()) File(sdCard, ROOTFS_DIR_NAME) else File(context.filesDir, ROOTFS_DIR_NAME)
+            }
+            else -> File(context.filesDir, ROOTFS_DIR_NAME)
+        }
     }
+
+    fun rootfsStorageType(context: Context): String =
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .getString(KEY_TERMINAL_ROOTFS_STORAGE, ROOTFS_STORAGE_INTERNAL) ?: ROOTFS_STORAGE_INTERNAL
+
+    fun setRootfsStorageType(context: Context, storageType: String) {
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_TERMINAL_ROOTFS_STORAGE, storageType)
+            .apply()
+    }
+
+    private val KEY_TERMINAL_ROOTFS_STORAGE = "terminal_rootfs_storage"
 
     fun isInstalled(context: Context): Boolean {
         val d = rootfsDir(context)

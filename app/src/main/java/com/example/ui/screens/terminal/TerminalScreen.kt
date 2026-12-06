@@ -110,6 +110,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     // Theme state
     var terminalTheme by remember { mutableStateOf(TerminalManager.getTerminalTheme(context)) }
     var bellVibrateEnabled by remember { mutableStateOf(TerminalManager.getTerminalBellVibrate(context)) }
+    var rootfsStorageType by remember { mutableStateOf(TerminalManager.rootfsStorageType(context)) }
 
     // Settings dialog
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -542,6 +543,7 @@ fun TerminalScreen(onBack: () -> Unit) {
         TerminalSettingsDialog(
             theme = terminalTheme,
             bellVibrate = bellVibrateEnabled,
+            rootfsStorageType = rootfsStorageType,
             textSize = textSize,
             scaleFactor = scaleFactor,
             onThemeChange = { terminalTheme = it },
@@ -549,6 +551,7 @@ fun TerminalScreen(onBack: () -> Unit) {
                 bellVibrateEnabled = it
                 TerminalManager.setTerminalBellVibrate(context, it)
             },
+            onRootfsStorageTypeChange = { rootfsStorageType = it },
             onTextSizeChange = { textSize = it },
             onScaleChange = { scaleFactor = it },
             onDismiss = { showSettingsDialog = false }
@@ -721,10 +724,12 @@ class TerminalViewHolder {
 private fun TerminalSettingsDialog(
     theme: String,
     bellVibrate: Boolean,
+    rootfsStorageType: String,
     textSize: Float,
     scaleFactor: Float,
     onThemeChange: (String) -> Unit,
     onBellVibrateChange: (Boolean) -> Unit,
+    onRootfsStorageTypeChange: (String) -> Unit,
     onTextSizeChange: (Float) -> Unit,
     onScaleChange: (Float) -> Unit,
     onDismiss: () -> Unit
@@ -758,6 +763,23 @@ private fun TerminalSettingsDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = bellVibrate, onCheckedChange = onBellVibrateChange)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Rootfs storage", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                    Spacer(Modifier.width(8.dp))
+                    FilterChip(
+                        selected = rootfsStorageType == "external",
+                        onClick = { onRootfsStorageTypeChange("external") },
+                        label = { Text("External") }
+                    )
+                    FilterChip(
+                        selected = rootfsStorageType == "internal",
+                        onClick = { onRootfsStorageTypeChange("internal") },
+                        label = { Text("Internal") }
+                    )
+                }
                 }
 
                 Row(
