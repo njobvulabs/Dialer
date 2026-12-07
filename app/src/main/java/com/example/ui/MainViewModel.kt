@@ -605,6 +605,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val reduceMotion: StateFlow<Boolean> = _reduceMotion.asStateFlow()
     fun setReduceMotion(on: Boolean) { _reduceMotion.value = on; prefs.edit().putBoolean("reduce_motion", on).apply() }
 
+    private val _islandEnabled = MutableStateFlow(prefs.getBoolean("island_enabled", false))
+    val islandEnabled: StateFlow<Boolean> = _islandEnabled.asStateFlow()
+    fun setIslandEnabled(on: Boolean) { _islandEnabled.value = on; prefs.edit().putBoolean("island_enabled", on).apply() }
+
+    private val _islandAutoHide = MutableStateFlow(prefs.getBoolean("island_auto_hide", true))
+    val islandAutoHide: StateFlow<Boolean> = _islandAutoHide.asStateFlow()
+    fun setIslandAutoHide(on: Boolean) { _islandAutoHide.value = on; prefs.edit().putBoolean("island_auto_hide", on).apply() }
+
+    private val _islandShowAlbumArt = MutableStateFlow(prefs.getBoolean("island_show_album_art", true))
+    val islandShowAlbumArt: StateFlow<Boolean> = _islandShowAlbumArt.asStateFlow()
+    fun setIslandShowAlbumArt(on: Boolean) { _islandShowAlbumArt.value = on; prefs.edit().putBoolean("island_show_album_art", on).apply() }
+
     private val _largerTouchTargets = MutableStateFlow(prefs.getBoolean("larger_touch_targets", false))
     val largerTouchTargets: StateFlow<Boolean> = _largerTouchTargets.asStateFlow()
     fun setLargerTouchTargets(on: Boolean) { _largerTouchTargets.value = on; prefs.edit().putBoolean("larger_touch_targets", on).apply() }
