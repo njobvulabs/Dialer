@@ -253,7 +253,7 @@ object TerminalManager {
         }
     }
 
-    private fun deleteRecursively(file: File) {
+    fun deleteRecursively(file: File) {
         if (file.isDirectory) {
             file.listFiles()?.forEach { deleteRecursively(it) }
         }

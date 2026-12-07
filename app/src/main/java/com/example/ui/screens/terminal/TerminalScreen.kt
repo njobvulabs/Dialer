@@ -3,6 +3,7 @@ package com.example.ui.screens.terminal
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import java.io.File
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -114,6 +115,7 @@ fun TerminalScreen(onBack: () -> Unit) {
 
     // Settings dialog
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showClearTerminalDataDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(textSize) { TerminalManager.setTerminalFontSize(context, textSize) }
     LaunchedEffect(scaleFactor) { TerminalManager.setTerminalScale(context, scaleFactor) }
@@ -428,7 +430,8 @@ fun TerminalScreen(onBack: () -> Unit) {
                         onToggleExtraKeys = { showExtraKeys = !showExtraKeys },
                         onOpenSettings = { showSettingsDialog = true },
                         onResetZoom = { scaleFactor = 1f },
-                        onClearScreen = { activeSession?.writeCodePoint(false, 12) }
+                        onClearScreen = { activeSession?.writeCodePoint(false, 12) },
+                        onClearTerminalData = { showClearTerminalDataDialog = true }
                     )
                 }
             }
@@ -557,6 +560,25 @@ fun TerminalScreen(onBack: () -> Unit) {
             onDismiss = { showSettingsDialog = false }
         )
     }
+
+    if (showClearTerminalDataDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearTerminalDataDialog = false },
+            title = { Text("Clear terminal data") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "This will reset all terminal settings to defaults and remove the installed rootfs.\n\nAre you sure you want to continue?",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { clearTerminalData(context); showClearTerminalDataDialog = false }) { Text("Yes") }
+            }
+        )
+    }
 }
 
 @Composable
@@ -600,7 +622,8 @@ private fun OverflowMenu(
     onToggleExtraKeys: () -> Unit,
     onOpenSettings: () -> Unit,
     onResetZoom: () -> Unit,
-    onClearScreen: () -> Unit
+    onClearScreen: () -> Unit,
+    onClearTerminalData: () -> Unit
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
@@ -649,6 +672,11 @@ private fun OverflowMenu(
         DropdownMenuItem(
             text = { Text("Clear screen") },
             onClick = { onClearScreen(); onDismiss() }
+        )
+        HorizontalDivider()
+        DropdownMenuItem(
+            text = { Text("Clear terminal data") },
+            onClick = { onClearTerminalData(); onDismiss() }
         )
     }
 }
@@ -821,3 +849,25 @@ private fun TerminalSettingsDialog(
         }
     )
 }
+
+private fun clearTerminalData(context: Context) {
+    context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        .edit()
+        .putString("terminal_theme", "default")
+        .putBoolean("terminal_bell_vibrate", true)
+        .putFloat("terminal_font_size", 14f)
+        .putFloat("terminal_scale", 1.0f)
+        .putBoolean("terminal_extra_keys", true)
+        .apply()
+    TerminalManager.setRootfsStorageType(context, "internal")
+    val rootfsDir = TerminalManager.rootfsDir(context)
+    val markerFile = File(rootfsDir, ".nj_rootfs_ready")
+    if (markerFile.exists()) {
+        markerFile.delete()
+    }
+    val rootfsDirOld = File(rootfsDir.parent, "debian-rootfs")
+    if (rootfsDirOld.exists() && rootfsDirOld != rootfsDir) {
+        TerminalManager.deleteRecursively(rootfsDirOld)
+    }
+}
+
