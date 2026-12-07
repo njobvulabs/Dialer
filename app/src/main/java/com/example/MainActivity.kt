@@ -509,7 +509,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             (immersiveAppId == "retro" && retroPlaying)
 
     val shadeBlockedRoutes = listOf(
-        "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
+        "camera", "screenrecorder", "terminal", "archlinux", "vnc", "hidoverlay", "hidlock",
         "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
@@ -1160,6 +1160,17 @@ fun MainAppContent(viewModel: MainViewModel) {
                     ) {
                         com.example.ui.screens.terminal.TerminalScreen(
                             onBack = { immersiveAppId = null }
+                        )
+                    }
+                    "archlinux" -> MyApplicationTheme(
+                        themeMode = AppThemeMode.DARK,
+                        accent = terminalAccent,
+                        dynamicColor = terminalDynamicColors,
+                        amoledBlack = terminalAmoledBlack
+                    ) {
+                        com.example.ui.screens.terminal.TerminalScreen(
+                            onBack = { immersiveAppId = null },
+                            flavor = "arch"
                         )
                     }
                     "btinput" -> com.example.ui.screens.hid.BtInputScreen(viewModel = viewModel)

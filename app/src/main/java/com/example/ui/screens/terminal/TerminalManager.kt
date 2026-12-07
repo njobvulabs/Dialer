@@ -24,22 +24,20 @@ object TerminalManager {
     private const val BUFFER_SIZE = 1 shl 16
     private const val PROOT_ARGS = "-0 --link2symlink -r {ROOTFS} -b /dev -b /proc -b /sys -b {CACHE}:/tmp -w /root /bin/bash -l"
     private const val SETUP_VERSION = "3" // bump to force re-setup
+    private const val TERMINAL_FLAVOR_DEBIAN = "debian"
+    private const val TERMINAL_FLAVOR_ARCH = "arch"
+    private fun rootfsDirName(flavor: String): String =
+        if (flavor == TERMINAL_FLAVOR_ARCH) "archlinux-rootfs" else "debian-rootfs"
 
     private const val ROOTFS_STORAGE_INTERNAL = "internal"
     private const val ROOTFS_STORAGE_EXTERNAL = "external"
 
-    fun rootfsDir(context: Context): File {
-        val storageType = rootfsStorageType(context)
-        return when (storageType) {
-            ROOTFS_STORAGE_EXTERNAL -> {
-                val sdCard = Environment.getExternalStorageDirectory()
-                if (sdCard != null && sdCard.exists()) File(sdCard, ROOTFS_DIR_NAME) else File(context.filesDir, ROOTFS_DIR_NAME)
-            }
-            else -> File(context.filesDir, ROOTFS_DIR_NAME)
-        }
+    fun rootfsDir(context: Context, flavor: String = TERMINAL_FLAVOR_DEBIAN): File {
+        val dirName = rootfsDirName(flavor)
+        return File(context.filesDir, dirName)
     }
 
-    fun rootfsStorageType(context: Context): String =
+    fun rootfsStorageType(context: Context, flavor: String = TERMINAL_FLAVOR_DEBIAN): String =
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
             .getString(KEY_TERMINAL_ROOTFS_STORAGE, ROOTFS_STORAGE_INTERNAL) ?: ROOTFS_STORAGE_INTERNAL
 
@@ -52,7 +50,7 @@ object TerminalManager {
 
     private val KEY_TERMINAL_ROOTFS_STORAGE = "terminal_rootfs_storage"
 
-    fun isInstalled(context: Context): Boolean {
+    fun isInstalled(context: Context, flavor: String = TERMINAL_FLAVOR_DEBIAN): Boolean {
         val d = rootfsDir(context)
         val markerFile = File(d, READY_MARKER)
         if (!markerFile.exists()) return false
@@ -73,7 +71,7 @@ object TerminalManager {
         return File(context.applicationInfo.nativeLibraryDir, "libproot-loader.so").absolutePath
     }
 
-    fun buildProotArgs(context: Context): String {
+    fun buildProotArgs(context: Context, flavor: String = TERMINAL_FLAVOR_DEBIAN): String {
         val rootfs = rootfsDir(context).absolutePath
         val cacheDir = context.cacheDir.absolutePath
         return PROOT_ARGS

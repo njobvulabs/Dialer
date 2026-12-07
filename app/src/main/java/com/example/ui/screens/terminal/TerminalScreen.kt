@@ -64,7 +64,7 @@ private data class TermTab(
 )
 
 @Composable
-fun TerminalScreen(onBack: () -> Unit) {
+fun TerminalScreen(onBack: () -> Unit, flavor: String = "debian") {
     val context = LocalContext.current
     val density = LocalDensity.current
 
@@ -110,7 +110,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     // Theme state
     var terminalTheme by remember { mutableStateOf(TerminalManager.getTerminalTheme(context)) }
     var bellVibrateEnabled by remember { mutableStateOf(TerminalManager.getTerminalBellVibrate(context)) }
-    var rootfsStorageType by remember { mutableStateOf(TerminalManager.rootfsStorageType(context)) }
+    var rootfsStorageType by remember { mutableStateOf(TerminalManager.rootfsStorageType(context, flavor)) }
 
     // Settings dialog
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -160,7 +160,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     fun createSession(): TerminalSession {
         val termManager = TerminalManager
         val prootPath = termManager.prootPath(context)
-        val prootArgs = termManager.buildProotArgs(context)
+        val prootArgs = termManager.buildProotArgs(context, flavor)
         val args = arrayListOf(prootPath).apply { addAll(prootArgs.split(" ")) }.toTypedArray()
         val env = termManager.buildEnv(context)
 
@@ -236,7 +236,7 @@ fun TerminalScreen(onBack: () -> Unit) {
 
     LaunchedEffect(key) {
         val termManager = TerminalManager
-        if (!termManager.isInstalled(context)) {
+        if (!termManager.isInstalled(context, flavor)) {
             isInstalling = true
             val success = termManager.ensureInstalled(
                 context,
