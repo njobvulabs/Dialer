@@ -787,20 +787,32 @@ private fun TerminalSettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Font Size: ${textSize.toInt()} dp", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = textSize,
-                        onValueChange = onTextSizeChange,
-                        valueRange = 9f..32f,
-                        steps = 23
-                    )
-                    Text("Zoom Scale: ${String.format("%.1f", scaleFactor)}x", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = scaleFactor,
-                        onValueChange = onScaleChange,
-                        valueRange = 0.5f..3.0f,
-                        steps = 25
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text("Font Size: ${textSize.toInt()} dp", style = MaterialTheme.typography.bodyMedium)
+                        Slider(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = textSize,
+                            onValueChange = onTextSizeChange,
+                            valueRange = 9f..32f,
+                            steps = 23
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Zoom Scale: ${String.format("%.1f", scaleFactor)}x", style = MaterialTheme.typography.bodyMedium)
+                        Slider(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = scaleFactor,
+                            onValueChange = onScaleChange,
+                            valueRange = 0.5f..3.0f,
+                            steps = 25
+                        )
+                    }
                 }
             }
         },
