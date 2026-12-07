@@ -64,9 +64,6 @@ fun SettingsScreen(
     val vibrateOnConnect by viewModel.vibrateOnConnect.collectAsState()
     val flashOnCall by viewModel.flashOnCall.collectAsState()
     val blockUnknownCallers by viewModel.blockUnknownCallers.collectAsState()
-    val islandEnabled by viewModel.islandEnabled.collectAsState()
-    val islandAutoHide by viewModel.islandAutoHide.collectAsState()
-    val islandShowAlbumArt by viewModel.islandShowAlbumArt.collectAsState()
 
     // Dialog state management
     var showBlockedDialog by remember { mutableStateOf(false) }
@@ -864,55 +861,6 @@ fun SettingsScreen(
                             Toast.makeText(context,
                                 if (it) "Glassmorphism ON"
                                 else "Glassmorphism OFF",
-                                Toast.LENGTH_SHORT).show()
-                        })
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Dynamic Island", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                            Text("Music pill overlay (opt-in)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = islandEnabled, onCheckedChange = {
-                            viewModel.setIslandEnabled(it)
-                            Toast.makeText(context,
-                                if (it) "Dynamic Island ON"
-                                else "Dynamic Island OFF",
-                                Toast.LENGTH_SHORT).show()
-                        })
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Dynamic Island Auto-hide", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                            Text("Hide the pill when audio stops", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = islandAutoHide, onCheckedChange = {
-                            viewModel.setIslandAutoHide(it)
-                            Toast.makeText(context,
-                                if (it) "Dynamic Island auto-hide ON"
-                                else "Dynamic Island auto-hide OFF",
-                                Toast.LENGTH_SHORT).show()
-                        })
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Dynamic Island Album Art", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                            Text("Show album art in the pill", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = islandShowAlbumArt, onCheckedChange = {
-                            viewModel.setIslandShowAlbumArt(it)
-                            Toast.makeText(context,
-                                if (it) "Dynamic Island album art ON"
-                                else "Dynamic Island album art OFF",
                                 Toast.LENGTH_SHORT).show()
                         })
                     }
