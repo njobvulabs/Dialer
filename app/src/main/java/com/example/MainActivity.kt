@@ -40,10 +40,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import com.example.data.db.CallType
+import com.example.service.AudioEngine
 import com.example.service.CustomInCallService
 import com.example.service.HidOverlayController
 import com.example.service.SandboxExitOverlayService
 import com.example.ui.MainViewModel
+import com.example.ui.components.DynamicIsland
 import com.example.ui.screens.home.LauncherPager
 import com.example.ui.screens.home.LauncherShadeOverlay
 import com.example.ui.screens.hid.HidPadScreen
@@ -293,6 +295,16 @@ fun MainAppContent(viewModel: MainViewModel) {
     val terminalAccent by viewModel.accent.collectAsState()
     val terminalDynamicColors by viewModel.dynamicColors.collectAsState()
     val terminalAmoledBlack by viewModel.amoledBlack.collectAsState()
+
+    // Dynamic Island MVP: music pill visibility (user pref + playback state).
+    val dynamicIslandEnabled by viewModel.islandEnabled.collectAsState()
+    val dynamicIslandPlaying by AudioEngine.playing
+    val dynamicIslandTrackName: String? = if (dynamicIslandPlaying) {
+        AudioEngine.title.value.trim().takeIf { it.isNotEmpty() }
+    } else {
+        null
+    }
+    val dynamicIslandVisible = dynamicIslandEnabled && dynamicIslandPlaying
 
     fun restoredFile(path: String?): File? =
         path?.let { runCatching { File(it) }.getOrNull() }?.takeIf { it.exists() }
@@ -1229,6 +1241,14 @@ fun MainAppContent(viewModel: MainViewModel) {
                         }
                     }
                 }
+
+                if (dynamicIslandVisible) {
+                    DynamicIsland(
+                        show = true,
+                        trackName = dynamicIslandTrackName,
+                        onToggle = { AudioEngine.onToggle?.invoke() }
+                    )
+                }
             }
         }
     } else {
@@ -1294,6 +1314,14 @@ fun MainAppContent(viewModel: MainViewModel) {
                         else innerPadding
                     )
             ) {
+                if (dynamicIslandVisible) {
+                    DynamicIsland(
+                        show = true,
+                        trackName = dynamicIslandTrackName,
+                        onToggle = { AudioEngine.onToggle?.invoke() }
+                    )
+                }
+
                 // Launch a Gecko web app in its own OS process (:webapps), where it
                 // has its own Gecko profile (browser Clear Data can't log it out).
                 fun launchWebApp(id: String) {
