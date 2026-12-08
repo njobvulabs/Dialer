@@ -51,11 +51,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = application.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
-    // Theme & Preferences
-    private val _themeMode = MutableStateFlow(
-        runCatching { AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!) }
-            .getOrDefault(AppThemeMode.SYSTEM)
-    )
+    // Theme is forced to DARK only - no system/light/dark toggling
+    private val _themeMode = MutableStateFlow(AppThemeMode.DARK)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
 
     private val _accent = MutableStateFlow(
@@ -63,11 +60,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .getOrDefault(AppAccent.INDIGO)
     )
     val accent: StateFlow<AppAccent> = _accent.asStateFlow()
-
-    fun setThemeMode(mode: AppThemeMode) {
-        _themeMode.value = mode
-        prefs.edit().putString("theme_mode", mode.name).apply()
-    }
 
     fun setAccent(accent: AppAccent) {
         _accent.value = accent
@@ -1723,7 +1715,6 @@ val LAUNCHER_QS_DEFAULT_TILES = listOf(
     "hotspot",
     "airplane_mode",
     "rotation",
-    "dark_theme",
     "screenshot",
     "vibrate",
     "do_not_disturb",

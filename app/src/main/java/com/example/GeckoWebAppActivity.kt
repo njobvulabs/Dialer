@@ -162,7 +162,7 @@ private fun readThemePrefs(context: Context): AppThemePrefs {
             fun int(key: String, def: Int): Int =
                 Regex("""<int name="$key" value="(-?\d+)"""").find(text)?.groupValues?.get(1)?.toIntOrNull() ?: def
             AppThemePrefs(
-                mode = runCatching { AppThemeMode.valueOf(str("theme_mode", AppThemeMode.SYSTEM.name)) }.getOrDefault(AppThemeMode.SYSTEM),
+                mode = AppThemeMode.DARK,
                 accent = runCatching { AppAccent.valueOf(str("accent", AppAccent.INDIGO.name)) }.getOrDefault(AppAccent.INDIGO),
                 dynamicColors = bool("dynamic_colors", true),
                 amoledBlack = bool("amoled_black", false),
@@ -173,7 +173,7 @@ private fun readThemePrefs(context: Context): AppThemePrefs {
     }
     val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
     return AppThemePrefs(
-        mode = runCatching { AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!) }.getOrDefault(AppThemeMode.SYSTEM),
+        mode = AppThemeMode.DARK,
         accent = runCatching { AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!) }.getOrDefault(AppAccent.INDIGO),
         dynamicColors = prefs.getBoolean("dynamic_colors", true),
         amoledBlack = prefs.getBoolean("amoled_black", false),

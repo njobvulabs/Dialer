@@ -1,7 +1,7 @@
 package com.example.ui.theme
 
-import android.content.res.Configuration
 import android.os.Build
+import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -10,8 +10,8 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 
 @Composable
 fun MyApplicationTheme(
@@ -21,13 +21,12 @@ fun MyApplicationTheme(
     amoledBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val configDark = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val resourceDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val composeDark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    val isSystemDark = isSystemInDarkTheme() ||
+        (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     val isDark = when (themeMode) {
-        AppThemeMode.SYSTEM -> configDark || resourceDark || composeDark
+        AppThemeMode.SYSTEM -> isSystemDark
         AppThemeMode.LIGHT -> false
         AppThemeMode.DARK -> true
     }
