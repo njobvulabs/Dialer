@@ -65,7 +65,6 @@ val TOOLS: List<AppItem> = listOf(
 /** Native runtime/virtual-machine apps grouped on the Home grid. Terminal stays last. */
 val EMULATORS: List<AppItem> = listOf(
     AppItem("sandbox", "APK Sandbox", AppIcons.Android, "Run APKs in a virtual Android environment", "apk,sandbox,virtual,clone,test,emulator", "Emulators"),
-    AppItem("retro", "Retro Games", AppIcons.SportsEsports, "Play imported GB/GBC/GBA games", "emulator,gameboy,gba,rom,muga", "Emulators"),
     AppItem("terminal", "Terminal", AppIcons.Terminal, "Linux shell", "shell,linux,debian,emulator,vm", "Emulators")
 )
 

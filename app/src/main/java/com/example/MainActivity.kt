@@ -375,7 +375,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "retro", "ppsspp", "linuxvm",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "ppsspp", "linuxvm",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -403,10 +403,8 @@ fun MainAppContent(viewModel: MainViewModel) {
     var immersiveReturnId by remember { mutableStateOf<String?>(null) }
 
     var isBrowserFullscreen by remember { mutableStateOf(false) }
-    var retroPlaying by remember { mutableStateOf(false) }
 
     fun closeImmersive() {
-        retroPlaying = false
         val returnTo = immersiveReturnId
         if (returnTo != null) {
             immersiveReturnId = null
@@ -522,12 +520,11 @@ fun MainAppContent(viewModel: MainViewModel) {
             activeStreamVideoUrl != null ||
             immersiveAppId in listOf("web", "browserdownloads") ||
             immersiveAppId?.startsWith("webapp:") == true ||
-            isBrowserFullscreen ||
-            (immersiveAppId == "retro" && retroPlaying)
+            isBrowserFullscreen
 
     val shadeBlockedRoutes = listOf(
         "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
-        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro"
+        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
             mainScreen == 0 &&
@@ -875,8 +872,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         // background there. Every other immersive screen keeps the normal inset.
         val edgeToEdgeImmersive =
             immersiveAppId == "camera" ||
-                (immersiveAppId == "gallery" && galleryViewerOpen) ||
-                (immersiveAppId == "retro" && retroPlaying)
+                (immersiveAppId == "gallery" && galleryViewerOpen)
         Scaffold(
         ) { innerPadding ->
             // imePadding shrinks the immersive web content (GeckoView/WebView)
@@ -1028,10 +1024,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "deviceinfo" -> DeviceInfoScreen(viewModel = viewModel)
                     "apkbackup" -> DeviceInfoScreen(viewModel = viewModel, initialTab = "apps")
                     "sandbox" -> SandboxScreen(viewModel = viewModel)
-                    "retro" -> com.example.ui.screens.retro.RetroScreen(
-                        viewModel = viewModel,
-                        onGameplayChanged = { retroPlaying = it }
-                    )
                     "ocr" -> com.example.ui.screens.ocr.OcrScreen(
                         onClose = ::closeImmersive,
                         onTakePhotoFromCamera = {
