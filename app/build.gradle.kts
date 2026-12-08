@@ -10,14 +10,6 @@ plugins {
 android {
   namespace = "com.example"
   compileSdk { version = release(37) }
-  ndkVersion = "27.1.12297006"
-
-  externalNativeBuild {
-    cmake {
-      path = file("src/main/cpp/CMakeLists.txt")
-      version = "3.22.1"
-    }
-  }
 
   defaultConfig {
     applicationId = "com.aistudio.phone.dialer.app"
