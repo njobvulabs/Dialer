@@ -195,9 +195,7 @@ object HidOverlayController {
 fun HidPadTheme(content: @Composable () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-    val mode = runCatching {
-        AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!)
-    }.getOrDefault(AppThemeMode.SYSTEM)
+    val mode = AppThemeMode.DARK
     val accent = runCatching {
         AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!)
     }.getOrDefault(AppAccent.INDIGO)

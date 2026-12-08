@@ -149,9 +149,7 @@ private fun rememberSettingsThemePrefs(): SettingsThemePrefs {
     return remember {
         val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         SettingsThemePrefs(
-            mode = runCatching {
-                AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!)
-            }.getOrDefault(AppThemeMode.SYSTEM),
+            mode = AppThemeMode.DARK,
             accent = runCatching {
                 AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!)
             }.getOrDefault(AppAccent.INDIGO),

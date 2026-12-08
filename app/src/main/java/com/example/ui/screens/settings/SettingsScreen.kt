@@ -764,25 +764,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Theme Mode", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
                     Spacer(modifier = Modifier.height(8.dp))
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(AppThemeMode.entries.toTypedArray()) { mode ->
-                            FilterChip(
-                                selected = currentThemeMode == mode,
-                                onClick = { viewModel.setThemeMode(mode) },
-                                label = { Text(mode.displayName, style = MaterialTheme.typography.labelMedium) },
-                                leadingIcon = if (currentThemeMode == mode) {
-                                    { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                } else null
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
 
                     Text("Accent Color Palette", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1213,10 +1195,9 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text("Reset Preferences?") },
-            text = { Text("This will reset your theme mode, accent color and call preferences back to default values.") },
+            text = { Text("This will reset your accent color and call preferences back to default values. Theme is now always Dark.") },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.setThemeMode(AppThemeMode.SYSTEM)
                     viewModel.setAccent(AppAccent.TEAL)
                     viewModel.setVibrateOnConnect(true)
                     viewModel.setFlashOnCall(false)

@@ -26,21 +26,14 @@ data class ViewThemeColors(
 
 fun contextViewTheme(context: Context): ViewThemeColors {
     val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-    val mode = runCatching {
-        AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!)
-    }.getOrDefault(AppThemeMode.SYSTEM)
+    val mode = AppThemeMode.DARK
     val accent = runCatching {
         AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!)
     }.getOrDefault(AppAccent.INDIGO)
     val amoled = prefs.getBoolean("amoled_black", false)
 
-    val isSystemDark = (context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val isDark = when (mode) {
-        AppThemeMode.SYSTEM -> isSystemDark
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
-    }
+    val isSystemDark = true
+    val isDark = true
 
     fun c(color: Color): Int = color.toArgb()
 

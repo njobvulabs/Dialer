@@ -335,21 +335,11 @@ fun LauncherQuickSettingsPanel(
         vibrateOn = SystemShortcuts.isVibrateOn(context)
     }
 
-    fun toggleDarkTheme() {
-        val next = if (viewModel.themeMode.value == AppThemeMode.DARK) {
-            AppThemeMode.LIGHT
-        } else {
-            AppThemeMode.DARK
-        }
-        viewModel.setThemeMode(next)
-    }
-
     fun performTile(id: String) {
         when (id) {
             "flashlight" -> toggleTorch()
             "rotation" -> toggleRotation()
             "airplane_mode" -> toggleAirplaneMode()
-            "dark_theme" -> toggleDarkTheme()
             "screenshot" -> SystemShortcuts.takeScreenshot(context)
             "vibrate" -> toggleVibrate()
             "do_not_disturb" -> SystemShortcuts.launch(context, "do_not_disturb")
@@ -539,7 +529,7 @@ fun LauncherQuickSettingsPanel(
                                     else -> "Off"
                                 }
                                 "airplane_mode" -> airplaneMode to if (airplaneMode) "On" else "Off"
-                                "dark_theme" -> (themeMode == AppThemeMode.DARK) to if (themeMode == AppThemeMode.DARK) "On" else "Off"
+
                                 "vibrate" -> vibrateOn to if (vibrateOn) "On" else "Off"
                                 "do_not_disturb" -> dndOn to if (dndOn) "On" else "Off"
                                 "ultra_power_saver" -> ultraPowerSaver to if (ultraPowerSaver) "On" else "Off"
