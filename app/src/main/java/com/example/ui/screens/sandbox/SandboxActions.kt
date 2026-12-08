@@ -59,6 +59,7 @@ data class SandboxApkPreview(
 data class SandboxApkCompatibility(
     val minSdk: Int = 0,
     val targetSdk: Int = 0,
+    val targetSdkSpoof: Int? = null,
     val nativeAbis: Set<String> = emptySet(),
     val warnings: List<String> = emptyList()
 )
@@ -155,17 +156,18 @@ object SandboxActions {
         return found
     }
 
-    private fun compatibilityFor(info: PackageInfo?, files: List<File>): SandboxApkCompatibility {
+    private fun compatibilityFor(info: PackageInfo?, files: List<File>, targetSdkSpoof: Int? = null): SandboxApkCompatibility {
         val appInfo = info?.applicationInfo
         val minSdk = appInfo?.minSdkVersion ?: 0
         val targetSdk = appInfo?.targetSdkVersion ?: 0
+        val targetSdkActual = if (targetSdkSpoof != null) targetSdkSpoof else targetSdk
         val nativeAbis = nativeAbisIn(files)
         val warnings = mutableListOf<String>()
         if (minSdk > Build.VERSION.SDK_INT) {
             warnings += "Requires Android API $minSdk, but this device is API ${Build.VERSION.SDK_INT}."
         }
-        if (targetSdk > Build.VERSION.SDK_INT) {
-            warnings += "Targets API $targetSdk, so behavior may differ on this device."
+        if (targetSdkActual > Build.VERSION.SDK_INT) {
+            warnings += "Targets API $targetSdkActual, so behavior may differ on this device."
         }
         when {
             nativeAbis.isEmpty() -> Unit
@@ -174,7 +176,7 @@ object SandboxActions {
             nativeAbis.any { it != "arm64-v8a" } ->
                 warnings += "Contains native libraries for ${nativeAbis.sorted().joinToString(", ")}. Only arm64-v8a code will work."
         }
-        return SandboxApkCompatibility(minSdk, targetSdk, nativeAbis, warnings)
+        return SandboxApkCompatibility(minSdk, targetSdk, targetSdkSpoof, nativeAbis, warnings)
     }
 
     private fun appLabel(context: Context, info: PackageInfo?): String {
@@ -334,7 +336,7 @@ object SandboxActions {
             }
             val file = files.first()
             val info = packageInfoFor(context, file)
-            val compatibilityBase = compatibilityFor(info, files)
+            val compatibilityBase = compatibilityFor(info, files, /* targetSdkSpoof */ null)
             val compatibilityWarnings = compatibilityBase.warnings.toMutableList()
             if (bundleName && entries.isNotEmpty() && files.none { it.name.equals("base.apk", ignoreCase = true) }) {
                 compatibilityWarnings += "Bundle has split APKs but no base.apk; using the largest APK as the base."

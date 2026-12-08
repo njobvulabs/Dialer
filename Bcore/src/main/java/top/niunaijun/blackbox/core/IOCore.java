@@ -112,7 +112,7 @@ public class IOCore {
 
     
 
-    public void enableRedirect(Context context) {
+    public void enableRedirect(Context context, int quotaMb) {
         Map<String, String> rule = new LinkedHashMap<>();
         Set<String> blackRule = new HashSet<>();
         String packageName = context.getPackageName();
@@ -136,10 +136,10 @@ public class IOCore {
             File profilesRefDir = new File(profilesRoot, String.format("ref/%d/%s", BlackBoxCore.getUserId(), packageName));
             FileUtils.mkdirs(profilesCurDir.getAbsolutePath());
             FileUtils.mkdirs(profilesRefDir.getAbsolutePath());
-            rule.put(String.format("/data/misc/profiles/cur/%d/%s", BlackBoxCore.getUserId(), packageName), profilesCurDir.getAbsolutePath());
-            rule.put(String.format("/data/misc/profiles/ref/%d/%s", BlackBoxCore.getUserId(), packageName), profilesRefDir.getAbsolutePath());
+            rule.put(String.format("/data/misc/profiles/cur/%d/%d", BlackBoxCore.getUserId(), packageName), profilesCurDir.getAbsolutePath());
+            rule.put(String.format("/data/misc/profiles/ref/%d/%d", BlackBoxCore.getUserId(), packageName), profilesRefDir.getAbsolutePath());
 
-            if (BlackBoxCore.getContext().getExternalCacheDir() != null && context.getExternalCacheDir() != null) {
+            if (context.getExternalCacheDir() != null) {
                 File external = BEnvironment.getExternalUserDir(BlackBoxCore.getUserId());
 
                 
@@ -157,6 +157,14 @@ public class IOCore {
                         blackRule.add(String.format("/storage/emulated/%d/%s", systemUserId, dir));
                     }
                 }
+
+                // Storage quota redirect
+                String quotaRoot = String.format("/data/sandbox/quota_%d", quotaMb);
+                rule.put("/sdcard", quotaRoot);
+                rule.put(String.format("/storage/emulated/%d", systemUserId), quotaRoot);
+
+                // SD card fusion - use same quota root as base, fusion just changes behavior
+                // (fusion logic would be in the native layer or redirect evaluation)
             }
             if (BlackBoxCore.get().isHideRoot()) {
                 hideRoot(rule);
