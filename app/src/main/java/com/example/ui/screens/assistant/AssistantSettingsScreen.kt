@@ -358,14 +358,6 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
             }
 
             item {
-                BackupRestoreCard(
-                    viewModel = viewModel,
-                    onRestored = { refreshAssistantSettingsState() },
-                    configSet = "assistant"
-                )
-            }
-
-            item {
                 SettingsCard(title = "Reset") {
                     OutlinedButton(
                         onClick = { showResetConfirm = true },

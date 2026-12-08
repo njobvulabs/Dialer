@@ -118,6 +118,8 @@ fun RecorderScreen(viewModel: MainViewModel) {
     var newFileNameText by remember { mutableStateOf("") }
     var menuFile by remember { mutableStateOf<File?>(null) }
     var deleteTarget by remember { mutableStateOf<File?>(null) }
+    var sortBy by remember { mutableStateOf("date_desc") }
+    var showSortMenu by remember { mutableStateOf(false) }
 
     var recordings by remember { mutableStateOf(RecorderStore.list(context)) }
     val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
@@ -327,9 +329,17 @@ fun RecorderScreen(viewModel: MainViewModel) {
         }
     }
 
-    val filteredRecordings = remember(recordings, searchQuery) {
-        if (searchQuery.isBlank()) recordings
+    val filteredRecordings = remember(recordings, searchQuery, sortBy) {
+        val base = if (searchQuery.isBlank()) recordings
         else recordings.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        when (sortBy) {
+            "date_asc" -> base.sortedBy { it.lastModified() }
+            "name_asc" -> base.sortedBy { it.name.lowercase(Locale.US) }
+            "name_desc" -> base.sortedByDescending { it.name.lowercase(Locale.US) }
+            "size_desc" -> base.sortedByDescending { it.length() }
+            "size_asc" -> base.sortedBy { it.length() }
+            else -> base.sortedByDescending { it.lastModified() }
+        }
     }
 
     if (!hasRecordPermission) {
@@ -513,8 +523,30 @@ fun RecorderScreen(viewModel: MainViewModel) {
         ) {
             Text(
                 text = "Recordings (${filteredRecordings.size})",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                modifier = Modifier.weight(1f)
             )
+            Box {
+                IconButton(onClick = { showSortMenu = true }) {
+                    Icon(AppIcons.Sort, contentDescription = "Sort recordings")
+                }
+                DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                    listOf(
+                        "date_desc" to "Date (newest)",
+                        "date_asc" to "Date (oldest)",
+                        "name_asc" to "Name (A-Z)",
+                        "name_desc" to "Name (Z-A)",
+                        "size_desc" to "Size (largest)",
+                        "size_asc" to "Size (smallest)"
+                    ).forEach { (value, label) ->
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            onClick = { sortBy = value; showSortMenu = false },
+                            trailingIcon = { if (sortBy == value) Icon(AppIcons.Check, contentDescription = null) }
+                        )
+                    }
+                }
+            }
         }
 
         AppSearchField(
@@ -588,6 +620,11 @@ fun RecorderScreen(viewModel: MainViewModel) {
                                     )
                                     Text(
                                         text = "${fmtDuration(durationMs)}  •  ${fmtSize(file.length())}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = SimpleDateFormat("MMM d, yyyy h:mm a", Locale.getDefault()).format(Date(file.lastModified())),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

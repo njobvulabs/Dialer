@@ -593,7 +593,6 @@ class GeckoTabManager(
                     tab,
                     LinkContextTarget(selectedText = selection.text, selection = selection)
                 )
-                selection.hide()
             }
 
             override fun onHideAction(session: GeckoSession, reason: Int) {
