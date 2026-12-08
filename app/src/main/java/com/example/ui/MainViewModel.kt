@@ -1212,10 +1212,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
     val homePageUrl: StateFlow<String> = _homePageUrl.asStateFlow()
 
-    private val _browserDarkMode = MutableStateFlow(prefs.getBoolean("browser_dark_mode", false))
+    private val _browserDarkMode = MutableStateFlow(true)
     val browserDarkMode: StateFlow<Boolean> = _browserDarkMode.asStateFlow()
 
-    private val _desktopMode = MutableStateFlow(prefs.getBoolean("desktop_mode", false))
+    private val _desktopMode = MutableStateFlow(true)
     val desktopMode: StateFlow<Boolean> = _desktopMode.asStateFlow()
 
     val browserHistory: StateFlow<List<HistoryEntity>> = repository.allHistory
