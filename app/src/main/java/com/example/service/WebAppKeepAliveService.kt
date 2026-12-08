@@ -222,7 +222,7 @@ class KeepAliveWhatsapp1Service : WebAppKeepAliveService()
 /** Keeps the :whatsapp2 process (WhatsApp 2) alive. */
 class KeepAliveWhatsapp2Service : WebAppKeepAliveService()
 
-/** Keeps the default/main process alive (legacy IsolatedWebActivity). */
+/** Keeps the default/main process alive (legacy WebView web-app fallback). */
 class KeepAliveMainService : WebAppKeepAliveService()
 
 /** Keeps the :webapp1 process (custom web app slot 1) alive. */
