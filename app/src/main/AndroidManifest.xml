@@ -133,7 +133,7 @@
             android:process=":webapps"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication" />
 
@@ -142,7 +142,7 @@
             android:process=":webapp1"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication" />
 
@@ -151,7 +151,7 @@
             android:process=":webapp2"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication" />
 
@@ -160,7 +160,7 @@
             android:process=":webapp3"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication" />
 
@@ -169,7 +169,7 @@
             android:process=":webapp4"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication" />
 
@@ -329,11 +329,6 @@
             android:name=".service.InternalAudioRecordService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
-
-        <service
-            android:name=".service.BtTransferService"
-            android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
 
         <service
             android:name=".service.CustomInCallService"

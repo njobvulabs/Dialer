@@ -2,6 +2,7 @@ package com.example.ui.screens.vault
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,11 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
     var entries by remember { mutableStateOf<List<VaultEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<VaultEntry?>(null) }
+    var showSettings by remember { mutableStateOf(false) }
+    var changeOld by remember { mutableStateOf("") }
+    var changeNew by remember { mutableStateOf("") }
+    var changeConfirm by remember { mutableStateOf("") }
+    var changeError by remember { mutableStateOf<String?>(null) }
 
     fun loadEntries() {
         if (!unlocked) return
@@ -57,10 +64,10 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         scope.launch {
             val list = withContext(Dispatchers.IO) {
                 val dir = VaultCipher.vaultDir(context)
-                dir.listFiles()?.filter { it.name.endsWith(".vault") }?.mapNotNull { f ->
-                    val name = VaultCipher.peekName(context, pin, f) ?: return@mapNotNull null
+                dir.listFiles()?.filter { it.isFile && it.name.endsWith(".vault") }?.mapNotNull { f ->
+                    val name = runCatching { VaultCipher.peekName(context, pin, f) }.getOrNull() ?: f.name.removeSuffix(".vault")
                     VaultEntry(f, name, f.length())
-                }?.sortedBy { it.name } ?: emptyList()
+                }?.sortedBy { it.name.lowercase() } ?: emptyList()
             }
             entries = list
             loading = false
@@ -74,24 +81,48 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         loading = true
         scope.launch {
             var ok = 0
+            var moved = 0
+            var failed = 0
             for (uri in uris) {
-                val added = withContext(Dispatchers.IO) {
-                    val name = queryDisplayName(context, uri) ?: "file_${System.currentTimeMillis()}"
-                    val tmp = File(context.cacheDir, "vault_add_$name")
+                val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        context.contentResolver.openInputStream(uri)?.use { input ->
-                            tmp.outputStream().use { it.write(input.readBytes()) }
-                            val res = VaultCipher.vaultFile(context, pin, tmp)
-                            tmp.delete()
-                            res
+                        val name = queryDisplayName(context, uri) ?: "file_${System.currentTimeMillis()}"
+                        val tmp = File(context.cacheDir, "vault_add_${System.currentTimeMillis()}_$name")
+                        val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                            tmp.outputStream().use { output -> input.copyTo(output) }
+                            true
                         } ?: false
-                    }.getOrDefault(false)
+                        if (!copied) {
+                            tmp.delete()
+                            return@runCatching "copy_failed"
+                        }
+                        val vaulted = VaultCipher.vaultFile(context, pin, tmp)
+                        if (!vaulted) {
+                            tmp.delete()
+                            return@runCatching "vault_failed"
+                        }
+                        val sourceDeleted = deleteSourceUri(context, uri)
+                        if (sourceDeleted) "moved" else "vaulted_only"
+                    }.getOrDefault("failed")
                 }
-                if (added) ok++
+                when (result) {
+                    "moved" -> {
+                        ok++
+                        moved++
+                    }
+                    "vaulted_only" -> ok++
+                    else -> failed++
+                }
             }
             loading = false
             loadEntries()
-            Toast.makeText(context, "Encrypted $ok file(s) to Vault", Toast.LENGTH_SHORT).show()
+            val msg = when {
+                ok == 0 -> "Could not move files to Vault"
+                moved == ok && failed == 0 -> "Moved $ok file(s) to Vault"
+                failed == 0 -> "Encrypted $ok file(s) to Vault"
+                else -> "Vaulted $ok file(s), $failed failed"
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -112,6 +143,30 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
             unlocked = true
             loadEntries()
         }
+    }
+
+    fun changePin() {
+        if (!AppLock.verifyPin(context, changeOld.trim())) {
+            changeError = "Current PIN is incorrect"
+            return
+        }
+        if (changeNew.trim().length < 4) {
+            changeError = "New PIN must be at least 4 characters"
+            return
+        }
+        if (changeNew.trim() != changeConfirm.trim()) {
+            changeError = "New PINs do not match"
+            return
+        }
+        val next = changeNew.trim()
+        AppLock.setPin(context, next)
+        pin = next
+        changeOld = ""
+        changeNew = ""
+        changeConfirm = ""
+        changeError = null
+        showSettings = false
+        Toast.makeText(context, "Vault PIN updated", Toast.LENGTH_SHORT).show()
     }
 
     Box(
@@ -160,14 +215,33 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Text(
-                    "Encrypted Vault (${entries.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                )
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Encrypted Vault (${entries.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Files are moved into private encrypted storage",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = {
+                        changeOld = ""; changeNew = ""; changeConfirm = ""; changeError = null; showSettings = true
+                    }) {
+                        Icon(AppIcons.Settings, contentDescription = "Vault settings")
+                    }
+                    IconButton(onClick = { unlocked = false; pinDraft = ""; pin = ""; entries = emptyList() }) {
+                        Icon(AppIcons.Lock, contentDescription = "Lock vault")
+                    }
+                }
                 if (loading) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
@@ -257,6 +331,28 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         }
     }
 
+    if (showSettings) {
+        AlertDialog(
+            onDismissRequest = { showSettings = false },
+            title = { Text("Vault settings") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Change PIN", fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(value = changeOld, onValueChange = { changeOld = it; changeError = null }, label = { Text("Current PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    OutlinedTextField(value = changeNew, onValueChange = { changeNew = it; changeError = null }, label = { Text("New PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    OutlinedTextField(value = changeConfirm, onValueChange = { changeConfirm = it; changeError = null }, label = { Text("Confirm new PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    changeError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall) }
+                    HorizontalDivider()
+                    Text("• Add files moves them into the encrypted Vault (original removed when possible).", style = MaterialTheme.typography.bodySmall)
+                    Text("• Open decrypts to a temporary cache file for the appropriate app/player.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Extract decrypts a copy to app-private storage.", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { changePin() }) { Text("Save PIN") } },
+            dismissButton = { TextButton(onClick = { showSettings = false }) { Text("Close") } }
+        )
+    }
+
     pendingDelete?.let { entry ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
@@ -281,5 +377,12 @@ private fun queryDisplayName(context: Context, uri: Uri): String? = runCatching 
         if (c.moveToFirst()) c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) else null
     }
 }.getOrNull()
+
+private fun deleteSourceUri(context: Context, uri: Uri): Boolean {
+    val resolver = context.contentResolver
+    val docDeleted = runCatching { DocumentsContract.deleteDocument(resolver, uri) }.getOrDefault(false)
+    if (docDeleted) return true
+    return runCatching { resolver.delete(uri, null, null) > 0 }.getOrDefault(false)
+}
 
 private fun formatSize(bytes: Long): String = com.example.ui.components.formatFileSize(bytes)

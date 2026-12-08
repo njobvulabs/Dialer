@@ -53,7 +53,6 @@ val TOOLS: List<AppItem> = listOf(
     AppItem("btinput", "BT Mouse & Keyboard", AppIcons.Mouse, "Use this phone as a PC mouse & keyboard", "bluetooth,hid,mouse,keyboard,pc,input,trackpad", "Tools"),
     AppItem("vnc", "VNC Viewer", AppIcons.DesktopWindows, "Connect to external VNC servers", "remote,desktop,rfb,pc,screen,vnc", "Tools"),
     
-    AppItem("bttransfer", "Bluetooth Transfer", AppIcons.Bluetooth, "Send files to a paired phone", "bluetooth,share,send,receive,files,transfer,paired", "Tools"),
     AppItem("wifishare", "Wi-Fi Transfer", AppIcons.Wifi, "Share files over Wi-Fi", "share,network", "Tools"),
     AppItem("samba", "Samba Server", AppIcons.Dns, "Stream files from PC", "smb,network,pc", "Tools"),
     AppItem("ocr", "Text Extract", AppIcons.DocumentScanner, "Read text from pics", "scan,ocr,image", "Tools"),

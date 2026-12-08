@@ -78,8 +78,13 @@ object DownloadManager {
 
     private fun updateJob(jobId: Long, transform: (DlJob) -> DlJob) {
         val i = jobs.indexOfFirst { it.id == jobId }
-        if (i >= 0) jobs[i] = transform(jobs[i])
-        persistJobs()
+        if (i >= 0) {
+            jobs[i] = transform(jobs[i])
+            val st = jobs[i].state
+            persistJobs(force = st == DlState.DONE || st == DlState.FAILED || st == DlState.CANCELED || st == DlState.PAUSED)
+        } else {
+            persistJobs()
+        }
     }
 
     // ---------------- cross-process job visibility ----------------
@@ -172,7 +177,17 @@ object DownloadManager {
                 if (dismissedIds.contains(id)) return@forEach
                 val i = jobs.indexOfFirst { it.id == id }
                 if (i >= 0) {
-                    jobs[i] = incoming
+                    val local = jobs[i]
+                    val localTerminal = local.state == DlState.DONE || local.state == DlState.FAILED || local.state == DlState.CANCELED
+                    val incomingTerminal = incoming.state == DlState.DONE || incoming.state == DlState.FAILED || incoming.state == DlState.CANCELED
+                    val keepLocal = when {
+                        localTerminal && !incomingTerminal -> true
+                        !localTerminal && incomingTerminal -> false
+                        local.state == DlState.DOWNLOADING && incoming.state == DlState.DOWNLOADING ->
+                            incoming.progress < local.progress && incoming.doneBytes <= local.doneBytes
+                        else -> false
+                    }
+                    if (!keepLocal) jobs[i] = incoming
                 } else {
                     jobs.add(incoming)
                 }

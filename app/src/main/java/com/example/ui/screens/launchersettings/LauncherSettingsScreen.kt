@@ -725,10 +725,6 @@ fun LauncherSettingsScreen(
                 }
 
                 item {
-                    BackupRestoreCard(viewModel = viewModel, configSet = "launcher")
-                }
-
-                item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End

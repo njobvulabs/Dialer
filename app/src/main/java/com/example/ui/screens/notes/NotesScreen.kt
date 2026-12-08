@@ -660,7 +660,9 @@ fun AddEditNoteDialog(
                     label = { Text(if (isTodo) "Details (optional)" else "Content") },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (isTodo) 60.dp else 130.dp)
+                        .heightIn(min = if (isTodo) 140.dp else 260.dp, max = if (isTodo) 260.dp else 420.dp),
+                    minLines = if (isTodo) 5 else 10,
+                    maxLines = if (isTodo) 10 else 20
                 )
 
                 // Type toggle: Note vs Task

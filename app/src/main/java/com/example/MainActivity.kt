@@ -22,6 +22,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -198,6 +199,22 @@ class MainActivity : ComponentActivity() {
             val fontScalePercent by viewModel.fontScale.collectAsState()
             val largerTouchTargets by viewModel.largerTouchTargets.collectAsState()
             val density = LocalDensity.current
+            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+            val configDark = (configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val resourceDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val composeDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val isDarkTheme = when (themeMode) {
+                AppThemeMode.SYSTEM -> configDark || resourceDark || composeDark
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
+            SideEffect {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !isDarkTheme
+                controller.isAppearanceLightNavigationBars = !isDarkTheme
+            }
             CompositionLocalProvider(
                 LocalDensity provides Density(
                     density = density.density,
@@ -513,6 +530,8 @@ fun MainAppContent(viewModel: MainViewModel) {
         "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "retro"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
+            mainScreen == 0 &&
+            immersiveAppId == null &&
             !activeCallState.hasActiveCall &&
             activeImageFile == null &&
             activeDocFile == null &&
@@ -670,17 +689,23 @@ fun MainAppContent(viewModel: MainViewModel) {
             activeImagePlaylist = emptyList()
             activeImageFile = file
         } else if (mimeType.startsWith("video/") || ext in videoExts) {
+            val fromFiles = immersiveAppId == "files"
+            if (!fromFiles && immersiveAppId != null && immersiveAppId != "video") immersiveReturnId = immersiveAppId
             activeVideoPlaylist = siblingVideos(file)
             activeVideoFile = file
             immersiveAppId = "video"
-            toolReturnToFiles = immersiveAppId == "files"
+            toolReturnToFiles = fromFiles
         } else if (mimeType.startsWith("audio/") || ext in audioExts) {
+            val fromFiles = immersiveAppId == "files"
+            if (!fromFiles && immersiveAppId != null && immersiveAppId != "audio") immersiveReturnId = immersiveAppId
             activeAudioFile = file
             immersiveAppId = "audio"
-            toolReturnToFiles = true
+            toolReturnToFiles = fromFiles
         } else if (ext == "txt" || ext == "md" || ext == "xml") {
+            val fromFiles = immersiveAppId == "files"
+            if (!fromFiles && immersiveAppId != null && immersiveAppId != "texteditor") immersiveReturnId = immersiveAppId
             textEditorPendingFile = file
-            toolReturnToFiles = immersiveAppId == "files"
+            toolReturnToFiles = fromFiles
             immersiveAppId = "texteditor"
         } else if (ext in docExts) {
             activeDocFile = file
@@ -1132,22 +1157,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                         viewModel = viewModel,
                         onBack = { closeImmersive() }
                     )
-                    "calculator" -> Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            com.example.ui.components.FloatingTopBar {
-                                Text(
-                                    "Calculator",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            com.example.ui.screens.calculator.CalculatorScreen(viewModel = viewModel)
-                        }
-                    }
+                    "calculator" -> com.example.ui.screens.calculator.CalculatorScreen(viewModel = viewModel)
                     "radio" -> com.example.ui.screens.apps.RadioScreen(
                         viewModel = viewModel,
                         onBack = { closeImmersive() }
@@ -1163,10 +1173,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                         )
                     }
                     "btinput" -> com.example.ui.screens.hid.BtInputScreen(viewModel = viewModel)
-                    "bttransfer" -> com.example.ui.screens.bttransfer.BtTransferScreen(
-                        onClose = { closeImmersive() },
-                        viewModel = viewModel
-                    )
                     "vnc" -> com.example.ui.screens.vnc.VncScreen(onClose = { immersiveAppId = null }, viewModel = viewModel)
                     "camera" -> CameraScreen(
                         onBack = { immersiveAppId = null },

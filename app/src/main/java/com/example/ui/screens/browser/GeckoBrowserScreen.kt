@@ -1642,9 +1642,11 @@ fun GeckoBrowserScreen(
             ui.ctxMenuTarget.value?.let { target ->
                 val link = target.url
                 val text = target.selectedText
-                fun dismiss() {
+                fun dismiss(hideSelection: Boolean = true) {
+                    val selection = ui.currentSelection
                     ui.ctxMenuTarget.value = null
                     ui.currentSelection = null
+                    if (hideSelection) selection?.hide()
                 }
 
                 fun copyLink() {
@@ -1655,10 +1657,8 @@ fun GeckoBrowserScreen(
                 }
 
                 fun copyText() {
-                    // Prefer the page's own selection so the clipboard gets the
-                    // real formatting-independent string Gecko reports; fall back
-                    // to what we captured if the selection is already gone.
-                    val selection = target.selection
+                    val selection = target.selection ?: ui.currentSelection
+                    dismiss(hideSelection = false)
                     if (selection != null) {
                         selection.copy()
                     } else {
@@ -1670,11 +1670,12 @@ fun GeckoBrowserScreen(
                 }
 
                 fun selectAll() {
-                    target.selection?.selectAll() ?: run {
-                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                            as android.content.ClipboardManager
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
-                        Toast.makeText(context, "Selection cleared — text copied", Toast.LENGTH_SHORT).show()
+                    val selection = target.selection ?: ui.currentSelection
+                    dismiss(hideSelection = false)
+                    if (selection != null) {
+                        selection.selectAll()
+                    } else {
+                        Toast.makeText(context, "Select all unavailable", Toast.LENGTH_SHORT).show()
                     }
                 }
 

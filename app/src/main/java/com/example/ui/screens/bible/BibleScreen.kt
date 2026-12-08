@@ -112,6 +112,7 @@ fun BibleScreen(onClose: () -> Unit, viewModel: MainViewModel) {
     var showTextSize by remember { mutableStateOf(false) }
     var expandedFootnote by remember { mutableStateOf<Int?>(null) }
     var popupVerse by remember { mutableStateOf<Int?>(null) }
+    val chapterListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
     LaunchedEffect(translation) {
         books = null
@@ -328,7 +329,15 @@ fun BibleScreen(onClose: () -> Unit, viewModel: MainViewModel) {
                         saveLastRead(context, translation, b.abbrev, openChapter)
                     }) { Text("Next →") }
                 }
+                val jumpVerse = selectedVerse?.let { (start, end) -> if (start == end) start else null }
+                LaunchedEffect(b.abbrev, openChapter, jumpVerse, verses.size) {
+                    if (jumpVerse != null) {
+                        val target = (jumpVerse + 1).coerceAtMost((verses.lastIndex).coerceAtLeast(0))
+                        chapterListState.animateScrollToItem(target)
+                    }
+                }
                 LazyColumn(
+                    state = chapterListState,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 90.dp)
                 ) {

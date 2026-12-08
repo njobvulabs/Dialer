@@ -157,8 +157,6 @@ fun GalleryScreen(
     }
 
     var currentFolderId by rememberSaveable { mutableStateOf<String?>(null) }
-    val currentFolder = folders.firstOrNull { it.id == currentFolderId }
-    val photosState = rememberSavedGridState("gallery_photos_${currentFolder?.id}", viewModel)
     var photoSort by remember { mutableStateOf(PhotoSort.NEWEST) }
     var folderSort by remember { mutableStateOf(FolderSort.COUNT) }
     var query by remember { mutableStateOf("") }
@@ -196,6 +194,13 @@ fun GalleryScreen(
     val favoriteFolder = remember(favoriteItems) {
         GalleryFolder("favorites", "Favorites", "", favoriteItems)
     }
+
+    val currentFolder = when (currentFolderId) {
+        "all" -> allFolder
+        "favorites" -> favoriteFolder
+        else -> folders.firstOrNull { it.id == currentFolderId }
+    }
+    val photosState = rememberSavedGridState("gallery_photos_${currentFolder?.id}", viewModel)
 
     val currentItems = remember(currentFolder, query, photoSort) {
         val base = when (currentFolder?.id) {

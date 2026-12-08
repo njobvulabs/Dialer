@@ -128,20 +128,55 @@ private data class AppThemePrefs(
 @androidx.compose.runtime.Composable
 private fun rememberThemePrefs(): AppThemePrefs {
     val context = androidx.compose.ui.platform.LocalContext.current
-    return androidx.compose.runtime.remember {
-        val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-        val mode = runCatching {
-            AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!)
-        }.getOrDefault(AppThemeMode.SYSTEM)
-        val accent = runCatching {
-            AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!)
-        }.getOrDefault(AppAccent.INDIGO)
-        AppThemePrefs(
-            mode = mode,
-            accent = accent,
-            dynamicColors = prefs.getBoolean("dynamic_colors", true),
-            amoledBlack = prefs.getBoolean("amoled_black", false),
-            fontScalePercent = prefs.getInt("font_scale", 100).coerceIn(80, 130)
-        )
+    val prefs = androidx.compose.runtime.remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
+    var prefsTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val systemNight = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    androidx.compose.runtime.DisposableEffect(prefs, lifecycleOwner) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> prefsTick++ }
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) prefsTick++
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
+    return androidx.compose.runtime.remember(prefsTick, systemNight) {
+        readThemePrefs(context)
+    }
+}
+
+private fun readThemePrefs(context: Context): AppThemePrefs {
+    val file = java.io.File(context.applicationInfo.dataDir, "shared_prefs/app_settings.xml")
+    if (file.exists()) {
+        val parsed = runCatching {
+            val text = file.readText()
+            fun str(key: String, def: String): String =
+                Regex("""<string name="$key">(.*?)</string>""").find(text)?.groupValues?.get(1) ?: def
+            fun bool(key: String, def: Boolean): Boolean =
+                Regex("""<boolean name="$key" value="(true|false)"""").find(text)?.groupValues?.get(1)?.toBooleanStrictOrNull() ?: def
+            fun int(key: String, def: Int): Int =
+                Regex("""<int name="$key" value="(-?\d+)"""").find(text)?.groupValues?.get(1)?.toIntOrNull() ?: def
+            AppThemePrefs(
+                mode = runCatching { AppThemeMode.valueOf(str("theme_mode", AppThemeMode.SYSTEM.name)) }.getOrDefault(AppThemeMode.SYSTEM),
+                accent = runCatching { AppAccent.valueOf(str("accent", AppAccent.INDIGO.name)) }.getOrDefault(AppAccent.INDIGO),
+                dynamicColors = bool("dynamic_colors", true),
+                amoledBlack = bool("amoled_black", false),
+                fontScalePercent = int("font_scale", 100).coerceIn(80, 130)
+            )
+        }.getOrNull()
+        if (parsed != null) return parsed
+    }
+    val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    return AppThemePrefs(
+        mode = runCatching { AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name)!!) }.getOrDefault(AppThemeMode.SYSTEM),
+        accent = runCatching { AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!) }.getOrDefault(AppAccent.INDIGO),
+        dynamicColors = prefs.getBoolean("dynamic_colors", true),
+        amoledBlack = prefs.getBoolean("amoled_black", false),
+        fontScalePercent = prefs.getInt("font_scale", 100).coerceIn(80, 130)
+    )
 }
