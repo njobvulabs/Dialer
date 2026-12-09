@@ -55,10 +55,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _themeMode = MutableStateFlow(AppThemeMode.DARK)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
 
-    fun setThemeMode(enabled: Boolean) {
-        _themeMode.value = if (enabled) AppThemeMode.DARK else AppThemeMode.LIGHT
-    }
-
     private val _accent = MutableStateFlow(
         runCatching { AppAccent.valueOf(prefs.getString("accent", AppAccent.INDIGO.name)!!) }
             .getOrDefault(AppAccent.INDIGO)

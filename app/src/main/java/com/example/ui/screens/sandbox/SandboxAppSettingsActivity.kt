@@ -604,12 +604,11 @@ fun SandboxAppSettingsScreen(
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            "Shared folders are not private. The sandbox shares NJ-Dialer's UID and permissions, so restarting is required after a change.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        // NEW: DNS servers
+                    }
+                }
+
+                item {
+                    SectionCard(title = "Network") {
                         SandboxSwitchRow(
                             label = "DNS servers",
                             detail = "${SandboxPrefs.dnsServers(context).joinToString(",")}",
@@ -620,31 +619,14 @@ fun SandboxAppSettingsScreen(
                                 SandboxPrefs.setDnsServers(context, servers)
                             }
                         )
-                        
-                        // NEW: Network profile
+
                         SandboxSwitchRow(
-                            label = "Dark mode",
-                            detail = if (SandboxPrefs.isNightMode(context)) "ON" else "OFF",
-                            checked = SandboxPrefs.isNightMode(context),
+                            label = "Network profile",
+                            detail = SandboxPrefs.networkProfile(context),
+                            checked = SandboxPrefs.networkProfile(context) == "unmetered",
                             onCheckedChange = { enabled ->
-                                SandboxPrefs.setNightMode(context, enabled)
+                                SandboxPrefs.setNetworkProfile(context, if (enabled) "unmetered" else "default")
                             }
-                        )
-                        
-                        Spacer(Modifier.height(10.dp))
-                        
-                        Text(
-                            "Shared folders are not private. The sandbox shares NJ-Dialer's UID and permissions, so restarting is required after a change.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        AppSecondaryButton(
-                            text = if (sharedStorage) "Use virtual storage" else "Enable all shared folders",
-                            icon = AppIcons.Storage,
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = { setSharedStorage(!sharedStorage) }
                         )
                     }
                 }

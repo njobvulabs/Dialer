@@ -20,7 +20,6 @@ object SandboxPrefs {
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
     private const val KEY_DNS_SERVERS = "dns_servers"
     private const val KEY_NETWORK_PROFILE = "network_profile"
-    private const val KEY_DARK_MODE = "dark_mode"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -135,13 +134,6 @@ object SandboxPrefs {
 
     fun setNetworkProfile(context: Context, profile: String) {
         prefs(context).edit().putString(KEY_NETWORK_PROFILE, profile).apply()
-    }
-
-    fun isNightMode(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_DARK_MODE, true)
-
-    fun setNightMode(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_DARK_MODE, enabled).apply()
     }
 
     fun userRemark(context: Context, userId: Int): String {

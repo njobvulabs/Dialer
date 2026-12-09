@@ -826,13 +826,6 @@ fun SettingsScreen(
                                 else "AMOLED black OFF",
                                 Toast.LENGTH_SHORT).show()
                         })
-                    Switch(checked = true, onCheckedChange = {
-                        viewModel.setThemeMode(it)
-                        Toast.makeText(context,
-                            if (it) "Dark mode ON"
-                            else "Dark mode OFF",
-                            Toast.LENGTH_SHORT).show()
-                    })
                     }
 
                     Row(

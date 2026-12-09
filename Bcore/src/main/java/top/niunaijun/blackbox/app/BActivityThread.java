@@ -1125,12 +1125,28 @@ public class BActivityThread extends IBActivityThread.Stub {
 
     public static Context createPackageContext(ApplicationInfo info) {
         try {
-            return BlackBoxCore.getContext().createPackageContext(info.packageName,
+            Context context = BlackBoxCore.getContext().createPackageContext(info.packageName,
                     Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
+            context = applyNightMode(context);
+            return context;
         } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
+    }
+
+    private static Context applyNightMode(Context context) {
+        try {
+            android.content.res.Configuration config = context.getResources().getConfiguration();
+            if (config.uiMode != android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                config.uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                context.getResources().updateConfiguration(config, null);
+            }
+            return context;
+        } catch (Exception e) {
+            Slog.w(TAG, "Failed to apply night mode: " + e.getMessage());
+            return context;
+        }
     }
 
     
