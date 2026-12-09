@@ -31,6 +31,11 @@ public abstract class ClientConfiguration {
     }
 
     
+    public boolean isNightMode() {
+        return false;
+    }
+    
+    
     public boolean requestInstallPackage(File file, int userId) {
         return false;
     }

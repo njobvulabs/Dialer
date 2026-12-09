@@ -38,6 +38,7 @@ class NjApp : Application() {
                 override fun isEnableLauncherActivity(): Boolean = true
                 override fun isHideRoot(): Boolean = SandboxPrefs.hideRoot(base)
                 override fun isDisableFlagSecure(): Boolean = SandboxPrefs.disableFlagSecure(base)
+                override fun isNightMode(): Boolean = true
     override fun requestInstallPackage(file: File, userId: Int): Boolean {
         val shouldInstall = SandboxPrefs.requestInstallPackage(base)
         if (shouldInstall) {

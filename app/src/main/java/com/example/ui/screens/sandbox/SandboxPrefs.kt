@@ -18,11 +18,6 @@ object SandboxPrefs {
     private const val KEY_HIDE_XPOSED = "hide_xposed"
     private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
-    private const val KEY_STORAGE_QUOTA_MB = "storage_quota_mb"
-    private const val KEY_STORAGE_TIERING = "storage_tiering"
-    private const val KEY_STORAGE_SD_CARD_FUSION = "storage_sd_card_fusion"
-    private const val KEY_STORAGE_FOLDER_LIMITS = "storage_folder_limits"
-    private const val KEY_STORAGE_ANALYTICS = "storage_analytics"
     private const val KEY_DNS_SERVERS = "dns_servers"
     private const val KEY_NETWORK_PROFILE = "network_profile"
 
@@ -121,45 +116,6 @@ object SandboxPrefs {
 
     fun setRequestInstallPackage(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
-    }
-
-    fun storageQuotaMb(context: Context): Int =
-        prefs(context).getInt(KEY_STORAGE_QUOTA_MB, 512).coerceIn(64, 8192)
-
-    fun setStorageQuotaMb(context: Context, mb: Int) {
-        prefs(context).edit().putInt(KEY_STORAGE_QUOTA_MB, mb.coerceIn(64, 8192)).apply()
-    }
-
-    fun storageTiering(context: Context): String {
-        val stored = prefs(context).getString(KEY_STORAGE_TIERING, "hot,warm,cold") ?: "hot,warm,cold"
-        return stored
-    }
-
-    fun setStorageTiering(context: Context, tiers: String) {
-        prefs(context).edit().putString(KEY_STORAGE_TIERING, tiers).apply()
-    }
-
-    fun storageSdCardFusion(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_STORAGE_SD_CARD_FUSION, true)
-
-    fun setStorageSdCardFusion(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_STORAGE_SD_CARD_FUSION, enabled).apply()
-    }
-
-    fun storageFolderLimits(context: Context): String {
-        val stored = prefs(context).getString(KEY_STORAGE_FOLDER_LIMITS, "") ?: ""
-        return stored
-    }
-
-    fun setStorageFolderLimits(context: Context, limits: String) {
-        prefs(context).edit().putString(KEY_STORAGE_FOLDER_LIMITS, limits).apply()
-    }
-
-    fun storageAnalytics(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_STORAGE_ANALYTICS, false)
-
-    fun setStorageAnalytics(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_STORAGE_ANALYTICS, enabled).apply()
     }
 
     fun dnsServers(context: Context): List<String> {
