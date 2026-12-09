@@ -36,6 +36,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -194,15 +195,18 @@ fun LauncherShadeOverlay(
         }.onFailure { full.recycle() }
     }
 
+    var lastHandledOpenRequest by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(enabled) {
         if (!enabled && shadeOpen) dismiss()
     }
 
     LaunchedEffect(openRequest) {
-        if (openRequest > 0) {
+        if (openRequest > lastHandledOpenRequest && openRequest > 0) {
             shadePage = initialPage.coerceIn(0, 1)
             captureBackdrop()
             open()
+            lastHandledOpenRequest = openRequest
         }
     }
 
