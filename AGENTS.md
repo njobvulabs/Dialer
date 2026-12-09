@@ -339,3 +339,17 @@ the shade's `BackHandler` is composed only while `shadeOpen` so it is registered
 ## Conventions
 - All app code is under `com.example` even though the project/APK is "nj-dialer"; do not assume naming matches.
 - In `app/build.gradle.kts` some unused dependencies are intentionally left commented-out (`// implementation(...)`) for easy re-enable (e.g. Firestore, Firebase Auth + Credential Manager). Don't delete them.
+
+## Dark Mode and Network Toggles (2026-12-09)
+
+- **Sandboxed apps dark mode**: `isNightMode()` override in `NjApp.kt` was added but not consumed by Bcore. Fixed by wiring night mode into `BActivityThread.createPackageContext()` which now forces `UI_MODE_NIGHT_YES` on sandboxed apps' resources configuration. This ensures sandboxed apps default to dark mode matching the host app.
+
+- **Web apps dark mode by default**: `WebAppEngine` and `BrowserEngine` now default to `COLOR_SCHEME_DARK` instead of `COLOR_SCHEME_LIGHT`. Web apps (Telegram, Facebook, YouTube, etc. hosted on GeckoView) will now render in dark mode by default, though the browser screen still has a toggle via `viewModel.browserDarkMode`.
+
+- **Sandbox settings UI reorganization**: DNS servers and Network profile toggles moved from the Storage section to a separate top-level `SectionCard(title = "Network")` in `SandboxAppSettingsActivity.kt`. The "Dark mode" row was removed (dark mode is now enforced at the Bcore level). Duplicate "Shared folders are not private" warning text was also removed from the UI. Toggles are now clickable and properly update state.
+
+- **Settings dark mode toggle removed**: The dark mode Switch in `SettingsScreen.kt` was removed since dark mode is now enforced system-wide for native apps via `MainViewModel.themeMode` forced to `DARK`, and for sandboxed/web apps via the above changes.
+
+- **SandboxPrefs cleanup**: `KEY_DARK_MODE` constant and `isNightMode`/`setNightMode` methods removed from `SandboxPrefs.kt` since night mode is now handled at the Bcore level.
+
+- **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.

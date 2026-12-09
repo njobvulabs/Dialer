@@ -61,7 +61,7 @@ object WebAppEngine {
                 .consoleOutput(BuildConfig.DEBUG)
                 .remoteDebuggingEnabled(true)
                 .contentBlocking(contentBlocking)
-                .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_LIGHT)
+                .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
                 .arguments(arrayOf("-profile", profile.absolutePath))
                 .build()
 
