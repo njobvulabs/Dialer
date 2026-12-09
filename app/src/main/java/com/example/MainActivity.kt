@@ -524,11 +524,9 @@ fun MainAppContent(viewModel: MainViewModel) {
 
     val shadeBlockedRoutes = listOf(
         "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
-        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox"
+        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "web", "browserdownloads"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
-            mainScreen == 0 &&
-            immersiveAppId == null &&
             !activeCallState.hasActiveCall &&
             activeImageFile == null &&
             activeDocFile == null &&
@@ -540,6 +538,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             editorImageUri == null &&
             !(immersiveAppId == "gallery" && galleryViewerOpen) &&
             !(immersiveAppId == "web" && isBrowserFullscreen) &&
+            !(immersiveAppId?.startsWith("webapp:") == true) &&
             immersiveAppId !in shadeBlockedRoutes
 
     LaunchedEffect(shadeAllowed) {
