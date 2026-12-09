@@ -609,6 +609,83 @@ fun SandboxAppSettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
+                        Spacer(Modifier.height(8.dp))
+                        
+                        // NEW: Storage quota
+                        SandboxSwitchRow(
+                            label = "Storage quota (MB)",
+                            detail = "${SandboxPrefs.storageQuotaMb(context)} MB (range 64-8192)",
+                            checked = SandboxPrefs.storageQuotaMb(context) > 0,
+                            onCheckedChange = { newValue ->
+                                // Quota toggle doesn't change value via switch; use the preset
+                                // In a full implementation, this would open a numeric picker
+                                SandboxPrefs.setStorageQuotaMb(context, if (newValue) 512 else 64)
+                            }
+                        )
+                        
+                        // NEW: Storage tiering
+                        SandboxSwitchRow(
+                            label = "Storage tiering",
+                            detail = "${SandboxPrefs.storageTiering(context)}",
+                            checked = /* TODO: implement tier state */ false,
+                            onCheckedChange = { enabled ->
+                                // Tier switching needs more UI; toggle between hot/warm/cold presets
+                                val tiers = listOf("hot", "warm", "cold")
+                                SandboxPrefs.setStorageTiering(context, tiers[if (enabled) 1 else 0])
+                            }
+                        )
+                        
+                        // NEW: SD card fusion
+                        SandboxSwitchRow(
+                            label = "SD card fusion",
+                            detail = "Merge internal+external storage views",
+                            checked = SandboxPrefs.storageSdCardFusion(context),
+                            onCheckedChange = { enabled ->
+                                SandboxPrefs.setStorageSdCardFusion(context, enabled)
+                            }
+                        )
+                        
+                        // NEW: Storage analytics
+                        SandboxSwitchRow(
+                            label = "Storage analytics",
+                            detail = "Adds lastAccessed timestamps to shared folder config",
+                            checked = SandboxPrefs.storageAnalytics(context),
+                            onCheckedChange = { enabled ->
+                                SandboxPrefs.setStorageAnalytics(context, enabled)
+                            }
+                        )
+                        
+                        Spacer(Modifier.height(8.dp))
+                        
+                        // NEW: DNS servers
+                        SandboxSwitchRow(
+                            label = "DNS servers",
+                            detail = "${SandboxPrefs.dnsServers(context).joinToString(",")}",
+                            checked = /* TODO */ false,
+                            onCheckedChange = { enabled ->
+                                // DNS change needs resolver restart; toggle between default and custom
+                                val servers = if (enabled) listOf("1.1.1.1", "1.0.0.1") else SandboxPrefs.dnsServers(context)
+                                SandboxPrefs.setDnsServers(context, servers)
+                            }
+                        )
+                        
+                        // NEW: Network profile
+                        SandboxSwitchRow(
+                            label = "Network profile",
+                            detail = SandboxPrefs.networkProfile(context),
+                            checked = /* TODO */ false,
+                            onCheckedChange = { enabled ->
+                                SandboxPrefs.setNetworkProfile(context, if (enabled) "unmetered" else "default")
+                            }
+                        )
+                        
+                        Spacer(Modifier.height(10.dp))
+                        
+                        Text(
+                            "Shared folders are not private. The sandbox shares NJ-Dialer's UID and permissions, so restarting is required after a change.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
                         Spacer(Modifier.height(10.dp))
                         AppSecondaryButton(
                             text = if (sharedStorage) "Use virtual storage" else "Enable all shared folders",
