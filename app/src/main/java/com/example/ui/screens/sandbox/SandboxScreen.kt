@@ -1661,7 +1661,7 @@ fun SandboxScreen(
 }
 
 @Composable
-private fun SandboxSwitchRow(
+public fun SandboxSwitchRow(
     label: String,
     detail: String?,
     checked: Boolean,
