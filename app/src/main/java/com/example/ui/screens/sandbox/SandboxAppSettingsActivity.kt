@@ -623,11 +623,11 @@ fun SandboxAppSettingsScreen(
                         
                         // NEW: Network profile
                         SandboxSwitchRow(
-                            label = "Network profile",
-                            detail = SandboxPrefs.networkProfile(context),
-                            checked = SandboxPrefs.networkProfile(context) == "unmetered",
+                            label = "Dark mode",
+                            detail = if (SandboxPrefs.isNightMode(context)) "ON" else "OFF",
+                            checked = SandboxPrefs.isNightMode(context),
                             onCheckedChange = { enabled ->
-                                SandboxPrefs.setNetworkProfile(context, if (enabled) "unmetered" else "default")
+                                SandboxPrefs.setNightMode(context, enabled)
                             }
                         )
                         
