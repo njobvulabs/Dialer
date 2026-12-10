@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -59,11 +61,54 @@ internal fun fmtSize(bytes: Long): String = when {
 private fun openFile(context: Context, doc: SafDocument) {
     runCatching {
         val mime = StorageHelper.getMimeType(doc.name ?: "")
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(doc.uri, mime)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        when (mime) {
+            "application/vnd.android.package-archive" -> {
+                // APK - show install confirmation
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(doc.uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (context.packageManager.queryIntentActivities(intent, 0).isEmpty()) {
+                    context.startActivity(intent)
+                } else {
+                    android.app.AlertDialog.Builder(context)
+                        .setTitle("Install App")
+                        .setMessage("Do you want to install this app?\n${doc.name ?: "Unknown"}")
+                        .setPositiveButton("Install") { _, _ -> context.startActivity(intent) }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
+            }
+            "image/*" -> {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(doc.uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "Open image"))
+            }
+            "video/*" -> {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(doc.uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "Play video"))
+            }
+            "audio/*" -> {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(doc.uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "Play audio"))
+            }
+            else -> {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(doc.uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "Open file"))
+            }
         }
-        context.startActivity(Intent.createChooser(intent, "Open file"))
     }.onFailure {
         Toast.makeText(context, "No app found to open this file", Toast.LENGTH_SHORT).show()
     }
