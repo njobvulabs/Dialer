@@ -20,6 +20,11 @@ object SandboxPrefs {
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
     private const val KEY_DNS_SERVERS = "dns_servers"
     private const val KEY_NETWORK_PROFILE = "network_profile"
+    private const val KEY_NETWORK_PROFILE_PRESET = "network_profile_preset"
+    private const val NETWORK_PROFILE_DEFAULT = "default"
+    private const val NETWORK_PROFILE_WIFI_ONLY = "wifi_only"
+    private const val NETWORK_PROFILE_METERED = "metered"
+    private const val NETWORK_PROFILE_UNMETERED = "unmetered"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -128,12 +133,29 @@ object SandboxPrefs {
     }
 
     fun networkProfile(context: Context): String {
-        val stored = prefs(context).getString(KEY_NETWORK_PROFILE, "default") ?: "default"
+        val stored = prefs(context).getString(KEY_NETWORK_PROFILE, NETWORK_PROFILE_DEFAULT) ?: NETWORK_PROFILE_DEFAULT
         return stored
     }
 
     fun setNetworkProfile(context: Context, profile: String) {
         prefs(context).edit().putString(KEY_NETWORK_PROFILE, profile).apply()
+    }
+
+    fun networkProfilePreset(context: Context): String {
+        val stored = prefs(context).getString(KEY_NETWORK_PROFILE_PRESET, NETWORK_PROFILE_DEFAULT) ?: NETWORK_PROFILE_DEFAULT
+        return stored
+    }
+
+    fun setNetworkProfilePreset(context: Context, preset: String) {
+        prefs(context).edit().putString(KEY_NETWORK_PROFILE_PRESET, preset).apply()
+    }
+
+    fun isNetworkProfileMetered(context: Context): Boolean {
+        return networkProfilePreset(context) == NETWORK_PROFILE_METERED
+    }
+
+    fun isNetworkProfileWifiOnly(context: Context): Boolean {
+        return networkProfilePreset(context) == NETWORK_PROFILE_WIFI_ONLY
     }
 
     fun userRemark(context: Context, userId: Int): String {

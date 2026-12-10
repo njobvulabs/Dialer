@@ -468,6 +468,16 @@ fun FileManagerScreen(
             runFileOp("Compress") { StorageHelper.zipFiles(payload, zipFile) }
             exitSelection()
         }
+        fun trashSelected() {
+            val result = RecycleBin.trash(context, selectedItems.map { it.file })
+            val trashed = result.trashed
+            Toast.makeText(
+                context,
+                if (trashed > 0) "${trashed} item${if (trashed > 1) "s" else ""} trashed" else "Trash failed",
+                Toast.LENGTH_SHORT
+            ).show()
+            exitSelection()
+        }
         fun openArchiveSelected() {
             onOpenArchiveManager(selectedItems.map { it.file })
             exitSelection()
