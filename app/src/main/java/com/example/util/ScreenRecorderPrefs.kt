@@ -13,8 +13,18 @@ enum class ScreenRecorderQuality(
     HIGH("High", 1920, 8_000_000, 30)
 }
 
+enum class ScreenRecorderAudioSource(
+    val label: String,
+    val description: String
+) {
+    MIC("Mic only", "Record audio from the device's microphone"),
+    SYSTEM("System only", "Record audio from the device's audio output"),
+    BOTH("Mic + System", "Record both microphone and system audio simultaneously")
+}
+
 data class ScreenRecorderOptions(
     val quality: ScreenRecorderQuality = ScreenRecorderQuality.STANDARD,
+    val audioSource: ScreenRecorderAudioSource = ScreenRecorderAudioSource.MIC,
     val micEnabled: Boolean = false,
     val systemAudioEnabled: Boolean = false,
     val durationSec: Int = 0
@@ -23,6 +33,7 @@ data class ScreenRecorderOptions(
 object ScreenRecorderPrefs {
     private const val PREFS = "screen_recorder"
     private const val QUALITY = "quality"
+    private const val AUDIO_SOURCE = "audio_source"
     private const val MIC = "mic"
     private const val SYSTEM_AUDIO = "system_audio"
     private const val DURATION = "duration_sec"
@@ -33,6 +44,9 @@ object ScreenRecorderPrefs {
             quality = runCatching {
                 ScreenRecorderQuality.values()[prefs.getInt(QUALITY, ScreenRecorderQuality.STANDARD.ordinal)]
             }.getOrDefault(ScreenRecorderQuality.STANDARD),
+            audioSource = runCatching {
+                ScreenRecorderAudioSource.values()[prefs.getInt(AUDIO_SOURCE, ScreenRecorderAudioSource.MIC.ordinal)]
+            }.getOrDefault(ScreenRecorderAudioSource.MIC),
             micEnabled = prefs.getBoolean(MIC, false),
             systemAudioEnabled = prefs.getBoolean(SYSTEM_AUDIO, false),
             durationSec = prefs.getInt(DURATION, 0).coerceAtLeast(0)
@@ -42,6 +56,7 @@ object ScreenRecorderPrefs {
     fun save(context: Context, options: ScreenRecorderOptions) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putInt(QUALITY, options.quality.ordinal)
+            .putInt(AUDIO_SOURCE, options.audioSource.ordinal)
             .putBoolean(MIC, options.micEnabled)
             .putBoolean(SYSTEM_AUDIO, options.systemAudioEnabled)
             .putInt(DURATION, options.durationSec)
