@@ -260,7 +260,9 @@ fun ScreenRecorderScreen(viewModel: MainViewModel) {
                         tonalElevation = 2.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { ScreenRecorderStore.open(context, file) }
+                            .clickable {
+                                viewModel.setLastVideoFile(file.absolutePath)
+                            }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
