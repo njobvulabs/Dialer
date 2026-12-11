@@ -159,7 +159,7 @@ fun ScreenRecorderScreen(viewModel: MainViewModel) {
                         icon = if (options.micEnabled) AppIcons.Mic else AppIcons.MicOff,
                         title = "Record microphone",
                         checked = options.micEnabled,
-                        enabled = !active,
+                        enabled = !state.isStarting,
                         onCheckedChange = {
                             ScreenRecorderController.updateOptions(context, options.copy(micEnabled = it))
                         }
@@ -168,7 +168,7 @@ fun ScreenRecorderScreen(viewModel: MainViewModel) {
                         icon = AppIcons.VolumeUp,
                         title = "Capture system playback",
                         checked = options.systemAudioEnabled && systemAudioSupported,
-                        enabled = !active && systemAudioSupported,
+                        enabled = !state.isStarting && systemAudioSupported,
                         onCheckedChange = {
                             ScreenRecorderController.updateOptions(
                                 context,

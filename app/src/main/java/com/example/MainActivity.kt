@@ -568,6 +568,14 @@ fun MainAppContent(viewModel: MainViewModel) {
         }
     }
 
+    // Update active video/image/audio file state when last*File flows change,
+    // so the in-app players compose when files are set via setLast*File().
+    LaunchedEffect(viewModel.lastVideoFile.value, viewModel.lastImageFile.value, viewModel.lastAudioFile.value) {
+        activeVideoFile = restoredFile(viewModel.lastVideoFile.value)
+        activeImageFile = restoredFile(viewModel.lastImageFile.value)
+        activeAudioFile = restoredFile(viewModel.lastAudioFile.value)
+    }
+
     // Sync system call log into the app whenever the app resumes
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
