@@ -1596,10 +1596,6 @@ fun DocumentReaderDetailView(
     val context = LocalContext.current
     val fileExtension = remember(file) { file.extension.lowercase() }
     val supported = remember(fileExtension) { fileExtension in OdrDocumentRenderer.SUPPORTED_EXTENSIONS }
-    val isPdf = fileExtension == "pdf"
-    val isPptx = fileExtension == "pptx"
-    val isXlsx = fileExtension == "xlsx"
-    val useNativeViewer = isPdf || isPptx || isXlsx
     var renderToken by remember(file) { mutableIntStateOf(0) }
     var odrState by remember(file) { mutableStateOf(OdrRenderState()) }
     var chromeVisible by remember(file) { mutableStateOf(true) }
@@ -1607,10 +1603,6 @@ fun DocumentReaderDetailView(
     LaunchedEffect(file, supported, renderToken) {
         if (!supported) {
             odrState = OdrRenderState(error = "Unsupported document format: .$fileExtension")
-            return@LaunchedEffect
-        }
-        if (useNativeViewer) {
-            odrState = OdrRenderState()
             return@LaunchedEffect
         }
         odrState = OdrRenderState(loading = true)
@@ -1637,35 +1629,10 @@ fun DocumentReaderDetailView(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        when {
-            isPdf -> {
-                PdfDocumentViewer(
-                    file = file,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            isPptx -> {
-                PptxDocumentViewer(
-                    file = file,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            isXlsx -> {
-                val gridState = produceState(
-                    initialValue = SpreadsheetGrid(rows = emptyList(), note = "Loading spreadsheet..."),
-                    file
-                ) {
-                    value = readSpreadsheet(file)
-                }
-                SpreadsheetViewer(gridState.value)
-            }
-            else -> {
-                OdrDocumentView(
-                    state = odrState,
-                    backgroundColor = MaterialTheme.colorScheme.background
-                )
-            }
-        }
+        OdrDocumentView(
+            state = odrState,
+            backgroundColor = MaterialTheme.colorScheme.background
+        )
 
         if (chromeVisible) {
             FloatingTopBar {
@@ -1684,12 +1651,10 @@ fun DocumentReaderDetailView(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = when {
-                                isPdf -> "PDF Viewer"
-                                isPptx -> "PPTX Slides"
-                                isXlsx -> "Office Spreadsheet"
-                                supported -> "OpenDocument renderer • ${fileExtension.uppercase()}"
-                                else -> "Unsupported format • .$fileExtension"
+                            text = if (supported) {
+                                "OpenDocument renderer • ${fileExtension.uppercase()}"
+                            } else {
+                                "Unsupported format • .$fileExtension"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
