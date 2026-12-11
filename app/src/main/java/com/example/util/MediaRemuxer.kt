@@ -4,11 +4,13 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 object MediaRemuxer {
     fun mux(video: File, audio: File?, output: File) {
         if (output.exists()) output.delete()
-val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         val videoExtractor = MediaExtractor().apply { setDataSource(video.absolutePath) }
         var audioExtractor: MediaExtractor? = null
         var audioIndex = -1
@@ -23,8 +25,6 @@ val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT
                 firstTrack(audioExtractor, "audio/")?.let { track ->
                     audioIndex = muxer.addTrack(audioExtractor.getTrackFormat(track))
                 }
-            } else {
-                audioIndex = -1
             }
 
             muxer.start()
@@ -56,13 +56,13 @@ val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT
         outputTrack: Int
     ) {
         extractor.selectTrack(track)
-        val buffer = java.nio.ByteBuffer.allocateDirect(256 * 1024).order(java.nio.ByteOrder.nativeOrder())
+        val buffer = ByteBuffer.allocateDirect(256 * 1024).order(ByteOrder.nativeOrder())
         val info = android.media.MediaCodec.BufferInfo()
         while (true) {
             buffer.clear()
             val sampleSize = extractor.readSampleData(buffer, 0)
             if (sampleSize < 0) break
-            val infoSize = info.apply { size = sampleSize }
+            info.size = sampleSize
             info.presentationTimeUs = extractor.sampleTime
             info.flags = extractor.sampleFlags
             muxer.writeSampleData(outputTrack, buffer, info)
