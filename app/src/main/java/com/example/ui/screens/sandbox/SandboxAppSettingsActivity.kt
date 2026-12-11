@@ -612,20 +612,21 @@ fun SandboxAppSettingsScreen(
                         SandboxSwitchRow(
                             label = "DNS servers",
                             detail = "${SandboxPrefs.dnsServers(context).joinToString(",")}",
-                            checked = SandboxPrefs.dnsServers(context).contains("1.1.1.1"),
+                            checked = SandboxPrefs.isDnsCustom(context),
                             onCheckedChange = { enabled ->
                                 // DNS change needs resolver restart; toggle between default and custom
-                                val servers = if (enabled) listOf("1.1.1.1", "1.0.0.1") else SandboxPrefs.dnsServers(context)
-                                SandboxPrefs.setDnsServers(context, servers)
+                                SandboxPrefs.setDnsServers(context, if (enabled) listOf("1.1.1.1", "1.0.0.1") else listOf("8.8.8.8", "8.8.4.4"))
+                                SandboxPrefs.setDnsCustom(context, enabled)
                             }
                         )
 
                         SandboxSwitchRow(
                             label = "Network profile",
                             detail = SandboxPrefs.networkProfile(context),
-                            checked = SandboxPrefs.networkProfile(context) == "unmetered",
+                            checked = SandboxPrefs.isNetworkProfileMetered(context),
                             onCheckedChange = { enabled ->
-                                SandboxPrefs.setNetworkProfile(context, if (enabled) "unmetered" else "default")
+                                SandboxPrefs.setNetworkProfile(context, if (enabled) "metered" else "default")
+                                SandboxPrefs.setNetworkProfileMetered(context, enabled)
                             }
                         )
                     }
