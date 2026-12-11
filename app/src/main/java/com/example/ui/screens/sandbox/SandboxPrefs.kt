@@ -163,6 +163,10 @@ object SandboxPrefs {
         return networkProfilePreset(context) == NETWORK_PROFILE_METERED
     }
 
+    fun setNetworkProfileMetered(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_NETWORK_PROFILE_METERED, enabled).apply()
+    }
+
     fun isNetworkProfileWifiOnly(context: Context): Boolean {
         return networkProfilePreset(context) == NETWORK_PROFILE_WIFI_ONLY
     }
