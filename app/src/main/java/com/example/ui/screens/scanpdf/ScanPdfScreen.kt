@@ -76,7 +76,16 @@ fun ScanPdfScreen(viewModel: MainViewModel? = null) {
             }
         }
     }
-    Scaffold { padding ->
+    Scaffold(
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { if (pages.isNotEmpty() && !exporting) export() },
+                icon = { Icon(AppIcons.PictureAsPdf, null) },
+                text = { Text("Create PDF") },
+                expanded = pages.isNotEmpty() && !exporting
+            )
+        }
+    ) { padding ->
         Column(Modifier.fillMaxSize()) {
             FloatingTopBar(useGlass = useGlassmorphism) {
                 Row {
