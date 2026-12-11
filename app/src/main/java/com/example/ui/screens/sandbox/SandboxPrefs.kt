@@ -21,6 +21,8 @@ object SandboxPrefs {
     private const val KEY_DNS_SERVERS = "dns_servers"
     private const val KEY_NETWORK_PROFILE = "network_profile"
     private const val KEY_NETWORK_PROFILE_PRESET = "network_profile_preset"
+    private const val KEY_DNS_CUSTOM = "dns_custom"
+    private const val KEY_NETWORK_PROFILE_METERED = "network_profile_metered"
     private const val NETWORK_PROFILE_DEFAULT = "default"
     private const val NETWORK_PROFILE_WIFI_ONLY = "wifi_only"
     private const val NETWORK_PROFILE_METERED = "metered"
@@ -121,6 +123,13 @@ object SandboxPrefs {
 
     fun setRequestInstallPackage(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
+    }
+
+    fun isDnsCustom(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DNS_CUSTOM, false)
+
+    fun setDnsCustom(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DNS_CUSTOM, enabled).apply()
     }
 
     fun dnsServers(context: Context): List<String> {
