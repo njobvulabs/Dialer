@@ -75,7 +75,7 @@ object OdrDocumentRenderer {
             config.embedImages = true
             config.embedShippedResources = true
             config.relativeResourcePaths = true
-            config.allowExternalContent = false
+            config.allowExternalContent = true
             config.lazyLayout = false
             config.lazyLoading = false
 
