@@ -118,8 +118,9 @@ trashing fails, the original file is left in place and a message is shown.
 
 **Vault** is a PIN-protected encrypted file area. **Downloads** gathers files from app folders
 such as Download, Pictures, Movies, Music, Notes, and Tasks. The **Document Reader** opens all
-supported PDF, office, text, and ebook formats from the File Manager through the offline
-OpenDocument renderer. Files can also be converted from video to M4A audio or handed to the
+supported PDF, office, text, and ebook formats from the File Manager: PDF, PPTX and
+XLSX use their native viewers (rasterized PDF pages, slide text + images, spreadsheet
+grid) while the other supported formats use the offline OpenDocument renderer. Files can also be converted from video to M4A audio or handed to the
 system Bluetooth sender.
 
 ## Media

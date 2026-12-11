@@ -76,10 +76,20 @@ fun ScanPdfScreen(viewModel: MainViewModel? = null) {
             }
         }
     }
-    Scaffold(floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (pages.isNotEmpty() && !exporting) export() }, icon = { Icon(AppIcons.PictureAsPdf, null) }, text = { Text("Create PDF") }, expanded = pages.isNotEmpty() && !exporting) }) { padding ->
+    Scaffold { padding ->
         Column(Modifier.fillMaxSize()) {
-            FloatingTopBar(useGlass = useGlassmorphism) { Icon(AppIcons.DocumentScanner, null); Spacer(Modifier.width(10.dp)); Text("Scan to PDF", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)) }
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 80.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FloatingTopBar(useGlass = useGlassmorphism) {
+                Row {
+                    Icon(AppIcons.DocumentScanner, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Scan to PDF", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) { Icon(AppIcons.PhotoLibrary, null); Spacer(Modifier.width(8.dp)); Text("Add photos") }
                 Text("Select document photos. They are converted locally into a single shareable PDF.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
