@@ -383,17 +383,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putFloat("launcher_bg_opacity", v).apply()
     }
 
-    // Whether the launcher's swipe-right Tools/Dashboard page is present. Default true for backward compat but now combined into Dashboard; kept for migration.
-    private val _launcherShowSystemPage =
-        MutableStateFlow(prefs.getBoolean("launcher_show_system_page", true))
-    val launcherShowSystemPage: StateFlow<Boolean> = _launcherShowSystemPage.asStateFlow()
-
-    fun setLauncherShowSystemPage(show: Boolean) {
-        if (_launcherShowSystemPage.value == show) return
-        _launcherShowSystemPage.value = show
-        prefs.edit().putBoolean("launcher_show_system_page", show).apply()
-    }
-
     // Swipe page: Dashboard (right of Home by default).
     private val _launcherShowDashboardPage =
         MutableStateFlow(prefs.getBoolean("launcher_show_dashboard_page", false))
@@ -634,7 +623,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { LauncherWallpapers.clear(getApplication<Application>()) }
         }
-        _launcherShowSystemPage.value = true
         _launcherShowDashboardPage.value = false
         _launcherShowNowPlaying.value = true
         _launcherShowNotificationBadges.value = true
@@ -659,7 +647,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .remove("launcher_slideshow_interval")
             .remove("launcher_slideshow_shuffle")
             .remove("launcher_bg_opacity")
-            .putBoolean("launcher_show_system_page", true)
             .putBoolean("launcher_show_dashboard_page", false)
             .putBoolean("launcher_show_now_playing", true)
             .putBoolean("launcher_show_notification_badges", true)

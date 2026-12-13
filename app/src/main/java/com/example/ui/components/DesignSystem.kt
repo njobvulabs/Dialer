@@ -433,7 +433,7 @@ fun AppSearchField(
                 if (hasClose || value.isNotEmpty()) {
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(48.dp)
                             .clip(AppCornerRadius.pill)
                             .clickable(role = Role.Button) {
                                 if (hasClose) {

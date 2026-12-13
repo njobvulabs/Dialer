@@ -75,7 +75,6 @@ fun LauncherSettingsScreen(
     val launcherWallpaperPaths by viewModel.launcherWallpaperPaths.collectAsState()
     val launcherSlideshowInterval by viewModel.launcherSlideshowIntervalSec.collectAsState()
     val launcherSlideshowShuffle by viewModel.launcherSlideshowShuffle.collectAsState()
-    val launcherShowSystemPage by viewModel.launcherShowSystemPage.collectAsState()
     val launcherShowNowPlaying by viewModel.launcherShowNowPlaying.collectAsState()
     val launcherShowNotificationBadges by viewModel.launcherShowNotificationBadges.collectAsState()
     val launcherDoubleTapLock by viewModel.launcherDoubleTapLock.collectAsState()
@@ -333,23 +332,6 @@ fun LauncherSettingsScreen(
                                 }
                             )
                             ListItem(
-                                headlineContent = { Text("Show System Tools page") },
-                                supportingContent = {
-                                    Text(
-                                        if (launcherShowSystemPage)
-                                            "Swipe for phone settings & device shortcuts"
-                                        else "The Home grid is the only launcher page"
-                                    )
-                                },
-                                leadingContent = { Icon(AppIcons.Tune, contentDescription = null) },
-                                trailingContent = {
-                                    Switch(
-                                        checked = launcherShowSystemPage,
-                                        onCheckedChange = { viewModel.setLauncherShowSystemPage(it) }
-                                    )
-                                }
-                            )
-                            ListItem(
                                 headlineContent = { Text("Pull-down quick shade") },
                                 supportingContent = {
                                     Text(
@@ -495,7 +477,7 @@ fun LauncherSettingsScreen(
                             val dashboard by viewModel.launcherShowDashboardPage.collectAsState()
                             ListItem(
                                 headlineContent = { Text("Tools & Dashboard (right)") },
-                                supportingContent = { Text("Combine System Tools shortcuts with At-a-glance info") },
+                                supportingContent = { Text("Show At-a-glance info beside the Home grid") },
                                 trailingContent = {
                                     Switch(
                                         checked = dashboard,

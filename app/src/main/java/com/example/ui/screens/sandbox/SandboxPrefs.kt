@@ -87,6 +87,13 @@ object SandboxPrefs {
             .apply()
     }
 
+    fun resetExitOverlayPosition(context: Context) {
+        prefs(context).edit()
+            .putInt(KEY_EXIT_OVERLAY_X, Int.MIN_VALUE)
+            .putInt(KEY_EXIT_OVERLAY_Y, Int.MIN_VALUE)
+            .apply()
+    }
+
     fun hideRoot(context: Context): Boolean =
         prefs(context).getBoolean(KEY_HIDE_ROOT, false)
 

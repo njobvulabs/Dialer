@@ -20,8 +20,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.AppIcons
+import com.example.ui.components.FloatingTopBar
 import com.example.ui.theme.AppCornerRadius
 import com.example.util.copyUriToCache
 import com.google.mlkit.vision.common.InputImage
@@ -105,6 +107,23 @@ fun OcrScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            FloatingTopBar {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onClose) {
+                        Icon(AppIcons.ArrowBack, contentDescription = "Back")
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "OCR",
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

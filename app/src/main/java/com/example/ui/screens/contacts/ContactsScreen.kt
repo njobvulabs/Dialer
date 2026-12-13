@@ -22,7 +22,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -361,7 +360,7 @@ fun ContactsScreen(
                             onMakeCall(target.number, 1)
                             simSelectorTarget = null
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("SIM 1")
                     }
@@ -370,7 +369,7 @@ fun ContactsScreen(
                             onMakeCall(target.number, 2)
                             simSelectorTarget = null
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                     ) {
                         Text("SIM 2")
                     }
@@ -493,7 +492,7 @@ fun ContactRow(
                             Icon(
                                 imageVector = AppIcons.Star,
                                 contentDescription = "Favorite",
-                                tint = Color(0xFFF59E0B),
+                                tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -560,7 +559,7 @@ fun ContactRow(
                 }
 
                 IconButton(onClick = onCallClick) {
-                    Icon(AppIcons.Call, contentDescription = "Call Options", tint = Color(0xFF16A34A))
+                    Icon(AppIcons.Call, contentDescription = "Call Options", tint = MaterialTheme.colorScheme.primary)
                 }
 
                 Box {
@@ -652,7 +651,7 @@ fun ContactRow(
                                 Icon(
                                     imageVector = AppIcons.Call,
                                     contentDescription = "Call $number",
-                                    tint = Color(0xFF16A34A),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -836,7 +835,7 @@ fun ContactDetailsPanel(
                     Icon(
                         imageVector = AppIcons.Star,
                         contentDescription = "Favorite",
-                        tint = Color(0xFFF59E0B),
+                        tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -902,7 +901,7 @@ fun ContactDetailsPanel(
                         Icon(
                             imageVector = AppIcons.Call,
                             contentDescription = "Call $number on SIM 1",
-                            tint = Color(0xFF16A34A),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -940,7 +939,7 @@ fun ContactDetailsPanel(
             ) {
                 Button(
                     onClick = { onCall(primaryNumber, 1) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -952,7 +951,7 @@ fun ContactDetailsPanel(
 
                 Button(
                     onClick = { onCall(primaryNumber, 2) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -1037,7 +1036,7 @@ private fun ContactInfoRow(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (onClick != null) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

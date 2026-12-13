@@ -102,7 +102,7 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
         topBar = {
             FloatingTopBar {
                 IconButton(onClick = { AssistantActions.open(context, "assistantsettings") }) {
-                    Icon(AppIcons.Tune, contentDescription = null)
+                    Icon(AppIcons.Tune, contentDescription = "Open Assistant settings")
                 }
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -309,7 +309,7 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(action.icon, contentDescription = "Action settings", tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(10.dp))
                                 Text(action.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 TextButton(onClick = { expandedAction = action.id }) {
@@ -346,7 +346,7 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
                                             refreshLayout()
                                         },
                                         trailingIcon = {
-                                            if (mode == value) Icon(AppIcons.Check, contentDescription = null)
+                                            if (mode == value) Icon(AppIcons.Check, contentDescription = "Selected mode")
                                         }
                                     )
                                 }
@@ -363,7 +363,7 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
                         onClick = { showResetConfirm = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(AppIcons.RestartAlt, contentDescription = null)
+                        Icon(AppIcons.RestartAlt, contentDescription = "Reset assistant settings")
                         Spacer(Modifier.width(8.dp))
                         Text("Reset assistant settings")
                     }

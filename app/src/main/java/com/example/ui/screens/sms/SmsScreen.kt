@@ -831,7 +831,7 @@ private fun MessageThread(
                         .fillMaxWidth()
                         .combinedClickable(
                             onClick = {},
-                            onLongClick = { actionFor = msg }
+                        onLongClick = { actionFor = msg }
                         ),
                     horizontalArrangement = if (isSent) Arrangement.End else Arrangement.Start
                 ) {

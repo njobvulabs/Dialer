@@ -172,6 +172,7 @@ fun SandboxScreen(
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember { mutableStateOf(false) }
+    val gmsSupported = runCatching { BlackBoxCore.get().isSupportGms() }.getOrDefault(false)
     var gmsBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(currentUserId) {
@@ -827,6 +828,15 @@ fun SandboxScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    if (searchQuery.isBlank()) {
+                        item {
+                            AppSecondaryButton(
+                                text = "Install APK",
+                                icon = AppIcons.Android,
+                                onClick = { showInstallMenu = true }
+                            )
+                        }
+                    }
                 }
 
                 items(filteredApps, key = { "${it.userId}:${it.packageName}" }) { app ->
@@ -943,6 +953,18 @@ fun SandboxScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (app.minSdk > 0 || app.targetSdk > 0) {
+                                Text(
+                                    "Compatibility: minSdk=${app.minSdk}, targetSdk=${app.targetSdk}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                "Compatibility limit: GMS, Play Integrity, banking/anti-tamper and 32-bit-only code may fail.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 "Storage: ${if (app.sharedFolders.isEmpty()) "Virtual" else app.sharedFolders.sorted().joinToString(", ")}",
@@ -1050,6 +1072,12 @@ fun SandboxScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                Spacer(Modifier.height(8.dp))
+                                AppSecondaryButton(
+                                    text = "Reset exit button position",
+                                    icon = AppIcons.Refresh,
+                                    onClick = { SandboxPrefs.resetExitOverlayPosition(context) }
+                                )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     "Default shared folders",
@@ -1205,6 +1233,7 @@ fun SandboxScreen(
                                     onClick = { exportCrashLogs() }
                                 )
                                 Spacer(Modifier.height(16.dp))
+                                if (gmsSupported) {
                                 Text(
                                     "Google Mobile Services",
                                     style = MaterialTheme.typography.titleMedium,
@@ -1291,6 +1320,7 @@ fun SandboxScreen(
                                             }
                                         )
                                     }
+                                }
                                 }
                             }
                         }

@@ -43,7 +43,7 @@ live clock, pinned apps, recent apps, favourite contacts, and badges for missed 
 texts. Long-press a tile to pin it. Search matches tile names, descriptions, and hidden keywords.
 
 Launcher Settings controls layout, columns, tile size, icon shape, labels, section headers,
-clock format, wallpaper or slideshow, opacity/dim, extra pages, quick shade settings, and reset
+clock format, wallpaper or slideshow, opacity/dim, quick shade settings, and reset
 to defaults. Icons use full-colour brand artwork with bundled web-service logos; installed and
 sandboxed apps show their real icons. Wallpaper slideshows support up to 20 images, shuffle, and
 intervals from 15 seconds to 1 hour.
@@ -52,9 +52,8 @@ Wide/landscape screens use centred content to avoid stretched lists. Wallpapers,
 previews, and viewers remain full-bleed. A lightweight frosted-glass style is used on launcher
 cards, the clock/search header, summary chips, and now playing.
 
-Swipe left for an optional **System Tools** page with phone settings, SIM, Wi-Fi, Bluetooth,
-data, hotspot, display, rotation, app management, Play Store, Palm Store, and Phone Master. Back
-returns to Home, and the page can be disabled in Launcher Settings.
+The launcher's swipeable surface contains the Home grid plus the optional **Tools & Dashboard**
+page (clock, At-a-glance cards, and Apps & Stores shortcuts). Back returns to Home.
 
 ### Quick shade
 
@@ -245,10 +244,10 @@ system file picker. Deletes go through the Recycle Bin.
 
 **APK Sandbox** installs and runs APKs in a virtual Android environment. It supports `.apk`,
 `.apks`, `.xapk`, and `.zip` bundles, including split APKs. All-files access is recommended for
-reliable launches. Shared folders are opt-in per app. App settings open in NJ-Dialer rather than
+reliable launches. Shared folders are opt-in; only the six known folders (Download, Documents, DCIM, Movies, Music, Pictures) are supported. App settings open in NJ-Dialer rather than
 stock Android Settings. Virtual users keep apps and data separate, and apps can have fake
 locations. Crash logs can be exported to `Download/NJCrash/`. Each virtual user can optionally
-install Google Play services from the Environment tab; this installs GMS inside the sandbox but
+install Google Play services from the Environment tab (the card appears only when the sandbox reports GMS support); this installs GMS inside the sandbox but
 does not bypass Play Integrity. Virtual users can be given custom remark names, and root hiding
 can be enabled for sandboxed apps from the same tab. The Environment tab also includes **Disable Flag Secure** (allows screenshots/recording inside sandboxed apps) and **Request install package** (intercepts install requests from sandboxed apps). `INTERNET` and `ACCESS_NETWORK_STATE` are always granted to sandboxed apps regardless of the APK manifest, so network-dependent apps can access the internet without declaring those permissions.
 

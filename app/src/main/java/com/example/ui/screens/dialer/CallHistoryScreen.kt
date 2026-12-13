@@ -19,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -370,13 +369,13 @@ fun CallHistoryScreen(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .clip(AppCornerRadius.md)
-                                            .background(if (toStart) Color(0xFF16A34A) else Color(0xFF2563EB)),
+                                            .background(if (toStart) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary),
                                         contentAlignment = if (toStart) Alignment.CenterStart else Alignment.CenterEnd
                                     ) {
                                         Icon(
                                             if (toStart) AppIcons.Call else AppIcons.Message,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = if (toStart) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondary,
                                             modifier = Modifier.padding(horizontal = 22.dp)
                                         )
                                     }
@@ -534,7 +533,7 @@ fun CallHistoryScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Icon(AppIcons.Call, contentDescription = "Call", tint = Color(0xFF16A34A))
+                                    Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         }
@@ -648,8 +647,8 @@ fun CallHistoryScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF16A34A),
-                            disabledContainerColor = Color(0xFF16A34A).copy(alpha = 0.4f)
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                         ),
                         enabled = dialInput.isNotEmpty(),
                         modifier = Modifier
@@ -670,8 +669,8 @@ fun CallHistoryScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF2563EB),
-                            disabledContainerColor = Color(0xFF2563EB).copy(alpha = 0.4f)
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            disabledContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
                         ),
                         enabled = dialInput.isNotEmpty(),
                         modifier = Modifier
@@ -820,10 +819,10 @@ fun CallLogRow(
     val shownName = displayName ?: log.callerName ?: log.number
 
     val (icon, iconColor) = when (log.callType) {
-        CallType.INCOMING -> AppIcons.CallReceived to Color(0xFF22C55E)
-        CallType.OUTGOING -> AppIcons.CallMade to Color(0xFF3B82F6)
-        CallType.MISSED -> AppIcons.CallMissed to Color(0xFFEF4444)
-        CallType.REJECTED -> AppIcons.PhoneDisabled to Color(0xFFF59E0B)
+        CallType.INCOMING -> AppIcons.CallReceived to MaterialTheme.colorScheme.primary
+        CallType.OUTGOING -> AppIcons.CallMade to MaterialTheme.colorScheme.secondary
+        CallType.MISSED -> AppIcons.CallMissed to MaterialTheme.colorScheme.error
+        CallType.REJECTED -> AppIcons.PhoneDisabled to MaterialTheme.colorScheme.tertiary
     }
 
     val isPatternSpam = log.isSpam || log.number.startsWith("1800") || log.number.startsWith("0900") || log.number.startsWith("900") || log.number.startsWith("800")
@@ -925,7 +924,7 @@ fun CallLogRow(
                 }
 
                 IconButton(onClick = onCallClick) {
-                    Icon(AppIcons.Call, contentDescription = "Call", tint = Color(0xFF16A34A))
+                    Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
                 }
 
                 Box {

@@ -352,7 +352,7 @@ fun BibleScreen(onClose: () -> Unit, viewModel: MainViewModel) {
                                     else Color.Transparent
                                 )
                                 .combinedClickable(
-                                    onClick = {},
+                                            onClick = {},
                                     onLongClick = { popupVerse = vi }
                                 )
                                 .padding(8.dp)
