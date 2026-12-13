@@ -1,0 +1,65 @@
+# Release Notes
+
+## Version 2026‑12‑13 (this release)
+- **Back‑button removal**: Video Downloader and OCR top bars no longer display an on‑screen back button; the UI relies solely on the system back gesture.
+- **Glassmorphism**: `FloatingTopBar` now respects `viewModel.useGlassmorphism.value` on Video Downloader, OCR, and other immersive screens.
+- **Settings search UI**: Search bar moved to the Settings top‑bar as an icon; clicking the icon toggles visibility of the `AppSearchField`. Section‑jump chips remain unchanged.
+- **Hard‑coded color replacements**: All `Color(0xFF…)` in ContactsScreen and CallHistoryScreen replaced with `MaterialTheme.colorScheme.primary/secondary/tertiary/error` and appropriate `onPrimary/onSecondary/onTertiary` roles.
+- **Search‑clear target**: Fixed to 48 dp in `DesignSystem.kt:433‑455`.
+- **Launcher preferences**: System Tools page state and `launcherShowSystemPage` removed from `MainViewModel` and `LauncherSettingsScreen`.
+- **README & AGENTS updates**: stale “Retro Games” section removed from README; AGENTS.md claims updated to reflect current architecture.
+- **Documentation**: New `/docs/` folder created with `quick-start.md`, `developer-guide.md`, `contributing.md`, `ui-design-specs.md`, `api-reference.md`, and `release-notes.md`; `THIRD_PARTY_NOTICES.md` moved into `docs/`.
+
+## Version 2026‑10‑27 (performance profile)
+- Reduced idle RAM/CPU via gated contact subscription, stale‑while‑revalidate media index, lifecycle‑aware tickers, and bounded folder‑stats walks.
+- Removed `WorkManager` for temp cleanup; `TempCleanup.runIfDue(context, 24h)` runs on `MainActivity.onResume`.
+- Launcher slideshow wallpaper: mode switch, interval config, shuffle, up‑to‑20 images; decoded once and cached across pages.
+
+## Version 2026‑10‑23 (launcher overhaul)
+- Bottom dock permanently removed; every dock destination now a Home grid tile.
+- `mainScreen`/`phoneTab` now switched only by `launchById` (Home tiles) and Phone sub‑pager.
+- Launcher grid/list layout controls, clock/date header, search, section headers, recent/favourite/pinned shelves.
+- “Show bottom dock” toggle deleted; `show_dock`/`launcherShowDock` removed.
+- Launcher background: wallpaper + opacity + dim scrim; decoded once in `LauncherPager` and passed to all pages.
+- Wallpaper modes: static (`launcher_wallpaper`) and slideshow (`launcher_wallpaper_paths`, `launcher_slideshow_interval`, `launcher_slideshow_shuffle`).
+- Reset launcher defaults rewrites all prefs and clears wallpaper.
+- Launcher search: matches title + description + keywords; auto‑focuses field; hides keyboard on tile tap.
+- Tiles render 2‑line labels; swatch+icon scale by `launcherTileSize`.
+- `launcher_show_labels` can hide grid‑tile/shelf names; list rows always show title + description.
+- Tile taps go through `MainActivity.launchById(id)`; phone/contacts/messages → `showPhone`, settings/terminal/launchersettings → `immersiveAppId`, web‑app ids → Gecko activities, everything else → `immersiveAppId = id`.
+- Dock badges removed; missed‑call/unread‑SMS counts now surface as summary chips on the launcher.
+- Recent row shown only when search query is blank and non‑empty; tiles pinned=false.
+- Pinned‑app ids persisted as CSV in `launcher_pinned`; unknown ids ignored on render.
+- `resetLauncherDefaults()` also clears `launcher_recent`.
+
+## Version 2026‑10‑16 (Bible/Recycle‑bin swap)
+- Bible moved from Apps Hub to Tools tab; Nyimbo added after Bible in Tools.
+- Recycle bin left Tools tab for Apps Hub; now a launcher tile (`immersiveAppId = "trash"`).
+
+## Version 2026‑10‑12 (Terminal settings)
+- Terminal settings dialog (font size, zoom, theme, bell vibration) opened from ⋮ menu; no longer on Settings screen.
+
+## Version 2026‑10‑06 (immersive fullscreen decisions)
+- Video fullscreen immersive restored via `shouldBeImmersive` + `SystemBarsImmersiveUtility`.
+- Camera and Bible remain edge‑to‑edge (no immersive) – they self‑inset their chrome.
+- Gallery grid keeps normal `innerPadding`; only the full‑screen viewer escapes it.
+- Video player gains `.statusBarsPadding()` / `.navigationBarsPadding()` because it is outside any Scaffold.
+- FloatingTopBar used for gallery folder header, image viewer bars, and now‑playing card.
+- DUAL mode removed from Camera entirely.
+
+## Version 2026‑09 (Compose BOM & Material 3 1.4)
+- Compose BOM `2026.09.00` forces `compileSdk 37`; `minSdk` 26, `targetSdk` 36 unchanged.
+- Material 3 1.4 introduces 48 color roles, 3 extra shape roles, `MotionScheme` internal (not usable from app code), `Shapes` roles `largeIncreased`/`extraLargeIncreased`/`extraExtraLarge`.
+- All hard‑coded literals mapped to existing tokens where possible; zero‑visual‑change sweep performed (`tools/sweep_shapes.py`).
+
+## Earlier versions (summary)
+- **2026‑08**: APK Sandbox overhauled – shared folders, SAF bridge, per‑user GMS, exit‑overlay, hide‑root, disable‑Flag Secure, request‑install‑package.
+- **2026‑07**: Floating Assistant revamp – quick/media/notes/SMS tabs, inline recorder, collapsed bubble, idle‑fade, size/opacity presets.
+- **2026‑06**: Bluetooth HID (mouse/keyboard) added; BT Mouse & Keyboard tool.
+- **2026‑05**: Screen Recorder with system audio, pause/resume, duration auto‑stop, MP4 mux.
+- **2026‑04**: GeckoView 153 web‑app isolation, per‑process keep‑alive services, cookie export via bundled extension.
+- **2026‑03**: APK Sandbox dark‑mode enforcement at Bcore level; sandbox UI reorganised.
+- **2026‑02**: File‑manager navigation history (back/forward trail), folder stats with size/count, recycle‑bin quota enforcement.
+- **2026‑01**: Camera AI CAM / Portrait / Pro / Video modes; beauty built‑in; portrait blur via ML Kit; default aspect FULL (4:3); HDR off by default.
+
+*For a complete historic changelog, see the git log (`git log --oneline -50`).*

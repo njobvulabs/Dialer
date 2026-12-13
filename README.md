@@ -8,34 +8,6 @@ The app opens on the **Home grid**, not a bottom dock. Features are grouped unde
 **Comms / Apps / Tools / Emulators / Web apps / System**. The app remembers the last screen,
 tab, open app, and many scroll positions.
 
-## Quick start
-
-**Prerequisites:** Android Studio or system Gradle with Android SDK 37.
-
-1. Open Android Studio.
-2. Choose **Open** and select this project folder.
-3. Let Android Studio install missing SDK components.
-4. Run the app on an emulator or physical device.
-
-There is no `gradlew` wrapper. On this machine:
-
-```bash
-gradle :app:assembleDebug --offline
-gradle :app:testDebugUnitTest --offline
-gradle :app:lintDebug --offline --no-configuration-cache
-```
-
-If system Gradle is broken:
-
-```bash
-/home/njobvu/gradle-9.7.0-full/bin/gradle :app:assembleDebug
-```
-
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Build notes: APK is **arm64-v8a
-only** and large because it includes GeckoView, yt-dlp, native emulator code, and a Debian rootfs.
-`google-services.json` is not required; release builds need `KEYSTORE_PATH`, `STORE_PASSWORD`, and
-`KEY_PASSWORD`.
-
 ## Home launcher
 
 The Home grid is the main surface. It has search, Grid/List layouts, Auto/4/5/6 grid columns, a
@@ -239,7 +211,7 @@ inline. Full-screen launches collapse the bubble first. Close stops recording an
 
 ## Emulators and Linux tools
 
-NJ-Dialer bundles **no ROMs, BIOS/firmware, ISOs, JARs, or JADs**. Import your own files with the
+NJ-Dialer bundles **no ROMs or ISOs**. Import your own files with the
 system file picker. Deletes go through the Recycle Bin.
 
 **APK Sandbox** installs and runs APKs in a virtual Android environment. It supports `.apk`,
@@ -255,11 +227,6 @@ APK Sandbox is process isolation, **not a security boundary**. Sandboxed apps sh
 and permissions. Apps needing Google Play services, Play Integrity, banking protections, or
 32-bit native code are likely to fail. The Play Store may still crash in sandbox due to missing
 real GMS services — expected; GMS install is optional, not a Play Integrity bypass.
-
-**Retro Games** uses a vendored mGBA core for Game Boy, Game Boy Color, and Game Boy Advance ROMs.
-Import `.gb`, `.gbc`, and `.gba` files yourself. It has a custom Compose gamepad with adjustable
-size, opacity, and offset, portrait gameplay, and a compact ⋮ menu for slots, pause, reset,
-settings, and stop.
 
 **Terminal** runs a Debian aarch64 rootfs through proot, fully offline after first install. It has
 a root prompt with `apt`/`dpkg`, Google DNS, multi-tab support, pinch zoom, extra keys, and a
@@ -289,19 +256,6 @@ The app may request phone, contacts, and call log access; SMS read/send; camera 
 media/files access including All-files access; notifications and notification listener access for
 the in-app Quick shade; Nearby devices for BT Mouse & Keyboard; Display over other apps for the
 Floating Assistant; and device admin for optional uninstall protection and double-tap-to-lock.
-
-## Developer notes
-
-- Main modules: `:app`, `:Bcore`, `:black-reflection`, and `:compiler`.
-- App package/namespace is `com.example`; application id is `com.njobvu.fullapp.dialer.app`.
-- `MainActivity.kt` routes the launcher, Phone surface, and immersive tool screens.
-- Room uses KSP; rebuild after changing entities or DAOs.
-- GeckoView web apps isolate sessions by process and profile. Each process may have only one
-  GeckoRuntime.
-- Native emulator/core code is vendored under `app/src/main/cpp` and related modules.
-- R8 settings for release builds are present but have not been runtime-validated on-device.
-- See `AGENTS.md` for detailed maintenance rules and `THIRD_PARTY_NOTICES.md` for source and
-  licence notices.
 
 ## Credits
 

@@ -1,0 +1,24 @@
+# Quick start
+
+**Prerequisites:** Android Studio or system Gradle with Android SDK 37.
+
+1. Open Android Studio.
+2. Choose **Open** and select this project folder.
+3. Let Android Studio install missing SDK components.
+4. Run the app on an emulator or physical device.
+
+There is no `gradlew` wrapper. On this machine:
+
+```bash
+gradle :app:assembleDebug --offline
+gradle :app:testDebugUnitTest --offline
+gradle :app:lintDebug --offline --no-configuration-cache
+```
+
+If system Gradle is broken:
+
+```bash
+/home/njobvu/gradle-9.7.0-full/bin/gradle :app:assembleDebug
+```
+
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Build notes: APK is **arm64-v8a** only and large because it includes GeckoView, yt-dlp, native emulator code, and a Debian rootfs. `google-services.json` is not required; release builds need `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD`.
