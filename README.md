@@ -176,6 +176,7 @@ save-page-as-PDF, screenshots, desktop mode, dark websites, and tracking protect
 Site Info shows the connection verdict, certificate, tracker count, and stored permissions.
 Per-site permissions remember geolocation, notifications, and storage by origin. Long-press links
 or text for New Tab, Incognito, Copy Link/Text, Select All, and media-aware download actions.
+A built-in WebRTC mic probe tests microphone capture and AudioWorklet output.
 Downloads go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
 
 Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Facebook,

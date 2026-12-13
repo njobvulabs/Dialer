@@ -152,6 +152,7 @@
     <button data-mode="av-default">Audio + video default</button>
     <button data-mode="av-all-off">Audio + video all off</button>
     <button class="primary" id="webrtc">WebRTC loopback</button>
+    <button class="primary" id="worklet">AudioWorklet + SAB</button>
     <button class="danger" id="stop">Stop tracks</button>
     <button id="copy">Copy report</button>
   </div>
@@ -197,6 +198,14 @@
   var raf = 0;
   var report = [];
   var levelData = null;
+  var workletSrc = null;
+  var workletNode = null;
+  var workletMute = null;
+  var workletModuleUrl = null;
+  var workletWorker = null;
+  var workletWorkerUrl = null;
+  var workletPoll = 0;
+  var workletBlocksLogged = 0;
 
   var MODES = {
     "audio-default": { audio: true, video: false },
@@ -336,6 +345,30 @@
       cancelAnimationFrame(raf);
       raf = 0;
     }
+    if (workletPoll) {
+      clearInterval(workletPoll);
+      workletPoll = 0;
+    }
+    if (workletWorker) {
+      try { workletWorker.terminate(); } catch (e) {}
+      workletWorker = null;
+    }
+    if (workletWorkerUrl) {
+      try { URL.revokeObjectURL(workletWorkerUrl); } catch (e) {}
+      workletWorkerUrl = null;
+    }
+    if (workletSrc) { try { workletSrc.disconnect(); } catch (e) {} workletSrc = null; }
+    if (workletNode) {
+      try { workletNode.port.onmessage = null; } catch (e) {}
+      try { workletNode.disconnect(); } catch (e) {}
+      workletNode = null;
+    }
+    if (workletMute) { try { workletMute.disconnect(); } catch (e) {} workletMute = null; }
+    if (workletModuleUrl) {
+      try { URL.revokeObjectURL(workletModuleUrl); } catch (e) {}
+      workletModuleUrl = null;
+    }
+    workletBlocksLogged = 0;
     if (localSource) { try { localSource.disconnect(); } catch (e) {} localSource = null; }
     if (remoteSource) { try { remoteSource.disconnect(); } catch (e) {} remoteSource = null; }
     localAnalyser = null;
@@ -505,6 +538,193 @@
     }
   }
 
+  var WORKLET_SRC = [
+    "class NjTapProcessor extends AudioWorkletProcessor {",
+    "  constructor(options) {",
+    "    super();",
+    "    this.sab = options.processorOptions && options.processorOptions.sab;",
+    "    this.ctl = this.sab ? new Int32Array(this.sab, 0, 8) : null;",
+    "    this.samples = this.sab ? new Float32Array(this.sab, 32, 128) : null;",
+    "    this.reports = 0;",
+    "    this.sabBroken = false;",
+    "  }",
+    "  process(inputs) {",
+    "    var input = inputs[0] && inputs[0][0];",
+    "    if (!input || input.length === 0) return true;",
+    "    var peak = 0;",
+    "    for (var i = 0; i < input.length; i++) {",
+    "      var v = input[i] < 0 ? -input[i] : input[i];",
+    "      if (v > peak) peak = v;",
+    "    }",
+    "    if (this.ctl && !this.sabBroken) {",
+    "      try {",
+    "        this.samples.set(input.subarray(0, Math.min(input.length, this.samples.length)));",
+    "        Atomics.add(this.ctl, 0, 1);",
+    "        Atomics.add(this.ctl, 1, input.length);",
+    "        if (peak > 0.00001) Atomics.add(this.ctl, 2, 1);",
+    "      } catch (e) {",
+    "        this.sabBroken = true;",
+    "        this.port.postMessage({ t: 'sabError', name: e && e.name, message: e && e.message });",
+    "      }",
+    "    }",
+    "    this.reports++;",
+    "    if (this.reports >= 16) {",
+    "      this.reports = 0;",
+    "      this.port.postMessage({ t: 'block', peak: peak, blocks: this.ctl ? Atomics.load(this.ctl, 0) : -1 });",
+    "    }",
+    "    return true;",
+    "  }",
+    "}",
+    "registerProcessor('nj-tap', NjTapProcessor);"
+  ].join("\n");
+
+  function workletDb(view, length) {
+    var sum = 0;
+    for (var i = 0; i < length; i++) {
+      var v = view[i];
+      sum += v * v;
+    }
+    var rms = Math.sqrt(sum / length);
+    return 20 * Math.log10(Math.max(rms, 0.000001));
+  }
+
+  async function runWorkletTest() {
+    stopAll();
+    log("worklet test start");
+    var env = {
+      crossOriginIsolated: window.crossOriginIsolated,
+      sharedArrayBuffer: typeof SharedArrayBuffer,
+      audioWorklet: !!(window.AudioContext || window.webkitAudioContext),
+      audioWorkletNode: typeof AudioWorkletNode
+    };
+    log("worklet environment", env);
+    if (typeof AudioWorkletNode === "undefined") {
+      log("worklet unsupported", { audioWorkletNode: typeof AudioWorkletNode });
+      return;
+    }
+    var stream = await acquire(MODES["audio-all-off"], "worklet local");
+    if (!stream) return;
+    localStream = stream;
+    watchTrackEvents(stream, "local");
+    streamInfo(stream, "local");
+    watchStream(stream, "local");
+
+    var sab = null;
+    try {
+      sab = new SharedArrayBuffer(32 + 128 * 4);
+      log("sab allocated", { byteLength: sab.byteLength, ctl: new Int32Array(sab, 0, 8).length });
+    } catch (error) {
+      log("sab alloc failed", describeError(error));
+    }
+
+    var ctx = await ensureAudioContext();
+    log("worklet audio context", {
+      state: ctx.state,
+      sampleRate: ctx.sampleRate,
+      baseLatency: ctx.baseLatency === undefined ? null : ctx.baseLatency
+    });
+
+    workletModuleUrl = URL.createObjectURL(new Blob([WORKLET_SRC], { type: "application/javascript" }));
+    try {
+      await ctx.audioWorklet.addModule(workletModuleUrl);
+      log("worklet module loaded", { blobUrl: true });
+    } catch (error) {
+      log("worklet addModule failed", describeError(error));
+      stopAll();
+      return;
+    }
+
+    try {
+      workletNode = new AudioWorkletNode(ctx, "nj-tap", {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+        processorOptions: { sab: sab }
+      });
+      log("worklet node created");
+    } catch (error) {
+      log("AudioWorkletNode failed", describeError(error));
+      stopAll();
+      return;
+    }
+
+    workletNode.port.onmessage = function (event) {
+      var data = event.data || {};
+      if (data.t === "sabError") {
+        log("worklet sab error", data);
+        return;
+      }
+      workletBlocksLogged++;
+      if (workletBlocksLogged <= 6 || workletBlocksLogged % 24 === 0) {
+        log("worklet block report", data);
+      }
+    };
+
+    try {
+      workletSrc = ctx.createMediaStreamSource(stream);
+      workletMute = ctx.createGain();
+      workletMute.gain.value = 0;
+      workletSrc.connect(workletNode);
+      workletNode.connect(workletMute);
+      workletMute.connect(ctx.destination);
+      log("worklet graph connected");
+    } catch (error) {
+      log("worklet graph failed", describeError(error));
+      stopAll();
+      return;
+    }
+
+    if (sab) {
+      try {
+        var workerSrc = [
+          "self.onmessage = function (event) {",
+          "  var sab = event.data && event.data.sab;",
+          "  if (!sab) { self.postMessage({ t: 'workerNoSab' }); return; }",
+          "  var ctl = new Int32Array(sab, 0, 8);",
+          "  self.postMessage({ t: 'workerReady', sab: true });",
+          "  var last = -1;",
+          "  setInterval(function () {",
+          "    var blocks = Atomics.load(ctl, 0);",
+          "    if (blocks !== last) {",
+          "      last = blocks;",
+          "      self.postMessage({ t: 'workerTick', blocks: blocks, samples: Atomics.load(ctl, 1), signalBlocks: Atomics.load(ctl, 2) });",
+          "    }",
+          "  }, 250);",
+          "};"
+        ].join("\n");
+        workletWorkerUrl = URL.createObjectURL(new Blob([workerSrc], { type: "application/javascript" }));
+        workletWorker = new Worker(workletWorkerUrl);
+        workletWorker.onmessage = function (event) { log("sab worker", event.data); };
+        workletWorker.onerror = function (event) { log("sab worker error", { message: event.message }); };
+        workletWorker.postMessage({ sab: sab });
+        log("sab worker started");
+      } catch (error) {
+        log("sab worker failed", describeError(error));
+      }
+    }
+
+    var elapsed = 0;
+    workletPoll = setInterval(function () {
+      elapsed += 500;
+      var ctl = sab ? new Int32Array(sab, 0, 8) : null;
+      var samples = sab ? new Float32Array(sab, 32, 128) : null;
+      log("worklet poll", {
+        ms: elapsed,
+        blocks: ctl ? Atomics.load(ctl, 0) : null,
+        sampleCount: ctl ? Atomics.load(ctl, 1) : null,
+        signalBlocks: ctl ? Atomics.load(ctl, 2) : null,
+        peakDb: samples ? workletDb(samples, samples.length) : null,
+        trackEnabled: stream.getAudioTracks()[0] ? stream.getAudioTracks()[0].enabled : null,
+        trackMuted: stream.getAudioTracks()[0] ? stream.getAudioTracks()[0].muted : null
+      });
+      if (elapsed >= 5000) {
+        clearInterval(workletPoll);
+        workletPoll = 0;
+        log("worklet test done", { sampleCount: ctl ? Atomics.load(ctl, 1) : null });
+      }
+    }, 500);
+  }
+
   async function copyReport() {
     var text = report.map(function (entry) {
       var line = entry.t + " " + entry.message;
@@ -544,6 +764,10 @@
       "mediaDevices: " + !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
       "RTCPeerConnection: " + !!window.RTCPeerConnection,
       "AudioContext: " + !!(window.AudioContext || window.webkitAudioContext),
+      "AudioWorkletNode: " + (typeof AudioWorkletNode),
+      "SharedArrayBuffer: " + (typeof SharedArrayBuffer),
+      "crossOriginIsolated: " + window.crossOriginIsolated,
+      "Atomics: " + (typeof Atomics),
       "microphone permission: " + permission,
       "userAgent: " + navigator.userAgent
     ].join("\n");
@@ -552,6 +776,10 @@
       mediaDevices: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
       peerConnection: !!window.RTCPeerConnection,
       audioContext: !!(window.AudioContext || window.webkitAudioContext),
+      audioWorkletNode: typeof AudioWorkletNode,
+      sharedArrayBuffer: typeof SharedArrayBuffer,
+      crossOriginIsolated: window.crossOriginIsolated,
+      atomics: typeof Atomics,
       microphonePermission: permission
     });
   }
@@ -567,6 +795,12 @@
   document.getElementById("webrtc").addEventListener("click", function () {
     runLoopback().catch(function (error) {
       log("loopback threw", describeError(error));
+    });
+  });
+
+  document.getElementById("worklet").addEventListener("click", function () {
+    runWorkletTest().catch(function (error) {
+      log("worklet threw", describeError(error));
     });
   });
 
