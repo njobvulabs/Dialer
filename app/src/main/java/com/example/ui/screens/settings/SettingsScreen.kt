@@ -16,7 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,7 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -42,8 +40,6 @@ import com.example.util.BiometricPinVault
 import com.example.util.AssistantActions
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
-import com.example.ui.components.AppSearchField
-import com.example.ui.components.SearchIconButton
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.screens.apps.LAUNCHER_SECTIONS
@@ -210,21 +206,6 @@ fun SettingsScreen(
         }
     }
 
-    val settingsListState = rememberLazyListState()
-    var settingsQuery by remember { mutableStateOf("") }
-    var settingsSearchVisible by remember { mutableStateOf(false) }
-    val settingsSectionTitles = listOf(
-        "System & Permissions",
-        "HiOS / background reliability",
-        "Call & Security Preferences",
-        "App Behavior",
-        "Appearance & Interface",
-        "Maintenance & Data",
-        "About Application"
-    )
-    val visibleSettingsSections = settingsSectionTitles
-        .filter { settingsQuery.isBlank() || it.contains(settingsQuery, ignoreCase = true) }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -236,11 +217,6 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
-            Spacer(Modifier.width(8.dp))
-            SearchIconButton(
-                isActive = settingsSearchVisible || settingsQuery.isNotEmpty(),
-                onClick = { settingsSearchVisible = !settingsSearchVisible }
-            )
         }
         Box(
             modifier = Modifier
@@ -248,37 +224,7 @@ fun SettingsScreen(
                 .weight(1f),
             contentAlignment = Alignment.TopCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (settingsSearchVisible) {
-                    AppSearchField(
-                        value = settingsQuery,
-                        onValueChange = { settingsQuery = it },
-                        onClose = { settingsQuery = "" },
-                        placeholder = "Search sections"
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    visibleSettingsSections.forEach { title ->
-                        FilterChip(
-                            selected = false,
-                            onClick = {
-                                val index = settingsSectionTitles.indexOf(title)
-                                settingsScope.launch {
-                                    settingsListState.scrollToItem(index)
-                                }
-                            },
-                            label = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        )
-                    }
-                }
-            }
             LazyColumn(
-                state = settingsListState,
                 modifier = Modifier
                     .fillMaxSize()
                     .landscapeContentWidth(),
