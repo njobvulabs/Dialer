@@ -1086,7 +1086,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "apkbackup" -> DeviceInfoScreen(viewModel = viewModel, initialTab = "apps")
                     "sandbox" -> SandboxScreen(viewModel = viewModel)
                     "ocr" -> com.example.ui.screens.ocr.OcrScreen(
-                        onClose = ::closeImmersive,
+                        viewModel = viewModel,
                         onTakePhotoFromCamera = {
                             ocrCaptureRequested = true
                             immersiveAppId = "camera"
@@ -1096,7 +1096,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                     )
                     "downloader" -> com.example.ui.screens.downloader.VideoDownloaderScreen(
                         initialUrl = com.example.util.DownloadBridge.takePending(),
-                        onClose = { closeImmersive() },
+                        viewModel = viewModel,
                         onOpenMedia = { f ->
                             openMediaHandler(
                                 f,

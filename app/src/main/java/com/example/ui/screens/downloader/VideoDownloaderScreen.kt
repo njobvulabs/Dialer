@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
+import com.example.ui.MainViewModel
 import com.example.util.DlJob
 import com.example.util.DlState
 import com.example.util.DownloadBridge
@@ -38,7 +39,7 @@ import java.io.File
 @Composable
 fun VideoDownloaderScreen(
     initialUrl: String?,
-    onClose: () -> Unit,
+    viewModel: MainViewModel,
     onOpenMedia: (File) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -129,22 +130,14 @@ fun VideoDownloaderScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            FloatingTopBar {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onClose) {
-                        Icon(AppIcons.ArrowBack, contentDescription = "Back")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "Video Downloader",
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            FloatingTopBar(useGlass = viewModel.useGlassmorphism.value) {
+                Text(
+                    "Video Downloader",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             Spacer(Modifier.height(10.dp))
 

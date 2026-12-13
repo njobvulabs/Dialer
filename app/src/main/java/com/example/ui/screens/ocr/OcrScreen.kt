@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
+import com.example.ui.MainViewModel
 import com.example.ui.theme.AppCornerRadius
 import com.example.util.copyUriToCache
 import com.google.mlkit.vision.common.InputImage
@@ -35,7 +36,7 @@ import java.io.File
 
 @Composable
 fun OcrScreen(
-    onClose: () -> Unit,
+    viewModel: MainViewModel,
     onTakePhotoFromCamera: () -> Unit = {},
     pendingFile: java.io.File? = null,
     onPendingConsumed: () -> Unit = {}
@@ -107,22 +108,14 @@ fun OcrScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            FloatingTopBar {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onClose) {
-                        Icon(AppIcons.ArrowBack, contentDescription = "Back")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "OCR",
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            FloatingTopBar(useGlass = viewModel.useGlassmorphism.value) {
+                Text(
+                    "OCR",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             Spacer(Modifier.height(12.dp))
 

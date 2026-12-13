@@ -43,6 +43,7 @@ import com.example.util.AssistantActions
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
+import com.example.ui.components.SearchIconButton
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.screens.apps.LAUNCHER_SECTIONS
@@ -211,6 +212,7 @@ fun SettingsScreen(
 
     val settingsListState = rememberLazyListState()
     var settingsQuery by remember { mutableStateOf("") }
+    var settingsSearchVisible by remember { mutableStateOf(false) }
     val settingsSectionTitles = listOf(
         "System & Permissions",
         "HiOS / background reliability",
@@ -234,6 +236,11 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
+            Spacer(Modifier.width(8.dp))
+            SearchIconButton(
+                isActive = settingsSearchVisible || settingsQuery.isNotEmpty(),
+                onClick = { settingsSearchVisible = !settingsSearchVisible }
+            )
         }
         Box(
             modifier = Modifier
@@ -247,12 +254,14 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AppSearchField(
-                    value = settingsQuery,
-                    onValueChange = { settingsQuery = it },
-                    onClose = { settingsQuery = "" },
-                    placeholder = "Search sections"
-                )
+                if (settingsSearchVisible) {
+                    AppSearchField(
+                        value = settingsQuery,
+                        onValueChange = { settingsQuery = it },
+                        onClose = { settingsQuery = "" },
+                        placeholder = "Search sections"
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     visibleSettingsSections.forEach { title ->
                         FilterChip(
