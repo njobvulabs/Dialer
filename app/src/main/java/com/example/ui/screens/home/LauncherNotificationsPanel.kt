@@ -4,9 +4,11 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -38,19 +40,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.example.service.AudioEngine
 import com.example.service.LauncherNotification
 import com.example.ui.components.AppIcons
 import com.example.ui.theme.AppCornerRadius
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun LauncherNotificationsPanel(
@@ -70,6 +78,26 @@ fun LauncherNotificationsPanel(
     var menuKey by remember { mutableStateOf<String?>(null) }
     var inlineReply by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var replyText by remember { mutableStateOf("") }
+    val collapsedGroups = remember { mutableStateSetOf<String>() }
+    val iconByPackage by produceState<Map<String, ImageBitmap?>>(
+        initialValue = emptyMap(),
+        notifications
+    ) {
+        val packages = notifications.map { it.packageName }.distinct()
+        if (packages.isNotEmpty() && packages.all { value.containsKey(it) }) return@produceState
+        value = withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            val merged = value.toMutableMap()
+            packages.forEach { pkg ->
+                if (!merged.containsKey(pkg)) {
+                    merged[pkg] = runCatching {
+                        pm.getApplicationIcon(pkg).toBitmap(48, 48).asImageBitmap()
+                    }.getOrNull()
+                }
+            }
+            merged
+        }
+    }
 
     BackHandler(enabled = inlineReply != null) {
         inlineReply = null
@@ -153,6 +181,10 @@ fun LauncherNotificationsPanel(
                 )
             } else {
                 Spacer(Modifier.height(8.dp))
+                val grouped = notifications
+                    .groupBy { it.packageName }
+                    .entries
+                    .sortedByDescending { entry -> entry.value.maxOf { it.postTime } }
                 LazyColumn(
                     modifier = if (fillRemaining) {
                         Modifier
@@ -165,36 +197,55 @@ fun LauncherNotificationsPanel(
                     },
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(notifications, key = { it.key }) { notif ->
-                        val reply = inlineReply
-                        val replyIndex = if (reply?.first == notif.key) reply.second else null
-                        NotificationRow(
-                            notification = notif,
-                            expanded = notif.key in expandedKeys,
-                            onToggleExpanded = {
-                                if (notif.key in expandedKeys) expandedKeys.remove(notif.key)
-                                else expandedKeys.add(notif.key)
-                            },
-                            onOpen = { onOpenNotification(notif) },
-                            onDismiss = { onDismissNotification(notif.key) },
-                            onCopy = { copyText(it) },
-                            onAction = { index, input -> onPerformAction(notif.key, index, input) },
-                            onStartReply = { index ->
-                                inlineReply = notif.key to index
-                                replyText = ""
-                            },
-                            replyIndex = replyIndex,
-                            replyText = replyText,
-                            onReplyText = { replyText = it },
-                            onSendReply = { index ->
-                                onPerformAction(notif.key, index, replyText)
-                                clearReply()
-                            },
-                            onCancelReply = { clearReply() },
-                            menuExpanded = menuKey == notif.key,
-                            onToggleMenu = { menuKey = if (menuKey == notif.key) null else notif.key },
-                            onDismissMenu = { menuKey = null }
-                        )
+                    grouped.forEach { (packageName, groupNotifications) ->
+                        val groupCollapsed = packageName in collapsedGroups
+                        item(key = "group:$packageName") {
+                            NotificationGroupHeader(
+                                packageName = packageName,
+                                appLabel = groupNotifications.first().appLabel.ifBlank { packageName },
+                                icon = iconByPackage[packageName],
+                                count = groupNotifications.size,
+                                collapsed = groupCollapsed,
+                                onToggle = {
+                                    if (groupCollapsed) collapsedGroups.remove(packageName)
+                                    else collapsedGroups.add(packageName)
+                                }
+                            )
+                        }
+                        if (!groupCollapsed) {
+                            items(groupNotifications, key = { it.key }) { notif ->
+                                val reply = inlineReply
+                                val replyIndex = if (reply?.first == notif.key) reply.second else null
+                                NotificationRow(
+                                    notification = notif,
+                                    appIcon = iconByPackage[notif.packageName],
+                                    expanded = notif.key in expandedKeys,
+                                    onToggleExpanded = {
+                                        if (notif.key in expandedKeys) expandedKeys.remove(notif.key)
+                                        else expandedKeys.add(notif.key)
+                                    },
+                                    onOpen = { onOpenNotification(notif) },
+                                    onDismiss = { onDismissNotification(notif.key) },
+                                    onCopy = { copyText(it) },
+                                    onAction = { index, input -> onPerformAction(notif.key, index, input) },
+                                    onStartReply = { index ->
+                                        inlineReply = notif.key to index
+                                        replyText = ""
+                                    },
+                                    replyIndex = replyIndex,
+                                    replyText = replyText,
+                                    onReplyText = { replyText = it },
+                                    onSendReply = { index ->
+                                        onPerformAction(notif.key, index, replyText)
+                                        clearReply()
+                                    },
+                                    onCancelReply = { clearReply() },
+                                    menuExpanded = menuKey == notif.key,
+                                    onToggleMenu = { menuKey = if (menuKey == notif.key) null else notif.key },
+                                    onDismissMenu = { menuKey = null }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -205,6 +256,7 @@ fun LauncherNotificationsPanel(
 @Composable
 private fun NotificationRow(
     notification: LauncherNotification,
+    appIcon: ImageBitmap?,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
     onOpen: () -> Unit,
@@ -251,6 +303,8 @@ private fun NotificationRow(
                 Spacer(Modifier.width(4.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        AppIconImage(appIcon, size = 18)
+                        if (appIcon != null) Spacer(Modifier.width(5.dp))
                         Text(
                             notification.appLabel.ifBlank { notification.packageName },
                             style = MaterialTheme.typography.labelSmall,
@@ -387,6 +441,78 @@ private fun NotificationRow(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NotificationGroupHeader(
+    packageName: String,
+    appLabel: String,
+    icon: ImageBitmap?,
+    count: Int,
+    collapsed: Boolean,
+    onToggle: () -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+        shape = AppCornerRadius.md,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle() }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppIconImage(icon, size = 28)
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    appLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    if (count == 1) "1 notification" else "$count notifications",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                packageName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.8f, fill = false)
+            )
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                if (collapsed) AppIcons.ExpandMore else AppIcons.ExpandLess,
+                contentDescription = if (collapsed) "Expand app notifications" else "Collapse app notifications",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppIconImage(icon: ImageBitmap?, size: Int) {
+    if (icon != null) {
+        Image(
+            bitmap = icon,
+            contentDescription = null,
+            modifier = Modifier.size(size.dp)
+        )
+    } else {
+        Icon(
+            AppIcons.NotificationsActive,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(size.dp)
+        )
     }
 }
 

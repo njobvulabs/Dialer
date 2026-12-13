@@ -19,11 +19,16 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.service.WebAppKeepAliveService
+import com.example.ui.components.AppLockOverlay
+import com.example.ui.theme.AppThemeMode
+import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.screens.browser.WEBRTC_PROBE_URL
+import com.example.util.AppLock
 import com.example.util.autoDownloadExternal
 import com.example.util.contextViewTheme
 import com.example.util.PickedUpload
@@ -80,6 +85,7 @@ open class GeckoWebActivity : ComponentActivity() {
         private const val EXTRA_URL = "url"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_PROFILE_DIR = "profile_dir"
+        private const val EXTRA_APP_ID = "app_id"
 
         /**
          * Retired extension ids, UNINSTALLED from existing profiles on every
@@ -217,12 +223,14 @@ open class GeckoWebActivity : ComponentActivity() {
             url: String,
             title: String,
             profileDir: String? = null,
+            appId: String? = null,
             activityClass: Class<out GeckoWebActivity> = GeckoWebActivity::class.java
         ): Intent =
             Intent(ctx, activityClass)
                 .putExtra(EXTRA_URL, url)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_PROFILE_DIR, profileDir)
+                .putExtra(EXTRA_APP_ID, appId)
 
         /**
          * WhatsApp account 1 with its own Gecko profile directory, mirroring
@@ -238,6 +246,7 @@ open class GeckoWebActivity : ComponentActivity() {
                 "https://web.whatsapp.com/",
                 "WhatsApp Web",
                 profileDir = ctx.filesDir.absolutePath + "/" + WHATSAPP1_PROFILE_DIR,
+                appId = "whatsapp",
                 activityClass = GeckoWebActivity::class.java
             )
     }
@@ -562,6 +571,21 @@ open class GeckoWebActivity : ComponentActivity() {
         }
         this.handleView = handleView
         root.addView(handleView)
+        val lockAppId = intent.getStringExtra(EXTRA_APP_ID)
+        if (lockAppId != null && AppLock.isProtected(this, "webapp:$lockAppId")) {
+            val lockOverlay = ComposeView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                setContent {
+                    MyApplicationTheme(themeMode = AppThemeMode.DARK) {
+                        AppLockOverlay(token = "webapp:$lockAppId")
+                    }
+                }
+            }
+            root.addView(lockOverlay)
+        }
         setContentView(root)
         setupKeyboardListener(root)
     }

@@ -45,6 +45,7 @@ import com.example.service.CustomInCallService
 import com.example.service.HidOverlayController
 import com.example.service.SandboxExitOverlayService
 import com.example.ui.MainViewModel
+import com.example.ui.components.AppLockOverlay
 import com.example.ui.screens.home.LauncherPager
 import com.example.ui.screens.home.LauncherShadeOverlay
 import com.example.ui.screens.hid.HidPadScreen
@@ -521,6 +522,13 @@ fun MainAppContent(viewModel: MainViewModel) {
             immersiveAppId in listOf("web", "browserdownloads") ||
             immersiveAppId?.startsWith("webapp:") == true ||
             isBrowserFullscreen
+
+    val appLockToken = when {
+        activeCallState.hasActiveCall -> null
+        immersiveAppId != null -> immersiveAppId
+        mainScreen == 1 -> "phone"
+        else -> null
+    }
 
     val shadeBlockedRoutes = listOf(
         "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
@@ -1022,6 +1030,24 @@ fun MainAppContent(viewModel: MainViewModel) {
                         onOpenBrowser = { url ->
                             browserInitialUrl = url
                             immersiveAppId = "web"
+                        },
+                        onOpenSharedFile = { doc ->
+                            lifecycleScope.launch {
+                                val file = com.example.util.copySafDocumentToCache(context, doc, "wifishare_open")
+                                if (file == null) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Could not open ${doc.name ?: "file"}",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    openMediaHandler(
+                                        file,
+                                        doc.mimeType?.takeIf { it.isNotBlank() }
+                                            ?: com.example.util.StorageHelper.getMimeType(file.name)
+                                    )
+                                }
+                            }
                         }
                     )
                     "trash" -> com.example.ui.screens.files.RecycleBinScreen(
@@ -1150,7 +1176,8 @@ fun MainAppContent(viewModel: MainViewModel) {
                         }
                     }
                     "screenrecorder" -> com.example.ui.screens.screenrecorder.ScreenRecorderScreen(
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        onOpenMedia = { file -> openMediaHandler(file, "video/mp4") }
                     )
                     "stopwatch" -> com.example.ui.screens.tools.TimerStopwatchScreen(
                         viewModel = viewModel,
@@ -1420,6 +1447,8 @@ fun MainAppContent(viewModel: MainViewModel) {
             }
         }
         }
+
+        AppLockOverlay(token = appLockToken)
 
         if (shadeAllowed) {
             LauncherShadeOverlay(

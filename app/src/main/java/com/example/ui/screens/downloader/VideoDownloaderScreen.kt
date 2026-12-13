@@ -56,7 +56,9 @@ fun VideoDownloaderScreen(
     // :webapps and used to be invisible here), and keep re-reading the snapshot
     // while the screen is open so their progress updates too.
     DownloadManager.attach(context)
-    val jobs = DownloadManager.jobs
+    // Browser/web-app downloads are "direct" system DownloadManager jobs and are
+    // surfaced by DownloadsScreen. This screen only owns yt-dlp video/audio jobs.
+    val jobs = DownloadManager.jobs.filter { it.quality != "direct" }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

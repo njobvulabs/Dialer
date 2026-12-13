@@ -21,6 +21,7 @@ class GeckoWebActivity2 : GeckoWebActivity() {
 
                 "WhatsApp 2",
                 profileDir = dir,
+                appId = "whatsapp2",
                 activityClass = GeckoWebActivity2::class.java
             )
         }

@@ -58,9 +58,13 @@ internal fun fmtSize(bytes: Long): String = when {
     else -> "$bytes B"
 }
 
-private fun openFile(context: Context, doc: SafDocument) {
+private fun openFile(context: Context, doc: SafDocument, onOpenInApp: ((SafDocument) -> Unit)? = null) {
     runCatching {
         val mime = StorageHelper.getMimeType(doc.name ?: "")
+        if (onOpenInApp != null && mime != "application/vnd.android.package-archive") {
+            onOpenInApp(doc)
+            return
+        }
         when (mime) {
             "application/vnd.android.package-archive" -> {
                 // APK - show install confirmation
@@ -162,7 +166,8 @@ fun QrCodeView(
 @Composable
 fun WifiShareScreen(
     viewModel: MainViewModel,
-    onOpenBrowser: (String) -> Unit
+    onOpenBrowser: (String) -> Unit,
+    onOpenSharedFile: ((SafDocument) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var running by remember { mutableStateOf(WifiShareServer.isRunning) }
@@ -586,7 +591,7 @@ fun WifiShareScreen(
                         shape = AppCornerRadius.md,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                         modifier = Modifier.combinedClickable(
-                            onClick = { openFile(context, f) },
+                            onClick = { openFile(context, f, onOpenSharedFile) },
                             onLongClick = { filePendingDelete = f }
                         )
                     ) {

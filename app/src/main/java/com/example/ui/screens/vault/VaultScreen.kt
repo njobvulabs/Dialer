@@ -1,5 +1,6 @@
 package com.example.ui.screens.vault
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.util.AppLock
+import com.example.util.BiometricPinVault
 import com.example.util.StorageHelper
 import com.example.util.VaultCipher
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +59,9 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
     var changeNew by remember { mutableStateOf("") }
     var changeConfirm by remember { mutableStateOf("") }
     var changeError by remember { mutableStateOf<String?>(null) }
+    var biometricEnabled by remember { mutableStateOf(BiometricPinVault.isEnabled(context)) }
+    val biometricActivity = context as? Activity
+    val biometricSupported = biometricActivity != null && BiometricPinVault.isSupported(context)
 
     fun loadEntries() {
         if (!unlocked) return
@@ -160,6 +165,7 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         }
         val next = changeNew.trim()
         AppLock.setPin(context, next)
+        biometricEnabled = false
         pin = next
         changeOld = ""
         changeNew = ""
@@ -211,6 +217,27 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { unlock(pinDraft.trim()) }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (setupMode) "Create PIN" else "Unlock")
+                }
+                if (!setupMode && biometricEnabled && biometricActivity != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            BiometricPinVault.authenticate(
+                                activity = biometricActivity,
+                                onSuccess = { unlockedPin ->
+                                    error = null
+                                    pinDraft = unlockedPin
+                                    unlock(unlockedPin)
+                                },
+                                onError = { error = it }
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(AppIcons.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Unlock with fingerprint")
+                    }
                 }
             }
         } else {
@@ -346,6 +373,48 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
                     Text("• Add files moves them into the encrypted Vault (original removed when possible).", style = MaterialTheme.typography.bodySmall)
                     Text("• Open decrypts to a temporary cache file for the appropriate app/player.", style = MaterialTheme.typography.bodySmall)
                     Text("• Extract decrypts a copy to app-private storage.", style = MaterialTheme.typography.bodySmall)
+                    HorizontalDivider()
+                    Text("Fingerprint unlock", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (biometricSupported) {
+                            "Wrap the Vault PIN behind your fingerprint. Your PIN is still required if biometrics fail."
+                        } else {
+                            "Fingerprint unlock is unavailable on this device."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (biometricSupported && biometricActivity != null && AppLock.isPinSet(context)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Use fingerprint", modifier = Modifier.weight(1f))
+                            Switch(
+                                checked = biometricEnabled,
+                                onCheckedChange = { want ->
+                                    if (want) {
+                                        BiometricPinVault.enable(
+                                            activity = biometricActivity,
+                                            pin = pin,
+                                            onResult = { ok, message ->
+                                                biometricEnabled = ok
+                                                Toast.makeText(
+                                                    context,
+                                                    message ?: if (ok) "Fingerprint unlock enabled" else "Could not enable fingerprint unlock",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        )
+                                    } else {
+                                        BiometricPinVault.clear(context)
+                                        biometricEnabled = false
+                                        Toast.makeText(context, "Fingerprint unlock disabled", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { changePin() }) { Text("Save PIN") } },

@@ -680,54 +680,64 @@ private fun ViewImagePage(
             .background(Color.Black)
             .pointerInput(Unit) {
                 awaitEachGesture {
-                    awaitFirstDown()
-                    var zoom = 1f
-                    var pan = Offset.Zero
+                    awaitFirstDown(requireUnconsumed = false)
+                    var workingScale = latestScale
+                    var workingOffset = latestOffset
                     var prevCentroid: Offset? = null
                     var prevDist = 0f
-                    var consuming = false
+                    var hasMultiTouch = false
+
+                    fun commit(newScale: Float, newOffset: Offset) {
+                        val clampedScale = newScale.coerceIn(1f, 6f)
+                        val clampedOffset = if (clampedScale > 1f) {
+                            val maxX = (size.width * (clampedScale - 1f)) / 2f
+                            val maxY = (size.height * (clampedScale - 1f)) / 2f
+                            Offset(
+                                newOffset.x.coerceIn(-maxX, maxX),
+                                newOffset.y.coerceIn(-maxY, maxY)
+                            )
+                        } else {
+                            Offset.Zero
+                        }
+                        workingScale = clampedScale
+                        workingOffset = clampedOffset
+                        onScale(clampedScale)
+                        onOffset(clampedOffset)
+                    }
+
                     do {
                         val event = awaitPointerEvent()
                         val pressed = event.changes.filter { it.pressed }
                         when {
                             pressed.size >= 2 -> {
+                                hasMultiTouch = true
                                 val c0 = pressed[0].position
                                 val c1 = pressed[1].position
                                 val centroid = (c0 + c1) / 2f
                                 val dist = (c0 - c1).getDistance()
-                                if (prevDist > 0f) zoom *= (dist / prevDist)
-                                if (prevCentroid != null) pan += (centroid - prevCentroid)
+                                val zoomStep = if (prevDist > 0f && dist > 0f) dist / prevDist else 1f
+                                val panStep = prevCentroid?.let { centroid - it } ?: Offset.Zero
                                 prevDist = dist
                                 prevCentroid = centroid
-                                consuming = true
+                                commit(workingScale * zoomStep, workingOffset + panStep)
                                 event.changes.forEach { it.consume() }
                             }
                             pressed.size == 1 -> {
-                                if (consuming || latestScale > 1f) {
-                                    val change = event.changes.first()
-                                    pan += change.positionChange()
+                                // Keep one-finger panning after a pinch, or whenever zoomed in.
+                                if (hasMultiTouch || workingScale > 1f) {
+                                    val change = pressed.first()
+                                    commit(workingScale, workingOffset + change.positionChange())
                                     change.consume()
                                 }
+                                prevDist = 0f
+                                prevCentroid = null
+                            }
+                            else -> {
+                                prevDist = 0f
+                                prevCentroid = null
                             }
                         }
                     } while (pressed.any { it.pressed })
-
-                    val currentScale = latestScale
-                    val newScale = (currentScale * zoom).coerceIn(1f, 6f)
-                    onScale(newScale)
-                    if (newScale > 1f) {
-                        val maxX = (size.width * (newScale - 1f)) / 2f
-                        val maxY = (size.height * (newScale - 1f)) / 2f
-                        val updated = latestOffset + pan
-                        onOffset(
-                            Offset(
-                                x = updated.x.coerceIn(-maxX, maxX),
-                                y = updated.y.coerceIn(-maxY, maxY)
-                            )
-                        )
-                    } else {
-                        onOffset(Offset.Zero)
-                    }
                 }
             },
         contentAlignment = Alignment.Center

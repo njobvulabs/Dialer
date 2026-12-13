@@ -169,6 +169,9 @@ fun GeckoBrowserScreen(
     // Chrome-toggle pill state. ui.toolbarShown is driven by Gecko's scroll /
     // fullscreen callbacks; this is the MANUAL override, so the two don't fight.
     var chromeVisible by remember { mutableStateOf(true) }
+    // Manual reveal pin: lets the pill show the bar even when Gecko reported the
+    // toolbar hidden or the page is fullscreen. Any fullscreen transition clears it.
+    var chromePinned by remember { mutableStateOf(false) }
     var chromeAtTop by remember { mutableStateOf(chromeAtTopPref) }
     val activity = context as? Activity
     var showTabDrawer by remember { mutableStateOf(false) }
@@ -298,14 +301,18 @@ fun GeckoBrowserScreen(
         }.onFailure { android.util.Log.e("GeckoBrowser", "njbrowser bind failed", it) }
     }
 
-    // The bottom chrome is visible only when scroll, fullscreen and the pill all
-    // agree — fullscreen always wins, and a manual hide sticks until un-tapped.
-    val chromeVisibleNow = ui.toolbarShown.value && chromeVisible && !ui.fullscreenActive.value
+    // The pill can pin the chrome open over scroll-hidden/fullscreen pages.
+    // A manually hidden bar stays hidden until the pill is tapped.
+    val chromeVisibleNow = chromeVisible && (chromePinned || (ui.toolbarShown.value && !ui.fullscreenActive.value))
     val barOffset by animateFloatAsState(
         targetValue = if (chromeVisibleNow) 0f else toolbarHeightPx.toFloat(),
         animationSpec = tween(200),
         label = "barOffset"
     )
+
+    LaunchedEffect(ui.fullscreenActive.value) {
+        chromePinned = false
+    }
 
     // ---- sync effects
     LaunchedEffect(darkWebsites) { BrowserEngine.applyWebsiteColorScheme(darkWebsites) }
@@ -736,13 +743,13 @@ fun GeckoBrowserScreen(
             ) {
                 if (chromeAtTop) {
                     ChromeToggleHandle(
-                        onClick = { chromeVisible = false },
+                        onClick = { chromeVisible = false; chromePinned = false },
                         atTop = true,
                         expanded = true
                     )
                 } else {
                     ChromeToggleHandle(
-                        onClick = { chromeVisible = false },
+                        onClick = { chromeVisible = false; chromePinned = false },
                         atTop = false,
                         expanded = true
                     )
@@ -885,7 +892,7 @@ fun GeckoBrowserScreen(
                     }
                 ) {
                     ChromeToggleHandle(
-                        onClick = { chromeVisible = true },
+                        onClick = { chromeVisible = true; chromePinned = true },
                         atTop = chromeAtTop,
                         expanded = false
                     )

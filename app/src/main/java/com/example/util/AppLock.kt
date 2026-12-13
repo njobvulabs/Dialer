@@ -18,6 +18,8 @@ object AppLock {
     private const val LOCK_PREFS = "app_lock_prefs"
     private const val SALT_KEY = "lock_salt"
     private const val PIN_HASH_KEY = "pin_hash"
+    private const val APP_LOCK_ENABLED_KEY = "app_lock_enabled"
+    private const val PROTECTED_APPS_KEY = "protected_apps"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(LOCK_PREFS, Context.MODE_PRIVATE)
@@ -43,6 +45,7 @@ object AppLock {
 
     fun setPin(context: Context, pin: String) {
         prefs(context).edit().putString(PIN_HASH_KEY, hashPin(context, pin)).apply()
+        BiometricPinVault.onPinChanged(context)
     }
 
     fun verifyPin(context: Context, pin: String): Boolean {
@@ -57,6 +60,37 @@ object AppLock {
     }
 
     fun clearPin(context: Context) {
-        prefs(context).edit().remove(PIN_HASH_KEY).apply()
+        prefs(context).edit().remove(PIN_HASH_KEY).remove(APP_LOCK_ENABLED_KEY).apply()
+        BiometricPinVault.clear(context)
+    }
+
+    fun isAppLockEnabled(context: Context): Boolean =
+        isPinSet(context) && prefs(context).getBoolean(APP_LOCK_ENABLED_KEY, false)
+
+    /** Enabling requires an existing PIN; returns false if none is set. */
+    fun setAppLockEnabled(context: Context, enabled: Boolean): Boolean {
+        if (enabled && !isPinSet(context)) return false
+        prefs(context).edit().putBoolean(APP_LOCK_ENABLED_KEY, enabled).apply()
+        return true
+    }
+
+    fun protectedApps(context: Context): Set<String> =
+        prefs(context).getString(PROTECTED_APPS_KEY, null)
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.toSet()
+            ?: emptySet()
+
+    fun setProtectedApps(context: Context, apps: Set<String>) {
+        prefs(context).edit()
+            .putString(PROTECTED_APPS_KEY, apps.sorted().joinToString(","))
+            .apply()
+    }
+
+    fun isProtected(context: Context, token: String?): Boolean {
+        if (token.isNullOrBlank()) return false
+        if (!isAppLockEnabled(context)) return false
+        return token in protectedApps(context)
     }
 }

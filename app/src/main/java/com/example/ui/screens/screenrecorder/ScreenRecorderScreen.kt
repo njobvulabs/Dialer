@@ -47,7 +47,10 @@ import java.io.File
 import java.util.Locale
 
 @Composable
-fun ScreenRecorderScreen(viewModel: MainViewModel) {
+fun ScreenRecorderScreen(
+    viewModel: MainViewModel,
+    onOpenMedia: (File) -> Unit = {}
+) {
     val context = LocalContext.current
     val state by ScreenRecorderController.state.collectAsState()
     val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
@@ -262,6 +265,7 @@ fun ScreenRecorderScreen(viewModel: MainViewModel) {
                             .fillMaxWidth()
                             .clickable {
                                 viewModel.setLastVideoFile(file.absolutePath)
+                                onOpenMedia(file)
                             }
                     ) {
                         Row(

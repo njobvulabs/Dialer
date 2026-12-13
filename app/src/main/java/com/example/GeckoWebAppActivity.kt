@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.example.ui.components.AppLockOverlay
 import com.example.ui.screens.webapp.GeckoWebAppScreen
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
@@ -77,6 +78,7 @@ open class GeckoWebAppActivity : ComponentActivity() {
                             .imePadding()
                     ) {
                         GeckoWebAppScreen(appId = id, onExit = ::exitToNjDialer)
+                        AppLockOverlay(token = "webapp:$id")
                     }
                 }
             }

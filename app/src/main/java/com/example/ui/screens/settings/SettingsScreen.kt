@@ -28,16 +28,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.AdminReceiver
 import com.example.service.AssistantOverlayService
+import com.example.util.AppLock
 import com.example.util.AssistantActions
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
+import com.example.ui.screens.apps.LAUNCHER_SECTIONS
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
 
@@ -91,6 +94,20 @@ fun SettingsScreen(
     var showBatteryDialog by remember { mutableStateOf(false) }
     var showKeepAliveDialog by remember { mutableStateOf(false) }
     var showBackupDialog by remember { mutableStateOf(false) }
+    var appLockEnabled by remember { mutableStateOf(AppLock.isAppLockEnabled(context)) }
+    var showAppLockPinDialog by remember { mutableStateOf(false) }
+    var appLockPinDraft by remember { mutableStateOf("") }
+    var appLockPinConfirm by remember { mutableStateOf("") }
+    var appLockPinError by remember { mutableStateOf<String?>(null) }
+    var showProtectedAppsDialog by remember { mutableStateOf(false) }
+    var protectedAppsDraft by remember { mutableStateOf(AppLock.protectedApps(context)) }
+    val appLockCandidates = remember {
+        val webAppIds = com.example.ui.screens.apps.WEB_APPS.map { it.id }.toSet()
+        LAUNCHER_SECTIONS.flatMap { it.second }
+            .filter { it.id != "contacts" && it.id != "messages" }
+            .map { app -> app to if (app.id in webAppIds) "webapp:${app.id}" else app.id }
+            .distinctBy { it.second }
+    }
 
     val dynamicColors by viewModel.dynamicColors.collectAsState()
     val amoledBlack by viewModel.amoledBlack.collectAsState()
@@ -729,6 +746,58 @@ fun SettingsScreen(
                     },
                     trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) }
                 )
+                HorizontalDivider()
+                val protectedCount = AppLock.protectedApps(context).size
+                ListItem(
+                    headlineContent = { Text("App lock") },
+                    supportingContent = {
+                        Text(
+                            when {
+                                !AppLock.isPinSet(context) -> "Set a PIN to protect selected apps"
+                                appLockEnabled -> "$protectedCount protected · PIN or fingerprint required"
+                                else -> "Off · choose apps to protect"
+                            }
+                        )
+                    },
+                    leadingContent = { Icon(AppIcons.Lock, contentDescription = null) },
+                    trailingContent = {
+                        Switch(
+                            checked = appLockEnabled,
+                            onCheckedChange = { checked ->
+                                if (!checked) {
+                                    AppLock.setAppLockEnabled(context, false)
+                                    appLockEnabled = false
+                                } else if (AppLock.isPinSet(context)) {
+                                    AppLock.setAppLockEnabled(context, true)
+                                    appLockEnabled = true
+                                } else {
+                                    appLockPinDraft = ""
+                                    appLockPinConfirm = ""
+                                    appLockPinError = null
+                                    showAppLockPinDialog = true
+                                }
+                            }
+                        )
+                    }
+                )
+                if (appLockEnabled) {
+                    HorizontalDivider()
+                    ListItem(
+                        headlineContent = { Text("Protected apps") },
+                        supportingContent = {
+                            Text(
+                                if (protectedCount == 0) "Choose which apps require unlocking"
+                                else "$protectedCount app${if (protectedCount == 1) "" else "s"} require unlocking"
+                            )
+                        },
+                        leadingContent = { Icon(AppIcons.Security, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            protectedAppsDraft = AppLock.protectedApps(context)
+                            showProtectedAppsDialog = true
+                        },
+                        trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) }
+                    )
+                }
                 HorizontalDivider()
                 ListItem(
                     headlineContent = { Text("Keep-alive timeout") },
@@ -1456,6 +1525,123 @@ fun SettingsScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { showBackupDialog = false }) { Text("Close") }
+                }
+            )
+        }
+
+        if (showAppLockPinDialog) {
+            AlertDialog(
+                onDismissRequest = { showAppLockPinDialog = false },
+                title = { Text("Set app-lock PIN") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "This PIN is shared with Notes and the Vault. Fingerprint unlock can be enabled from the Vault screen.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = appLockPinDraft,
+                            onValueChange = { appLockPinDraft = it; appLockPinError = null },
+                            label = { Text("New PIN") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = appLockPinConfirm,
+                            onValueChange = { appLockPinConfirm = it; appLockPinError = null },
+                            label = { Text("Confirm PIN") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        appLockPinError?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val pin = appLockPinDraft.trim()
+                        when {
+                            pin.length < 4 -> appLockPinError = "PIN must be at least 4 characters"
+                            pin != appLockPinConfirm.trim() -> appLockPinError = "PINs do not match"
+                            else -> {
+                                AppLock.setPin(context, pin)
+                                AppLock.setAppLockEnabled(context, true)
+                                appLockEnabled = true
+                                showAppLockPinDialog = false
+                                Toast.makeText(context, "App lock enabled", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }) { Text("Save") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAppLockPinDialog = false }) { Text("Cancel") }
+                }
+            )
+        }
+
+        if (showProtectedAppsDialog) {
+            AlertDialog(
+                onDismissRequest = { showProtectedAppsDialog = false },
+                title = { Text("Protected apps") },
+                text = {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 420.dp)
+                    ) {
+                        items(appLockCandidates, key = { it.second }) { (app, token) ->
+                            val checked = token in protectedAppsDraft
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        protectedAppsDraft = if (checked) {
+                                            protectedAppsDraft - token
+                                        } else {
+                                            protectedAppsDraft + token
+                                        }
+                                    }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = checked,
+                                    onCheckedChange = {
+                                        protectedAppsDraft = if (it) {
+                                            protectedAppsDraft + token
+                                        } else {
+                                            protectedAppsDraft - token
+                                        }
+                                    }
+                                )
+                                Icon(app.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(app.title, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        app.section,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        AppLock.setProtectedApps(context, protectedAppsDraft)
+                        showProtectedAppsDialog = false
+                    }) { Text("Save") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showProtectedAppsDialog = false }) { Text("Cancel") }
                 }
             )
         }
