@@ -112,7 +112,7 @@ public class IOCore {
 
     
 
-    public void enableRedirect(Context context, int quotaMb) {
+    public void enableRedirect(Context context) {
         Map<String, String> rule = new LinkedHashMap<>();
         Set<String> blackRule = new HashSet<>();
         String packageName = context.getPackageName();
@@ -157,14 +157,6 @@ public class IOCore {
                         blackRule.add(String.format("/storage/emulated/%d/%s", systemUserId, dir));
                     }
                 }
-
-                // Storage quota redirect
-                String quotaRoot = String.format("/data/sandbox/quota_%d", quotaMb);
-                rule.put("/sdcard", quotaRoot);
-                rule.put(String.format("/storage/emulated/%d", systemUserId), quotaRoot);
-
-                // SD card fusion - use same quota root as base, fusion just changes behavior
-                // (fusion logic would be in the native layer or redirect evaluation)
             }
             if (BlackBoxCore.get().isHideRoot()) {
                 hideRoot(rule);

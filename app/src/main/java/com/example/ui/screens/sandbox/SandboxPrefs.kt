@@ -15,18 +15,8 @@ object SandboxPrefs {
     private const val KEY_EXIT_OVERLAY_X = "exit_overlay_x"
     private const val KEY_EXIT_OVERLAY_Y = "exit_overlay_y"
     private const val KEY_HIDE_ROOT = "hide_root"
-    private const val KEY_HIDE_XPOSED = "hide_xposed"
     private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
-    private const val KEY_DNS_SERVERS = "dns_servers"
-    private const val KEY_NETWORK_PROFILE = "network_profile"
-    private const val KEY_NETWORK_PROFILE_PRESET = "network_profile_preset"
-    private const val KEY_DNS_CUSTOM = "dns_custom"
-    private const val KEY_NETWORK_PROFILE_METERED = "network_profile_metered"
-    private const val NETWORK_PROFILE_DEFAULT = "default"
-    private const val NETWORK_PROFILE_WIFI_ONLY = "wifi_only"
-    private const val NETWORK_PROFILE_METERED = "metered"
-    private const val NETWORK_PROFILE_UNMETERED = "unmetered"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -104,13 +94,6 @@ object SandboxPrefs {
         prefs(context).edit().putBoolean(KEY_HIDE_ROOT, enabled).apply()
     }
 
-    fun hideXposed(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_HIDE_XPOSED, false)
-
-    fun setHideXposed(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_HIDE_XPOSED, enabled).apply()
-    }
-
     fun disableFlagSecure(context: Context): Boolean =
         prefs(context).getBoolean(KEY_DISABLE_FLAG_SECURE, false)
 
@@ -123,52 +106,6 @@ object SandboxPrefs {
 
     fun setRequestInstallPackage(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
-    }
-
-    fun isDnsCustom(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_DNS_CUSTOM, false)
-
-    fun setDnsCustom(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_DNS_CUSTOM, enabled).apply()
-    }
-
-    fun dnsServers(context: Context): List<String> {
-        val stored = prefs(context).getString(KEY_DNS_SERVERS, "8.8.8.8,8.8.4.4") ?: "8.8.8.8,8.8.4.4"
-        return stored.split(",").map { it.trim() }.toList()
-    }
-
-    fun setDnsServers(context: Context, servers: List<String>) {
-        prefs(context).edit().putString(KEY_DNS_SERVERS, servers.joinToString(",")).apply()
-    }
-
-    fun networkProfile(context: Context): String {
-        val stored = prefs(context).getString(KEY_NETWORK_PROFILE, NETWORK_PROFILE_DEFAULT) ?: NETWORK_PROFILE_DEFAULT
-        return stored
-    }
-
-    fun setNetworkProfile(context: Context, profile: String) {
-        prefs(context).edit().putString(KEY_NETWORK_PROFILE, profile).apply()
-    }
-
-    fun networkProfilePreset(context: Context): String {
-        val stored = prefs(context).getString(KEY_NETWORK_PROFILE_PRESET, NETWORK_PROFILE_DEFAULT) ?: NETWORK_PROFILE_DEFAULT
-        return stored
-    }
-
-    fun setNetworkProfilePreset(context: Context, preset: String) {
-        prefs(context).edit().putString(KEY_NETWORK_PROFILE_PRESET, preset).apply()
-    }
-
-    fun isNetworkProfileMetered(context: Context): Boolean {
-        return networkProfilePreset(context) == NETWORK_PROFILE_METERED
-    }
-
-    fun setNetworkProfileMetered(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_NETWORK_PROFILE_METERED, enabled).apply()
-    }
-
-    fun isNetworkProfileWifiOnly(context: Context): Boolean {
-        return networkProfilePreset(context) == NETWORK_PROFILE_WIFI_ONLY
     }
 
     fun userRemark(context: Context, userId: Int): String {

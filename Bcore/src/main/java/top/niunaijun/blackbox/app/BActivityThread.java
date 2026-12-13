@@ -499,7 +499,7 @@ public class BActivityThread extends IBActivityThread.Stub {
             BBDiag.trace("bind", "NativeCore.init FAILED: " + t);
         }
         try {
-            IOCore.get().enableRedirect(packageContext, 512);
+            IOCore.get().enableRedirect(packageContext);
         } catch (Throwable t) {
             BBDiag.trace("bind", "IOCore.enableRedirect failed: " + t);
         }

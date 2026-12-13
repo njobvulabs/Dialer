@@ -625,31 +625,6 @@ fun SandboxAppSettingsScreen(
                 }
 
                 item {
-                    SectionCard(title = "Network") {
-                        SandboxSwitchRow(
-                            label = "DNS servers",
-                            detail = "${SandboxPrefs.dnsServers(context).joinToString(",")}",
-                            checked = SandboxPrefs.isDnsCustom(context),
-                            onCheckedChange = { enabled ->
-                                // DNS change needs resolver restart; toggle between default and custom
-                                SandboxPrefs.setDnsServers(context, if (enabled) listOf("1.1.1.1", "1.0.0.1") else listOf("8.8.8.8", "8.8.4.4"))
-                                SandboxPrefs.setDnsCustom(context, enabled)
-                            }
-                        )
-
-                        SandboxSwitchRow(
-                            label = "Network profile",
-                            detail = SandboxPrefs.networkProfile(context),
-                            checked = SandboxPrefs.isNetworkProfileMetered(context),
-                            onCheckedChange = { enabled ->
-                                SandboxPrefs.setNetworkProfile(context, if (enabled) "metered" else "default")
-                                SandboxPrefs.setNetworkProfileMetered(context, enabled)
-                            }
-                        )
-                    }
-                }
-
-                item {
                     SectionCard(title = "Actions") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppPrimaryButton(
