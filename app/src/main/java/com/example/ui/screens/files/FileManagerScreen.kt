@@ -53,6 +53,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
+import com.example.ui.components.ApkFileIcon
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -1445,11 +1446,12 @@ fun FileRowItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(36.dp)
+            ApkFileIcon(
+                fileName = item.name,
+                file = item.file,
+                size = 36.dp,
+                fallback = icon,
+                tint = iconTint
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -1517,11 +1519,12 @@ fun FileGridItem(
                 }
             }
 
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(48.dp)
+            ApkFileIcon(
+                fileName = item.name,
+                file = item.file,
+                size = 48.dp,
+                fallback = icon,
+                tint = iconTint
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -1576,7 +1579,13 @@ fun FileCompactRowItem(
                 Spacer(modifier = Modifier.width(6.dp))
             }
 
-            Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
+            ApkFileIcon(
+                fileName = item.name,
+                file = item.file,
+                size = 24.dp,
+                fallback = icon,
+                tint = iconTint
+            )
             Spacer(modifier = Modifier.width(10.dp))
 
             Text(

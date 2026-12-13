@@ -13,13 +13,11 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.material3.*
@@ -29,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
+import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
+import com.example.ui.components.appIconShape
 import com.example.ui.components.AppSearchField
 import com.example.ui.theme.AppCornerRadius
 import com.example.ui.MainViewModel
@@ -207,6 +206,7 @@ private fun installSplitApk(context: Context, packageName: String, apkFiles: Lis
 fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier.fillMaxWidth()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val launcherIconShape by viewModel.launcherIconShape.collectAsState()
 
     val listState = rememberSavedListState("apkbackup", viewModel)
 
@@ -631,29 +631,15 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
                                 Checkbox(checked = checked, onCheckedChange = { on ->
                                     selected = if (on) selected + app.packageName else selected - app.packageName
                                 })
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surface,
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        if (app.icon != null) {
-                                            Image(
-                                                bitmap = app.icon,
-                                                contentDescription = app.label,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier.size(40.dp)
-                                            )
-                                        } else {
-                                            Icon(
-                                                AppIcons.Android,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                    }
-                                }
+                                AppIcon(
+                                    icon = AppIcons.Android,
+                                    appId = app.packageName,
+                                    title = app.label,
+                                    iconBitmap = app.icon,
+                                    shape = appIconShape(launcherIconShape),
+                                    size = 40.dp,
+                                    iconSize = 22.dp
+                                )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -726,20 +712,15 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
         ModalBottomSheet(onDismissRequest = { detailApp = null }) {
             Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(48.dp)) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (app.icon != null) {
-                                Image(
-                                    bitmap = app.icon,
-                                    contentDescription = app.label,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            } else {
-                                Icon(AppIcons.Android, contentDescription = null, modifier = Modifier.size(24.dp))
-                            }
-                        }
-                    }
+                    AppIcon(
+                        icon = AppIcons.Android,
+                        appId = app.packageName,
+                        title = app.label,
+                        iconBitmap = app.icon,
+                        shape = appIconShape(launcherIconShape),
+                        size = 48.dp,
+                        iconSize = 26.dp
+                    )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(app.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))

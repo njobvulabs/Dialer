@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
+import com.example.ui.components.ApkFileIcon
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -364,11 +365,11 @@ fun DownloadsScreen(
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    fileIcon(file),
-                                    null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(32.dp)
+                                ApkFileIcon(
+                                    fileName = file.name,
+                                    file = file,
+                                    size = 32.dp,
+                                    fallback = fileIcon(file)
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {

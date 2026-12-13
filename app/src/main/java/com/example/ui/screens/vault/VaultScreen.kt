@@ -60,6 +60,7 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
     var changeConfirm by remember { mutableStateOf("") }
     var changeError by remember { mutableStateOf<String?>(null) }
     var biometricEnabled by remember { mutableStateOf(BiometricPinVault.isEnabled(context)) }
+    var biometricPrompted by remember { mutableStateOf(false) }
     val biometricActivity = context as? Activity
     val biometricSupported = biometricActivity != null && BiometricPinVault.isSupported(context)
 
@@ -173,6 +174,23 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         changeError = null
         showSettings = false
         Toast.makeText(context, "Vault PIN updated", Toast.LENGTH_SHORT).show()
+    }
+
+    LaunchedEffect(unlocked, setupMode, biometricEnabled, biometricActivity) {
+        if (unlocked) {
+            biometricPrompted = false
+        } else if (!setupMode && !biometricPrompted && biometricEnabled && biometricActivity != null) {
+            biometricPrompted = true
+            BiometricPinVault.authenticate(
+                activity = biometricActivity,
+                onSuccess = { unlockedPin ->
+                    error = null
+                    pinDraft = unlockedPin
+                    unlock(unlockedPin)
+                },
+                onError = { error = it }
+            )
+        }
     }
 
     Box(

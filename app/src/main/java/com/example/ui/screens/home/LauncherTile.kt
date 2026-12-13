@@ -22,9 +22,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.ui.components.AppIcon
+import com.example.ui.components.appIconShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -94,10 +97,13 @@ fun LauncherTile(
             verticalArrangement = Arrangement.spacedBy(if (showLabel) 6.dp else 0.dp)
         ) {
             Box {
-                GlassIconSwatch(
+                AppIcon(
                     icon = item.icon,
-                    shape = launcherIconShape(iconShape),
-                    swatch = swatch,
+                    appId = item.id,
+                    title = item.title,
+                    iconBitmap = item.iconBitmap,
+                    shape = appIconShape(iconShape),
+                    size = swatch,
                     iconSize = iconSize
                 )
                 if (badgeCount > 0) {
@@ -187,10 +193,13 @@ fun LauncherListRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            GlassIconSwatch(
+            AppIcon(
                 icon = item.icon,
-                shape = launcherIconShape(iconShape),
-                swatch = 40.dp,
+                appId = item.id,
+                title = item.title,
+                iconBitmap = item.iconBitmap,
+                shape = appIconShape(iconShape),
+                size = 40.dp,
                 iconSize = 22.dp
             )
             Column(
@@ -227,13 +236,6 @@ fun LauncherListRow(
             )
         }
     }
-}
-
-private fun launcherIconShape(iconShape: Int): Shape = when (iconShape) {
-    1 -> CircleShape
-    2 -> RoundedCornerShape(0.dp)
-    3 -> RoundedCornerShape(28.dp)
-    else -> AppCornerRadius.md
 }
 
 @Composable
@@ -315,37 +317,6 @@ fun GlassPanel(
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 content()
             }
-        }
-    }
-}
-
-@Composable
-private fun GlassIconSwatch(
-    icon: ImageVector,
-    shape: Shape,
-    swatch: Dp,
-    iconSize: Dp
-) {
-    val fill = glassFillBrush()
-    val edge = glassEdgeBrush()
-    val sheen = glassSheenBrush()
-
-    Box(
-        modifier = Modifier
-            .size(swatch)
-            .shadow(4.dp, shape, clip = false)
-            .clip(shape)
-            .background(fill)
-    ) {
-        Box(Modifier.matchParentSize().background(sheen))
-        Box(Modifier.matchParentSize().border(1.dp, edge, shape))
-        Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(iconSize)
-            )
         }
     }
 }

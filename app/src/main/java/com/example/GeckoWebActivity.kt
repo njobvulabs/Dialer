@@ -580,7 +580,7 @@ open class GeckoWebActivity : ComponentActivity() {
                 )
                 setContent {
                     MyApplicationTheme(themeMode = AppThemeMode.DARK) {
-                        AppLockOverlay(token = "webapp:$lockAppId")
+                        AppLockOverlay(token = "webapp:$lockAppId", onCancel = ::exitToNjDialer)
                     }
                 }
             }

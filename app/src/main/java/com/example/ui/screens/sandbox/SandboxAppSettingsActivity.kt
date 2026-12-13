@@ -42,12 +42,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.service.SandboxExitOverlayService
 import com.example.ui.components.AppConfirmDialog
+import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppPrimaryButton
+import com.example.ui.components.appIconShape
 import com.example.ui.components.AppSecondaryButton
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.SectionCard
@@ -208,8 +211,13 @@ fun SandboxAppSettingsScreen(
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
             .getBoolean("ui_glassmorphism", false)
     }
+    val launcherIconShape = remember {
+        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .getInt("launcher_icon_shape", 0)
+    }
 
     var label by remember(packageName) { mutableStateOf(packageName) }
+    var icon by remember(packageName, userId) { mutableStateOf<ImageBitmap?>(null) }
     var version by remember(packageName) { mutableStateOf("") }
     var permissions by remember(packageName) { mutableStateOf<List<String>>(emptyList()) }
     var minSdk by remember(packageName) { mutableStateOf(0) }
@@ -257,6 +265,7 @@ fun SandboxAppSettingsScreen(
         label = runCatching {
             info.applicationInfo?.loadLabel(context.packageManager)?.toString()
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: packageName
+        icon = SandboxActions.loadApp(context, packageName, userId)?.icon
         version = listOfNotNull(
             info.versionName,
             info.versionCode.takeIf { it != 0 }?.toString()
@@ -455,7 +464,15 @@ fun SandboxAppSettingsScreen(
                     Icon(AppIcons.ArrowBack, contentDescription = "Close")
                 }
                 Spacer(Modifier.width(6.dp))
-                Icon(AppIcons.Android, contentDescription = null)
+                AppIcon(
+                    icon = AppIcons.Android,
+                    appId = packageName,
+                    title = label,
+                    iconBitmap = icon,
+                    shape = appIconShape(launcherIconShape),
+                    size = 28.dp,
+                    iconSize = 16.dp
+                )
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "Sandbox app settings",

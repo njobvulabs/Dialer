@@ -1,5 +1,6 @@
 package com.example.ui.screens.apps
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.ui.components.AppIcons
 
@@ -18,7 +19,8 @@ data class AppItem(
     val icon: ImageVector,
     val description: String,
     val keywords: String = "",
-    val section: String = ""
+    val section: String = "",
+    val iconBitmap: ImageBitmap? = null
 )
 
 /** The former "Apps" hub contents (also used by the launcher Home grid). */

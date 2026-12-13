@@ -78,7 +78,7 @@ open class GeckoWebAppActivity : ComponentActivity() {
                             .imePadding()
                     ) {
                         GeckoWebAppScreen(appId = id, onExit = ::exitToNjDialer)
-                        AppLockOverlay(token = "webapp:$id")
+                        AppLockOverlay(token = "webapp:$id", onCancel = ::exitToNjDialer)
                     }
                 }
             }

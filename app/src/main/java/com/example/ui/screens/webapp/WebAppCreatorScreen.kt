@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -32,7 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.content.Context
 import com.example.ui.MainViewModel
+import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
+import com.example.ui.components.appIconShape
 import com.example.ui.components.FloatingTopBar
 
 /**
@@ -47,6 +50,7 @@ fun WebAppCreatorScreen(
 ) {
     val context = LocalContext.current
     val useGlass by viewModel.useGlassmorphism.collectAsState()
+    val launcherIconShape by viewModel.launcherIconShape.collectAsState()
     var customApps by remember { mutableStateOf(CustomWebApps.list(context)) }
     var showForm by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<CustomWebApp?>(null) }
@@ -95,6 +99,8 @@ fun WebAppCreatorScreen(
             for (n in 1..CustomWebApps.SLOT_COUNT) {
                 val app = customApps.firstOrNull { it.id == CustomWebApps.slotId(n) }
                 WebAppCreatorCard(
+                    slot = n,
+                    iconShape = launcherIconShape,
                     app = app,
                     onCreate = { showForm = true },
                     onEdit = { editing = it; showForm = true },
@@ -165,6 +171,8 @@ fun WebAppCreatorScreen(
 
 @Composable
 private fun WebAppCreatorCard(
+    slot: Int,
+    iconShape: Int,
     app: CustomWebApp?,
     onCreate: () -> Unit,
     onEdit: (CustomWebApp) -> Unit,
@@ -185,6 +193,15 @@ private fun WebAppCreatorCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                AppIcon(
+                    icon = AppIcons.Public,
+                    appId = app?.id ?: CustomWebApps.slotId(slot),
+                    title = app?.name ?: "Web",
+                    shape = appIconShape(iconShape),
+                    size = 40.dp,
+                    iconSize = 22.dp
+                )
+                Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = app?.name ?: "Empty slot ${app?.let { it.id }}",

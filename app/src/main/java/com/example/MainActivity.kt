@@ -426,6 +426,25 @@ fun MainAppContent(viewModel: MainViewModel) {
         isBrowserFullscreen = false
     }
 
+    fun returnToLauncherFromLock() {
+        immersiveReturnId = null
+        toolReturnToFiles = false
+        browserInitialUrl = null
+        isBrowserFullscreen = false
+        galleryViewerOpen = false
+        activeDocFile = null
+        activeVideoFile = null
+        activeVideoPlaylist = emptyList()
+        activeStreamVideoUrl?.let { com.example.util.SambaMediaStream.stop() }
+        activeStreamVideoUrl = null
+        activeImageFile = null
+        activeImagePlaylist = emptyList()
+        activeImageIndex = 0
+        activeAudioFile = null
+        immersiveAppId = null
+        mainScreen = 0
+    }
+
     fun closeDocViewer() {
         activeDocFile = null
         if (immersiveAppId == null) immersiveAppId = "files"
@@ -888,10 +907,15 @@ fun MainAppContent(viewModel: MainViewModel) {
         // they drop the Scaffold inset and inset their own chrome instead, so the
         // strip behind the system bars is painted by the screen itself (black
         // camera preview / black photo viewer) rather than showing the theme
-        // background there. Every other immersive screen keeps the normal inset.
+        // background there. The browser does the same while a DOM/video fullscreen
+        // is active, so the fullscreen video reaches the physical bottom edge
+        // instead of being clipped by the Scaffold inset (which the browser's own
+        // zero-inset Scaffold cannot remove). Every other immersive screen keeps
+        // the normal inset.
         val edgeToEdgeImmersive =
             immersiveAppId == "camera" ||
-                (immersiveAppId == "gallery" && galleryViewerOpen)
+                (immersiveAppId == "gallery" && galleryViewerOpen) ||
+                (immersiveAppId == "web" && isBrowserFullscreen)
         Scaffold(
         ) { innerPadding ->
             // imePadding shrinks the immersive web content (GeckoView/WebView)
@@ -1452,7 +1476,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         }
         }
 
-        AppLockOverlay(token = appLockToken)
+        AppLockOverlay(token = appLockToken, onCancel = ::returnToLauncherFromLock)
 
         if (shadeAllowed) {
             LauncherShadeOverlay(

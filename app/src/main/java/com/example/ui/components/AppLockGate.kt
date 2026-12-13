@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +49,11 @@ import com.example.util.BiometricPinVault
  * "phone", or "webapp:<id>".
  */
 @Composable
-fun AppLockOverlay(token: String?, modifier: Modifier = Modifier) {
+fun AppLockOverlay(
+    token: String?,
+    modifier: Modifier = Modifier,
+    onCancel: (() -> Unit)? = null
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val protected = AppLock.isProtected(context, token)
@@ -68,7 +73,10 @@ fun AppLockOverlay(token: String?, modifier: Modifier = Modifier) {
             title = "App locked",
             subtitle = "Unlock to open this protected app",
             onUnlocked = { unlocked = true },
-            onCancel = { (context as? Activity)?.moveTaskToBack(true) },
+            onCancel = onCancel ?: {
+                (context as? Activity)?.moveTaskToBack(true)
+                Unit
+            },
             modifier = modifier
                 .fillMaxSize()
                 .zIndex(20f)
@@ -89,7 +97,22 @@ fun AppLockScreen(
     var pinDraft by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val biometricEnabled = remember { BiometricPinVault.isEnabled(context) }
+    var biometricPrompted by remember { mutableStateOf(false) }
     BackHandler { onCancel?.invoke() ?: activity?.moveTaskToBack(true) }
+
+    LaunchedEffect(biometricEnabled, activity) {
+        if (!biometricPrompted && biometricEnabled && activity != null) {
+            biometricPrompted = true
+            BiometricPinVault.authenticate(
+                activity = activity,
+                onSuccess = {
+                    error = null
+                    onUnlocked()
+                },
+                onError = { error = it }
+            )
+        }
+    }
 
     Surface(
         color = MaterialTheme.colorScheme.background,

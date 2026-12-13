@@ -53,6 +53,7 @@ fun DashboardPage(
     val clockFormat by viewModel.launcherClockFormat.collectAsState()
     val opacity by viewModel.launcherBackgroundOpacity.collectAsState()
     val scrim by viewModel.launcherScrim.collectAsState()
+    val launcherIconShape by viewModel.launcherIconShape.collectAsState()
     val context = LocalContext.current
 
     val gridInsets = WindowInsets.systemBars.asPaddingValues()
@@ -204,6 +205,7 @@ fun DashboardPage(
                     pinned = false,
                     onClick = { SystemShortcuts.launch(context, item.id) },
                     onTogglePin = null,
+                    iconShape = launcherIconShape,
                     glass = true
                 )
             }

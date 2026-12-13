@@ -58,6 +58,7 @@ import com.example.ui.screens.sandbox.SandboxLaunchRoute
 import com.example.ui.screens.sandbox.SandboxPrefs
 import com.example.ui.screens.webapp.CustomWebApps
 import com.example.ui.theme.AppCornerRadius
+import com.example.util.toIconBitmap
 import com.example.util.ContactNumbers
 import com.example.util.ExpressionEval
 import com.example.util.rememberSavedGridState
@@ -121,7 +122,8 @@ fun LauncherHomeScreen(
     data class InstalledAppEntry(
         val label: String,
         val packageName: String,
-        val icon: Drawable
+        val icon: Drawable,
+        val iconBitmap: androidx.compose.ui.graphics.ImageBitmap?
     )
 
     val installedApps by produceState(emptyList<InstalledAppEntry>(), Unit) {
@@ -135,7 +137,7 @@ fun LauncherHomeScreen(
                     if (appInfo.packageName == context.packageName) return@mapNotNull null
                     val label = runCatching { pm.getApplicationLabel(appInfo).toString() }.getOrNull() ?: return@mapNotNull null
                     val icon = runCatching { pm.getApplicationIcon(appInfo) }.getOrNull() ?: return@mapNotNull null
-                    InstalledAppEntry(label, appInfo.packageName, icon)
+                    InstalledAppEntry(label, appInfo.packageName, icon, icon.toIconBitmap(96))
                 }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
             }.getOrDefault(emptyList())
         }
@@ -158,7 +160,8 @@ fun LauncherHomeScreen(
                 icon = AppIcons.Android,
                 description = app.version.ifBlank { app.packageName },
                 keywords = "sandbox,virtual,apk,${app.packageName}",
-                section = "Sandbox apps"
+                section = "Sandbox apps",
+                iconBitmap = app.icon
             )
         }
     }
@@ -198,7 +201,8 @@ fun LauncherHomeScreen(
                             title = app.label,
                             icon = AppIcons.Apps,
                             description = app.packageName,
-                            keywords = ""
+                            keywords = "",
+                            iconBitmap = app.iconBitmap
                         )
                     }
                     result.add("Installed apps" to items.distinctBy { it.id })

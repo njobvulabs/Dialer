@@ -65,7 +65,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.service.SandboxExitOverlayService
 import com.example.ui.MainViewModel
+import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
+import com.example.ui.components.appIconShape
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.AppSecondaryButton
 import com.example.ui.components.FloatingTopBar
@@ -117,6 +119,7 @@ fun SandboxScreen(
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     val useGlass by viewModel.useGlassmorphism.collectAsState()
+    val launcherIconShape by viewModel.launcherIconShape.collectAsState()
 
     var apps by remember { mutableStateOf<List<SandboxApp>>(emptyList()) }
     var status by remember { mutableStateOf(SandboxStatus("Ready.")) }
@@ -837,6 +840,16 @@ fun SandboxScreen(
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppIcon(
+                                    icon = AppIcons.Android,
+                                    appId = app.packageName,
+                                    title = app.label,
+                                    iconBitmap = app.icon,
+                                    shape = appIconShape(launcherIconShape),
+                                    size = 38.dp,
+                                    iconSize = 22.dp
+                                )
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     app.label,
                                     style = MaterialTheme.typography.titleMedium,
@@ -1311,9 +1324,25 @@ fun SandboxScreen(
                     if (inspection.splitCount > 0) {
                         Text("Splits: ${inspection.splitCount}")
                     }
-                    Text("App: ${preview?.label ?: "Unknown"}")
-                    Text("Package: ${preview?.packageName ?: "Unknown"}")
-                    Text("Version: ${preview?.version ?: "Unknown"}")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (preview?.icon != null) {
+                            AppIcon(
+                                icon = AppIcons.Android,
+                                appId = preview.packageName,
+                                title = preview.label,
+                                iconBitmap = preview.icon,
+                                shape = appIconShape(launcherIconShape),
+                                size = 48.dp,
+                                iconSize = 26.dp
+                            )
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        Column {
+                            Text("App: ${preview?.label ?: "Unknown"}")
+                            Text("Package: ${preview?.packageName ?: "Unknown"}")
+                            Text("Version: ${preview?.version ?: "Unknown"}")
+                        }
+                    }
                     Text("Min SDK: ${compatibility.minSdk.takeIf { it > 0 }?.toString() ?: "Unknown"}")
                     Text("Target SDK: ${compatibility.targetSdk.takeIf { it > 0 }?.toString() ?: "Unknown"}")
                     if (compatibility.nativeAbis.isNotEmpty()) {

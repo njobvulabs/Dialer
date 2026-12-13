@@ -42,9 +42,11 @@ The Home grid is the main surface. It has search, Grid/List layouts, Auto/4/5/6 
 live clock, pinned apps, recent apps, favourite contacts, and badges for missed calls and unread
 texts. Long-press a tile to pin it. Search matches tile names, descriptions, and hidden keywords.
 
-Launcher Settings controls layout, columns, tile size, labels, section headers, clock format,
-wallpaper or slideshow, opacity/dim, extra pages, quick shade settings, and reset to defaults.
-Wallpaper slideshows support up to 20 images, shuffle, and intervals from 15 seconds to 1 hour.
+Launcher Settings controls layout, columns, tile size, icon shape, labels, section headers,
+clock format, wallpaper or slideshow, opacity/dim, extra pages, quick shade settings, and reset
+to defaults. Icons use full-colour brand artwork with bundled web-service logos; installed and
+sandboxed apps show their real icons. Wallpaper slideshows support up to 20 images, shuffle, and
+intervals from 15 seconds to 1 hour.
 
 Wide/landscape screens use centred content to avoid stretched lists. Wallpapers, media, camera
 previews, and viewers remain full-bleed. A lightweight frosted-glass style is used on launcher

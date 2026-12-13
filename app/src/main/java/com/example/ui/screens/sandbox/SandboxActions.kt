@@ -4,9 +4,13 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import com.example.util.CrashLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +31,8 @@ data class SandboxApp(
     val minSdk: Int = 0,
     val targetSdk: Int = 0,
     val requestedPermissions: List<String> = emptyList(),
-    val userId: Int = 0
+    val userId: Int = 0,
+    val icon: ImageBitmap? = null
 ) {
     val sharedStorage: Boolean get() = sharedFolders.isNotEmpty()
 }
@@ -53,7 +58,8 @@ data class SandboxFakeLocation(
 data class SandboxApkPreview(
     val packageName: String,
     val label: String,
-    val version: String
+    val version: String,
+    val icon: ImageBitmap? = null
 )
 
 data class SandboxApkCompatibility(
@@ -186,6 +192,23 @@ object SandboxActions {
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: info.packageName
     }
 
+    private fun appIcon(context: Context, info: PackageInfo?): ImageBitmap? {
+        val installed = info?.applicationInfo ?: return null
+        return runCatching {
+            val archive = installed.sourceDir?.let { source ->
+                context.packageManager.getPackageArchiveInfo(source, 0)?.applicationInfo?.apply {
+                    sourceDir = installed.sourceDir
+                    publicSourceDir = installed.publicSourceDir ?: installed.sourceDir
+                }
+            }
+            val drawable = (archive ?: installed).loadIcon(context.packageManager)
+            when (drawable) {
+                is BitmapDrawable -> drawable.bitmap.asImageBitmap()
+                else -> drawable.toBitmap(96, 96).asImageBitmap()
+            }
+        }.getOrNull()
+    }
+
     suspend fun loadApps(context: Context, userId: Int): List<SandboxApp> = withContext(Dispatchers.IO) {
         BlackBoxCore.get().getInstalledPackages(PackageManager.GET_PERMISSIONS, userId).orEmpty().map { info ->
             SandboxApp(
@@ -198,7 +221,8 @@ object SandboxActions {
                 minSdk = info.applicationInfo?.minSdkVersion ?: 0,
                 targetSdk = info.applicationInfo?.targetSdkVersion ?: 0,
                 requestedPermissions = info.requestedPermissions?.toList().orEmpty(),
-                userId = userId
+                userId = userId,
+                icon = appIcon(context, info)
             )
         }
     }
@@ -217,7 +241,8 @@ object SandboxActions {
             minSdk = info.applicationInfo?.minSdkVersion ?: 0,
             targetSdk = info.applicationInfo?.targetSdkVersion ?: 0,
             requestedPermissions = info.requestedPermissions?.toList().orEmpty(),
-            userId = userId
+            userId = userId,
+            icon = appIcon(context, info)
         )
     }
 
@@ -351,7 +376,8 @@ object SandboxActions {
                 SandboxApkPreview(
                     packageName = packageName,
                     label = appLabel(context, info),
-                    version = formatVersion(info)
+                    version = formatVersion(info),
+                    icon = appIcon(context, info)
                 )
             }
             val error = when {
