@@ -866,6 +866,10 @@ fun MainAppContent(viewModel: MainViewModel) {
             onBack = {
                 activeVideoFile = null
                 activeVideoPlaylist = emptyList()
+                // Restore the surface the video was opened from (Screen Recorder,
+                // Camera, Downloads, File Manager, ...). If it came from the Video
+                // tab itself, leave immersiveAppId = "video" so Back stays there.
+                if (immersiveReturnId != null || toolReturnToFiles) closeImmersive()
             }
         )
     } else if (activeStreamVideoUrl != null) {

@@ -35,6 +35,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.example.AdminReceiver
 import com.example.service.AssistantOverlayService
 import com.example.util.AppLock
+import com.example.util.BiometricPinVault
 import com.example.util.AssistantActions
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
@@ -99,6 +100,12 @@ fun SettingsScreen(
     var appLockPinDraft by remember { mutableStateOf("") }
     var appLockPinConfirm by remember { mutableStateOf("") }
     var appLockPinError by remember { mutableStateOf<String?>(null) }
+    var biometricPinEnabled by remember { mutableStateOf(BiometricPinVault.isEnabled(context)) }
+    var biometricSupported by remember { mutableStateOf(BiometricPinVault.isSupported(context)) }
+    var showBiometricPinDialog by remember { mutableStateOf(false) }
+    var biometricPinDraft by remember { mutableStateOf("") }
+    var biometricPinError by remember { mutableStateOf<String?>(null) }
+    var biometricBusy by remember { mutableStateOf(false) }
     var showProtectedAppsDialog by remember { mutableStateOf(false) }
     var protectedAppsDraft by remember { mutableStateOf(AppLock.protectedApps(context)) }
     val appLockCandidates = remember {
@@ -145,6 +152,8 @@ fun SettingsScreen(
         isOverlayGranted = Settings.canDrawOverlays(context)
         assistantRunning = AssistantOverlayService.isRunning()
         canWriteSettings = Settings.System.canWrite(context)
+        biometricPinEnabled = BiometricPinVault.isEnabled(context)
+        biometricSupported = BiometricPinVault.isSupported(context)
     }
 
     val adminActivateIntent = remember {
@@ -796,6 +805,37 @@ fun SettingsScreen(
                             showProtectedAppsDialog = true
                         },
                         trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) }
+                    )
+                    HorizontalDivider()
+                    ListItem(
+                        headlineContent = { Text("Fingerprint unlock") },
+                        supportingContent = {
+                            Text(
+                                when {
+                                    !biometricSupported -> "Not available on this device"
+                                    biometricPinEnabled -> "Use fingerprint for app lock and the Vault"
+                                    else -> "Unlock protected apps without typing your PIN"
+                                }
+                            )
+                        },
+                        leadingContent = { Icon(AppIcons.Security, contentDescription = null) },
+                        trailingContent = {
+                            Switch(
+                                checked = biometricPinEnabled,
+                                enabled = biometricSupported && !biometricBusy,
+                                onCheckedChange = { checked ->
+                                    if (!checked) {
+                                        BiometricPinVault.clear(context)
+                                        biometricPinEnabled = false
+                                        Toast.makeText(context, "Fingerprint unlock disabled", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        biometricPinDraft = ""
+                                        biometricPinError = null
+                                        showBiometricPinDialog = true
+                                    }
+                                }
+                            )
+                        }
                     )
                 }
                 HorizontalDivider()
@@ -1536,7 +1576,7 @@ fun SettingsScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            "This PIN is shared with Notes and the Vault. Fingerprint unlock can be enabled from the Vault screen.",
+                            "This PIN is shared with Notes and the Vault. You can enable fingerprint unlock in the App lock section below.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1581,6 +1621,68 @@ fun SettingsScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = { showAppLockPinDialog = false }) { Text("Cancel") }
+                }
+            )
+        }
+
+        if (showBiometricPinDialog) {
+            AlertDialog(
+                onDismissRequest = { if (!biometricBusy) showBiometricPinDialog = false },
+                title = { Text("Enable fingerprint unlock") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "Enter your current app-lock PIN. It will be encrypted behind your fingerprint and shared with the Vault.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = biometricPinDraft,
+                            onValueChange = { biometricPinDraft = it; biometricPinError = null },
+                            label = { Text("Current PIN") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        biometricPinError?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = !biometricBusy,
+                        onClick = {
+                            val pin = biometricPinDraft.trim()
+                            val activity = context as? android.app.Activity
+                            when {
+                                pin.isBlank() -> biometricPinError = "Enter your current PIN"
+                                !AppLock.verifyPin(context, pin) -> biometricPinError = "Incorrect PIN"
+                                activity == null -> biometricPinError = "Fingerprint unlock needs an activity"
+                                else -> {
+                                    biometricBusy = true
+                                    biometricPinError = null
+                                    BiometricPinVault.enable(activity, pin) { success, message ->
+                                        biometricBusy = false
+                                        if (success) {
+                                            biometricPinEnabled = true
+                                            showBiometricPinDialog = false
+                                            Toast.makeText(context, "Fingerprint unlock enabled", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            biometricPinError = message ?: "Could not enable fingerprint unlock"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ) { Text(if (biometricBusy) "Checking…" else "Enable") }
+                },
+                dismissButton = {
+                    TextButton(
+                        enabled = !biometricBusy,
+                        onClick = { showBiometricPinDialog = false }
+                    ) { Text("Cancel") }
                 }
             )
         }

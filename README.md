@@ -116,7 +116,8 @@ Every user-facing file delete moves the file to the **Recycle Bin** instead of u
 can restore, delete forever, or empty the bin. Undo appears immediately after a delete. If
 trashing fails, the original file is left in place and a message is shown.
 
-**Vault** is a PIN-protected encrypted file area. **Downloads** gathers files from app folders
+**Vault** is a PIN-protected encrypted file area. App lock also supports optional fingerprint
+unlock, enabled from Settings → App lock and shared with the Vault. **Downloads** gathers files from app folders
 such as Download, Pictures, Movies, Music, Notes, and Tasks. The **Document Reader** opens all
 supported PDF, office, text, and ebook formats from the File Manager through the
 offline OpenDocument renderer (which embeds document images so they display). Files can also be converted from video to M4A audio or handed to the
@@ -136,7 +137,8 @@ volume, screen lock, rotation, A-B loop, repeat, sleep timer, and resume positio
 built from the video's folder, including when opened from the File Manager. Sidecar `.srt`/`.vtt`
 subtitles are preferred; text tracks inside MKV/MP4 also work. Bitmap subtitles such as
 PGS/VobSub have no text overlay. Playback pauses when the app is backgrounded and does not
-auto-resume. The player uses Media3 ExoPlayer with custom Compose controls.
+auto-resume. The player uses Media3 ExoPlayer with custom Compose controls. Back returns to the
+screen that launched the video, such as Screen Recorder, Camera, Downloads, or Files.
 
 The **Camera** has AI CAM, Portrait, Pro, Video, and Short Video modes. Beauty is built into AI
 CAM and Portrait. Portrait blur uses on-device ML Kit segmentation, and vendor CameraX extensions
@@ -152,8 +154,9 @@ saturation, drawing, and text.
 
 **Sound Recorder** saves voice memos to `Music/NJ-Dialer/Recordings` when All-files is granted;
 it is temporarily mic-only. **Screen Recorder** records silent H.264 MP4 by default, with optional
-microphone or system audio, quality levels, timer, pause/resume, and a recordings list. Output
-goes to `Movies/NJ-Dialer/Screen Recordings`. **Internet Radio** streams Malawi stations through
+microphone or system audio, quality levels, timer, pause/resume, and a recordings list. If system
+audio cannot be combined, the video is still saved and you are told audio was skipped. Output goes
+to `Movies/NJ-Dialer/Screen Recordings`. **Internet Radio** streams Malawi stations through
 ExoPlayer/Media3.
 
 ## Web browsing and web apps
@@ -161,7 +164,8 @@ ExoPlayer/Media3.
 The in-app browser uses GeckoView, the Firefox engine. Tabs keep URL/title when evicted and
 reload on return; at most three tabs stay live. Switching tabs does not reload a live tab. Pinned
 tabs, duplicate tab, crash recovery, reopen closed tab, close private tabs, and long-press
-Back/Forward history trails are supported.
+Back/Forward history trails are supported. Fullscreen video uses the whole screen, including the
+top inset area.
 
 The New Tab page has custom tiles, top sites ranked by visits, and recent history. Search engines
 include Google, DuckDuckGo, Bing, Brave, Startpage, Ecosia, Qwant, Yahoo, Yandex, Wikipedia,

@@ -329,8 +329,25 @@ class ScreenRecorderService : Service() {
             val audio = audioFile
             val target = finalFile
             if (video != null && target != null) {
+                var muxSucceeded = false
                 runCatching { MediaRemuxer.mux(video, audio, target) }
+                    .onSuccess { result ->
+                        muxSucceeded = true
+                        if (!result.audioIncluded) {
+                            mainHandler.post {
+                                android.widget.Toast.makeText(
+                                    applicationContext,
+                                    "Recording saved without system audio",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    }
                     .onFailure { finalError = finalError ?: (it.message ?: "Could not combine audio and video") }
+                if (muxSucceeded && target.exists() && target.length() > 0L) {
+                    if (video != target) runCatching { video.delete() }
+                    audio?.let { runCatching { it.delete() } }
+                }
             }
         }
         finalFile?.let { file ->

@@ -583,10 +583,21 @@ fun GeckoBrowserScreen(
     // is open. The pill toggles ONLY the floating browser chrome; it must not
     // show/hide the system bars. The page surface stays full-screen behind the
     // floating chrome so content is never clipped by toolbar/inset transitions.
+    //
+    // DOM fullscreen (a page video calling requestFullscreen) must be truly
+    // edge-to-edge: on some OEM ROMs (Tecno HiOS/KM5) the still-reported top
+    // system-bar/cutout inset shortened the GeckoView, and Gecko's fullscreen
+    // video (sized from the physical display) was clipped at the bottom by that
+    // same amount. Drop every Scaffold inset while a page element is fullscreen.
+    val domFullscreen = ui.fullscreenActive.value
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.systemBars
-            .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        contentWindowInsets = if (domFullscreen) {
+            WindowInsets(0, 0, 0, 0)
+        } else {
+            WindowInsets.systemBars
+                .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        },
         snackbarHost = {
             // The chrome bar is floating and own-positioned; the snackbar sits at
             // the window bottom, so inset it past the gesture nav bar by hand.
@@ -597,7 +608,7 @@ fun GeckoBrowserScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(if (domFullscreen) PaddingValues(0.dp) else padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
 
