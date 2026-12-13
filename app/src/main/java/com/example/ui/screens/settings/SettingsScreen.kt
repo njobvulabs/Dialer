@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Environment
 import java.io.File
 import android.provider.Settings
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,12 @@ import com.example.ui.components.landscapeContentWidth
 import com.example.ui.screens.apps.LAUNCHER_SECTIONS
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
+import com.example.util.MediaThumbnails
+import coil.annotation.ExperimentalCoilApi
+import coil.imageLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 import com.example.util.CallScreening
 import com.example.util.KeepAliveTimeout
@@ -53,7 +60,7 @@ import com.example.data.db.AppDatabase
 import com.example.data.repository.AppRepository
 import com.example.ui.components.BackupRestoreCard
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalCoilApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: MainViewModel
@@ -68,6 +75,14 @@ fun SettingsScreen(
     val vibrateOnConnect by viewModel.vibrateOnConnect.collectAsState()
     val flashOnCall by viewModel.flashOnCall.collectAsState()
     val blockUnknownCallers by viewModel.blockUnknownCallers.collectAsState()
+    val showFileThumbnails by viewModel.showFileThumbnails.collectAsState()
+    val settingsScope = rememberCoroutineScope()
+    var thumbnailCacheBytes by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(Unit) {
+        thumbnailCacheBytes = withContext(Dispatchers.IO) {
+            runCatching { MediaThumbnails.cacheSizeBytes(context) }.getOrDefault(0L)
+        }
+    }
 
     // Dialog state management
     var showBlockedDialog by remember { mutableStateOf(false) }
@@ -956,6 +971,25 @@ fun SettingsScreen(
                         })
                     }
 
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Media thumbnails", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                            Text("Image previews, video frames and album art in file lists",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = showFileThumbnails, onCheckedChange = {
+                            viewModel.setShowFileThumbnails(it)
+                            Toast.makeText(context,
+                                if (it) "Media thumbnails ON"
+                                else "Media thumbnails OFF",
+                                Toast.LENGTH_SHORT).show()
+                        })
+                    }
+
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -1001,6 +1035,35 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
+                    ListItem(
+                        headlineContent = { Text("Media thumbnail cache") },
+                        supportingContent = {
+                            Text(
+                                thumbnailCacheBytes?.let {
+                                    Formatter.formatShortFileSize(context, it) + " of cached previews"
+                                } ?: "Measuring cache…"
+                            )
+                        },
+                        leadingContent = { Icon(AppIcons.Image, contentDescription = null) },
+                        trailingContent = {
+                            OutlinedButton(onClick = {
+                                settingsScope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            MediaThumbnails.clear(context)
+                                            context.imageLoader.memoryCache?.clear()
+                                            context.imageLoader.diskCache?.clear()
+                                        }
+                                    }
+                                    thumbnailCacheBytes = withContext(Dispatchers.IO) {
+                                        runCatching { MediaThumbnails.cacheSizeBytes(context) }.getOrDefault(0L)
+                                    }
+                                    Toast.makeText(context, "Media thumbnail cache cleared", Toast.LENGTH_SHORT).show()
+                                }
+                            }) { Text("Clear") }
+                        }
+                    )
+                    HorizontalDivider()
                     ListItem(
                         headlineContent = { Text("Battery Optimization") },
                         supportingContent = {

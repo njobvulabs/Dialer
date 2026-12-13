@@ -108,6 +108,12 @@ browse internal storage and external SD cards. Folder rows show item counts and 
 Sort by Size works on folders. Copy/Move opens a folder picker, asks about name collisions, and
 supports Cancel. Pasting defaults to **Keep both**, so files are not silently overwritten.
 
+File Manager, Downloads, and Wi-Fi Transfer rows show image previews, video frames with duration,
+and embedded album art; audio rows, shelves, and folder cards use the same artwork. APK rows keep
+their real icons. Thumbnails are cached (memory plus a bounded disk cache) and can be disabled
+under Settings → Appearance & Interface → Media thumbnails. Settings → Maintenance & Data can
+clear the preview cache and shows its size.
+
 Text/code files open in the **Text Editor**, which supports tabs, drafts, encoding/BOM/newline
 preservation, line numbers, find/replace, go-to-line, auto-indent, syntax highlighting, and word
 wrap. Archives open in the **Archive Manager**, which extracts ZIP, TAR, GZ, TGZ, TBZ, and 7z,
@@ -129,6 +135,7 @@ system Bluetooth sender.
 
 The **Audio Player** has folder grouping, playlists, favourites, recent tracks, an up-next queue,
 track metadata, five-band equalizer, presets, bass boost, L/R balance, speed, and sleep timer.
+Track rows and shelves show embedded album art (or a music-note fallback) with a playing overlay.
 Shuffle works with repeat-all, repeat-off plays the queue to the end, and Previous walks back
 through the shuffled order. Playback continues in a foreground service with a lock-screen/player
 showing title, artist, album, artwork, position, scrubbing, and ±10 second seek. Audio ducks or

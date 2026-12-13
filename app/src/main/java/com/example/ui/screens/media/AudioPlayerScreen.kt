@@ -36,6 +36,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
+import com.example.ui.components.MediaPreview
 import com.example.ui.theme.AppCornerRadius
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -171,6 +172,7 @@ fun AudioPlayerScreen(
     }
     val playlists by viewModel.playlists.collectAsState()
     val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
+    val showFileThumbnails by viewModel.showFileThumbnails.collectAsState()
 
     // Player State
     var mediaPlayer by remember { mutableStateOf(MediaPlayer()) }
@@ -1150,7 +1152,8 @@ fun AudioPlayerScreen(
                                 isFavorite = item.file.absolutePath in favoritePaths,
                                 onToggleFavorite = { toggleFavorite(item.file.absolutePath) },
                                 onPlayNext = { playNext(item) },
-                                onAddToQueue = { addToQueue(item) }
+                                onAddToQueue = { addToQueue(item) },
+                                showThumbnails = showFileThumbnails
                             )
                         }
                     }
@@ -1170,7 +1173,11 @@ fun AudioPlayerScreen(
                             modifier = Modifier.fillMaxSize()
                         ) {
                             gridItems(folderGroups, key = { it.folder.absolutePath }) { group ->
-                                AudioFolderCard(group = group, onClick = { selectedFolderGroup = group })
+                                AudioFolderCard(
+                                    group = group,
+                                    onClick = { selectedFolderGroup = group },
+                                    showThumbnails = showFileThumbnails
+                                )
                             }
                         }
                     }
@@ -1217,7 +1224,8 @@ fun AudioPlayerScreen(
                                         tracks = favoriteTracks,
                                         currentPath = currentPath,
                                         isPlaying = isPlaying,
-                                        onOpen = { onRowClicked(it) }
+                                        onOpen = { onRowClicked(it) },
+                                        showThumbnails = showFileThumbnails
                                     )
                                 }
                             }
@@ -1228,7 +1236,8 @@ fun AudioPlayerScreen(
                                         tracks = recentTracks,
                                         currentPath = currentPath,
                                         isPlaying = isPlaying,
-                                        onOpen = { onRowClicked(it) }
+                                        onOpen = { onRowClicked(it) },
+                                        showThumbnails = showFileThumbnails
                                     )
                                 }
                             }
@@ -1250,7 +1259,8 @@ fun AudioPlayerScreen(
                                     isFavorite = item.file.absolutePath in favoritePaths,
                                     onToggleFavorite = { toggleFavorite(item.file.absolutePath) },
                                     onPlayNext = { playNext(item) },
-                                    onAddToQueue = { addToQueue(item) }
+                                    onAddToQueue = { addToQueue(item) },
+                                    showThumbnails = showFileThumbnails
                                 )
                             }
                         }
@@ -2021,7 +2031,8 @@ private fun AudioTrackRow(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onPlayNext: () -> Unit,
-    onAddToQueue: () -> Unit
+    onAddToQueue: () -> Unit,
+    showThumbnails: Boolean = true
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var tagInfo by remember(item.path) { mutableStateOf(AudioTags.cached(item.path)) }
@@ -2061,18 +2072,30 @@ private fun AudioTrackRow(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
+                    .clip(AppCornerRadius.sm)
                     .background(if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
+                MediaPreview(
+                    fileName = item.name,
+                    mimeType = item.mimeType,
+                    file = item.file,
+                    lastModified = item.lastModified,
+                    sizeBytes = item.sizeBytes,
+                    enabled = showThumbnails,
+                    modifier = Modifier.fillMaxSize(),
+                    shape = AppCornerRadius.sm,
+                    fallback = AppIcons.MusicNote,
+                    tint = if (isCurrent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    showPlayBadge = false
+                )
                 if (isPlaying && !selectMode) {
-                    PlayingAudioVisualizer(isPlaying = true, tint = MaterialTheme.colorScheme.onPrimary)
-                } else {
-                    Icon(
-                        imageVector = AppIcons.MusicNote,
-                        contentDescription = null,
-                        tint = if (isCurrent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.38f))
                     )
+                    PlayingAudioVisualizer(isPlaying = true, tint = Color.White)
                 }
             }
 
@@ -2169,7 +2192,8 @@ private fun AudioShelf(
     tracks: List<MediaItem>,
     currentPath: String?,
     isPlaying: Boolean,
-    onOpen: (MediaItem) -> Unit
+    onOpen: (MediaItem) -> Unit,
+    showThumbnails: Boolean = true
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -2199,12 +2223,32 @@ private fun AudioShelf(
                                 .background(MaterialTheme.colorScheme.surface),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                if (current && isPlaying) AppIcons.VolumeUp else AppIcons.MusicNote,
-                                contentDescription = null,
+                            MediaPreview(
+                                fileName = item.name,
+                                mimeType = item.mimeType,
+                                file = item.file,
+                                lastModified = item.lastModified,
+                                sizeBytes = item.sizeBytes,
+                                enabled = showThumbnails,
+                                modifier = Modifier.fillMaxSize(),
+                                shape = AppCornerRadius.sm,
+                                fallback = AppIcons.MusicNote,
                                 tint = if (current) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                showPlayBadge = false
                             )
+                            if (current && isPlaying) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
+                                )
+                                Icon(
+                                    AppIcons.VolumeUp,
+                                    contentDescription = null,
+                                    tint = Color.White
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -2224,7 +2268,8 @@ private fun AudioShelf(
 @Composable
 private fun AudioFolderCard(
     group: AudioFolderGroup,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    showThumbnails: Boolean = true
 ) {
     Card(
         onClick = onClick,
@@ -2245,12 +2290,29 @@ private fun AudioFolderCard(
                     .background(Color(0xFF2196F3).copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = AppIcons.Folder,
-                    contentDescription = null,
-                    tint = Color(0xFF2196F3),
-                    modifier = Modifier.size(48.dp)
-                )
+                val first = group.tracks.firstOrNull()
+                if (first != null) {
+                    MediaPreview(
+                        fileName = first.name,
+                        mimeType = first.mimeType,
+                        file = first.file,
+                        lastModified = first.lastModified,
+                        sizeBytes = first.sizeBytes,
+                        enabled = showThumbnails,
+                        modifier = Modifier.fillMaxSize(),
+                        shape = AppCornerRadius.sm,
+                        fallback = AppIcons.Folder,
+                        tint = Color(0xFF2196F3),
+                        showPlayBadge = false
+                    )
+                } else {
+                    Icon(
+                        imageVector = AppIcons.Folder,
+                        contentDescription = null,
+                        tint = Color(0xFF2196F3),
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = CircleShape,

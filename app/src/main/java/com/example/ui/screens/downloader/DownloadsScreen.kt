@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
-import com.example.ui.components.ApkFileIcon
+import com.example.ui.components.MediaPreview
+import com.example.ui.components.mediaRowSubtitle
+import com.example.ui.components.rememberMediaRowMeta
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -178,6 +180,7 @@ fun DownloadsScreen(
         }
     }
 
+    val showFileThumbnails by viewModel.showFileThumbnails.collectAsState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
             val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
@@ -340,6 +343,12 @@ fun DownloadsScreen(
                             val path = file.absolutePath
                             val checked = selected[path] == true
                             val isPlanned = selectMode
+                            val mediaMeta = rememberMediaRowMeta(
+                                file = file,
+                                mimeType = mimeFor(file),
+                                enabled = showFileThumbnails && isOpenableInApp(file)
+                            )
+                            val mediaSubtitle = mediaRowSubtitle(file, mediaMeta)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -365,10 +374,12 @@ fun DownloadsScreen(
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                ApkFileIcon(
+                                MediaPreview(
                                     fileName = file.name,
+                                    mimeType = mimeFor(file),
                                     file = file,
-                                    size = 32.dp,
+                                    enabled = showFileThumbnails,
+                                    modifier = Modifier.size(44.dp),
                                     fallback = fileIcon(file)
                                 )
                                 Spacer(Modifier.width(12.dp))
@@ -381,10 +392,11 @@ fun DownloadsScreen(
                                     )
                                     Spacer(Modifier.height(2.dp))
                                     Text(
-                                        "${humanBytes(file.length())}  •  " +
-                                            SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
-                                                .format(Date(file.lastModified())) +
-                                            "  •  ${entry.source.label}",
+                                        (mediaSubtitle ?: (
+                                            "${humanBytes(file.length())}  •  " +
+                                                SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+                                                    .format(Date(file.lastModified()))
+                                            )) + "  •  ${entry.source.label}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,

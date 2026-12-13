@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.landscapeContentWidth
-import com.example.ui.components.ApkFileIcon
+import com.example.ui.components.MediaPreview
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -313,6 +313,7 @@ fun WifiShareScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
+        val showFileThumbnails by viewModel.showFileThumbnails.collectAsState()
         FloatingTopBar(modifier = Modifier.fillMaxWidth(), useGlass = useGlassmorphism) {
             Text(
                 text = "Wifi Share",
@@ -608,10 +609,16 @@ fun WifiShareScreen(
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    ApkFileIcon(
+                                    MediaPreview(
                                         fileName = f.name,
+                                        mimeType = f.mimeType,
+                                        uri = f.uri,
                                         document = f,
-                                        size = 20.dp,
+                                        lastModified = f.lastModified,
+                                        sizeBytes = f.length,
+                                        enabled = showFileThumbnails,
+                                        modifier = Modifier.fillMaxSize(),
+                                        shape = CircleShape,
                                         fallback = getFileIcon(f.name ?: ""),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                                     )

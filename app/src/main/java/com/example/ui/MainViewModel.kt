@@ -101,6 +101,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean("ui_glassmorphism", on).apply()
     }
 
+    // File/media list thumbnails. Defaults on; turning it off skips all media probing.
+    private val _showFileThumbnails = MutableStateFlow(prefs.getBoolean("show_file_thumbnails", true))
+    val showFileThumbnails: StateFlow<Boolean> = _showFileThumbnails.asStateFlow()
+
+    fun setShowFileThumbnails(on: Boolean) {
+        _showFileThumbnails.value = on
+        prefs.edit().putBoolean("show_file_thumbnails", on).apply()
+    }
+
     // 0 = kept-alive services run until the user closes them.
     private val _keepAliveTimeoutMinutes = MutableStateFlow(KeepAliveTimeout.read(application))
     val keepAliveTimeoutMinutes: StateFlow<Int> = _keepAliveTimeoutMinutes.asStateFlow()

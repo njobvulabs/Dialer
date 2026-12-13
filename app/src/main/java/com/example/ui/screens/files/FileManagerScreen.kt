@@ -53,7 +53,10 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
-import com.example.ui.components.ApkFileIcon
+import com.example.ui.components.MediaPreview
+import com.example.ui.components.mediaRowSubtitle
+import com.example.ui.components.rememberMediaRowMeta
+import com.example.ui.theme.AppCornerRadius
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.FloatingTopBar
@@ -445,6 +448,7 @@ fun FileManagerScreen(
     ) {
         // App Bar / Selection Action Toolbar
         val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
+        val showFileThumbnails by viewModel.showFileThumbnails.collectAsState()
         fun exitSelection() {
             showSelectionActionsMenu = false
             isMultiSelectActive = false
@@ -917,7 +921,8 @@ fun FileManagerScreen(
                                                 isMultiSelectActive = true
                                                 selectedItems = selectedItems + item
                                             },
-                                            onMoreClick = { selectedFileForAction = item }
+                                            onMoreClick = { selectedFileForAction = item },
+                                            showThumbnails = showFileThumbnails
                                         )
                                     }
                                 }
@@ -949,7 +954,8 @@ fun FileManagerScreen(
                                                 isMultiSelectActive = true
                                                 selectedItems = selectedItems + item
                                             },
-                                            onMoreClick = { selectedFileForAction = item }
+                                            onMoreClick = { selectedFileForAction = item },
+                                            showThumbnails = showFileThumbnails
                                         )
                                     }
                                 }
@@ -979,7 +985,8 @@ fun FileManagerScreen(
                                                 isMultiSelectActive = true
                                                 selectedItems = selectedItems + item
                                             },
-                                            onMoreClick = { selectedFileForAction = item }
+                                            onMoreClick = { selectedFileForAction = item },
+                                            showThumbnails = showFileThumbnails
                                         )
                                     }
                                 }
@@ -1419,10 +1426,22 @@ fun FileRowItem(
     statsPending: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    onMoreClick: () -> Unit
+    onMoreClick: () -> Unit,
+    showThumbnails: Boolean = true
 ) {
     val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()) }
     val (icon, iconTint) = getFileIconAndTint(item)
+    val mediaMeta = rememberMediaRowMeta(
+        file = item.file,
+        mimeType = item.mimeType,
+        enabled = showThumbnails && !item.isDirectory
+    )
+    val subtitle = if (!item.isDirectory) {
+        mediaRowSubtitle(item.file, mediaMeta)
+            ?: folderSubtitle(item, stats, statsPending, dateFormat)
+    } else {
+        folderSubtitle(item, stats, statsPending, dateFormat)
+    }
 
     Card(
         modifier = Modifier
@@ -1446,10 +1465,12 @@ fun FileRowItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            ApkFileIcon(
+            MediaPreview(
                 fileName = item.name,
+                mimeType = item.mimeType,
                 file = item.file,
-                size = 36.dp,
+                enabled = showThumbnails && !item.isDirectory,
+                modifier = Modifier.size(44.dp),
                 fallback = icon,
                 tint = iconTint
             )
@@ -1465,7 +1486,7 @@ fun FileRowItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = folderSubtitle(item, stats, statsPending, dateFormat),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1488,7 +1509,8 @@ fun FileGridItem(
     isMultiSelect: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    onMoreClick: () -> Unit
+    onMoreClick: () -> Unit,
+    showThumbnails: Boolean = true
 ) {
     val (icon, iconTint) = getFileIconAndTint(item)
 
@@ -1519,10 +1541,15 @@ fun FileGridItem(
                 }
             }
 
-            ApkFileIcon(
+            MediaPreview(
                 fileName = item.name,
+                mimeType = item.mimeType,
                 file = item.file,
-                size = 48.dp,
+                enabled = showThumbnails && !item.isDirectory,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
+                shape = AppCornerRadius.md,
                 fallback = icon,
                 tint = iconTint
             )
@@ -1554,7 +1581,8 @@ fun FileCompactRowItem(
     isMultiSelect: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    onMoreClick: () -> Unit
+    onMoreClick: () -> Unit,
+    showThumbnails: Boolean = true
 ) {
     val (icon, iconTint) = getFileIconAndTint(item)
 
@@ -1579,10 +1607,12 @@ fun FileCompactRowItem(
                 Spacer(modifier = Modifier.width(6.dp))
             }
 
-            ApkFileIcon(
+            MediaPreview(
                 fileName = item.name,
+                mimeType = item.mimeType,
                 file = item.file,
-                size = 24.dp,
+                enabled = showThumbnails && !item.isDirectory,
+                modifier = Modifier.size(28.dp),
                 fallback = icon,
                 tint = iconTint
             )
