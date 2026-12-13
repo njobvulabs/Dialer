@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_phone_long">
         <intent
             android:action="com.example.action.OPEN_SHORTCUT"
-            android:targetPackage="com.aistudio.phone.dialer.app"
+            android:targetPackage="com.njobvu.fullapp.dialer.app"
             android:targetClass="com.example.MainActivity">
             <extra android:name="shortcut_target" android:value="phone" />
         </intent>
@@ -21,7 +21,7 @@
         android:shortcutLongLabel="@string/shortcut_messages_long">
         <intent
             android:action="com.example.action.OPEN_SHORTCUT"
-            android:targetPackage="com.aistudio.phone.dialer.app"
+            android:targetPackage="com.njobvu.fullapp.dialer.app"
             android:targetClass="com.example.MainActivity">
             <extra android:name="shortcut_target" android:value="messages" />
         </intent>
@@ -34,7 +34,7 @@
         android:shortcutLongLabel="@string/shortcut_contacts_long">
         <intent
             android:action="com.example.action.OPEN_SHORTCUT"
-            android:targetPackage="com.aistudio.phone.dialer.app"
+            android:targetPackage="com.njobvu.fullapp.dialer.app"
             android:targetClass="com.example.MainActivity">
             <extra android:name="shortcut_target" android:value="contacts" />
         </intent>
@@ -47,7 +47,7 @@
         android:shortcutLongLabel="@string/shortcut_notes_long">
         <intent
             android:action="com.example.action.OPEN_SHORTCUT"
-            android:targetPackage="com.aistudio.phone.dialer.app"
+            android:targetPackage="com.njobvu.fullapp.dialer.app"
             android:targetClass="com.example.MainActivity">
             <extra android:name="shortcut_target" android:value="notes" />
         </intent>

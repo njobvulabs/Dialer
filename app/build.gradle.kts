@@ -12,7 +12,7 @@ android {
   compileSdk { version = release(37) }
 
   defaultConfig {
-    applicationId = "com.aistudio.phone.dialer.app"
+    applicationId = "com.njobvu.fullapp.dialer.app"
     minSdk = 26
     targetSdk = 36
     // First feature release after the original 1.0 baseline: Calendar/Reminders

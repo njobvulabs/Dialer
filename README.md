@@ -286,7 +286,7 @@ Floating Assistant; and device admin for optional uninstall protection and doubl
 ## Developer notes
 
 - Main modules: `:app`, `:Bcore`, `:black-reflection`, and `:compiler`.
-- App package/namespace is `com.example`; application id is `com.aistudio.phone.dialer.app`.
+- App package/namespace is `com.example`; application id is `com.njobvu.fullapp.dialer.app`.
 - `MainActivity.kt` routes the launcher, Phone surface, and immersive tool screens.
 - Room uses KSP; rebuild after changing entities or DAOs.
 - GeckoView web apps isolate sessions by process and profile. Each process may have only one
