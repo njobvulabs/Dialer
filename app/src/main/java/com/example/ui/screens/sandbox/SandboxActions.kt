@@ -867,6 +867,15 @@ object SandboxActions {
             }
             if (packageName == null) {
                 report.append(BlackBoxCore.get().getEnvironmentReport())
+                report.append("\n\n=== Selected sandbox user ===\n")
+                report.append("userId=").append(userId).append("\n")
+                val userApps = runCatching {
+                    BlackBoxCore.get().getInstalledPackages(0, userId).orEmpty()
+                }.getOrDefault(emptyList())
+                report.append("installedApps=").append(userApps.size).append("\n")
+                userApps.forEach { info ->
+                    report.append("- ").append(info.packageName).append("\n")
+                }
             } else {
                 report.append(BlackBoxCore.get().getDiagnosticReport(packageName, userId))
             }
@@ -886,7 +895,8 @@ object SandboxActions {
                     appendFile("CrashMonitor ${index + 1}: ${file.name}", file)
                 }
             }
-            CrashLog.saveSandboxReport(report.toString(), packageName ?: "sandbox").absolutePath
+            val name = packageName ?: "sandbox-user-$userId"
+            CrashLog.saveSandboxReport(report.toString(), name).absolutePath
         }.fold(
             onSuccess = { path -> "Saved crash logs to $path" },
             onFailure = { "Could not export crash logs: ${errorText(it)}" }

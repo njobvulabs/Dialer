@@ -148,6 +148,7 @@ fun SandboxScreen(
     var diagnostics by remember { mutableStateOf<String?>(null) }
     var diagnosticsTitle by remember { mutableStateOf("Sandbox diagnostics") }
     var diagnosticsApp by remember { mutableStateOf<SandboxApp?>(null) }
+    var diagnosticsSaveName by remember { mutableStateOf("sandbox") }
     var diagnosticsSaveStatus by remember { mutableStateOf<String?>(null) }
     var currentUserId by remember { mutableStateOf(SandboxPrefs.selectedUser(context)) }
     var users by remember { mutableStateOf<List<SandboxUser>>(emptyList()) }
@@ -544,6 +545,7 @@ fun SandboxScreen(
     fun showDiagnostics(app: SandboxApp?) {
         diagnosticsApp = app
         diagnosticsTitle = if (app == null) "Sandbox environment" else "Sandbox diagnostics"
+        diagnosticsSaveName = app?.packageName ?: "sandbox-user-$currentUserId"
         diagnosticsSaveStatus = null
         diagnostics = "Loading…"
         scope.launch {
@@ -558,9 +560,8 @@ fun SandboxScreen(
 
     fun saveDiagnostics() {
         val report = diagnostics ?: return
-        val packageName = diagnosticsApp?.packageName ?: "sandbox"
         scope.launch {
-            val message = SandboxActions.saveReport(context, report, packageName)
+            val message = SandboxActions.saveReport(context, report, diagnosticsSaveName)
             diagnosticsSaveStatus = message
             setStatus(message, if (message.startsWith("Saved")) SandboxStatusTone.Success else SandboxStatusTone.Error)
         }
@@ -575,8 +576,37 @@ fun SandboxScreen(
 
     fun exportCrashLogs() {
         scope.launch {
-            val message = SandboxActions.exportCrashLogs(context, null, 0)
+            setStatus("Exporting sandbox logs…")
+            val message = SandboxActions.exportCrashLogs(context, null, currentUserId)
             setStatus(message, if (message.startsWith("Saved")) SandboxStatusTone.Success else SandboxStatusTone.Error)
+        }
+    }
+
+    fun exportUserDiagnostics() {
+        scope.launch {
+            busy = true
+            setStatus("Preparing sandbox diagnostics for user $currentUserId…")
+            val user = users.firstOrNull { it.id == currentUserId }
+            val report = buildString {
+                append(SandboxActions.environmentReport())
+                append("\n\n=== Selected sandbox user ===\n")
+                append("userId=").append(currentUserId).append("\n")
+                append("name=").append(user?.name ?: SandboxPrefs.userRemark(context, currentUserId)).append("\n")
+                append("apps=").append(apps.size).append("\n")
+                apps.forEach { app ->
+                    append("- ").append(app.packageName)
+                    append(" | running=").append(app.packageName in runningPackages)
+                    append(" | shared=").append(if (app.sharedFolders.isEmpty()) "none" else app.sharedFolders.sorted().joinToString(","))
+                    append("\n")
+                }
+            }
+            diagnosticsApp = null
+            diagnosticsTitle = "Sandbox user $currentUserId diagnostics"
+            diagnosticsSaveName = "sandbox-user-$currentUserId"
+            diagnosticsSaveStatus = null
+            diagnostics = report
+            busy = false
+            setStatus("Diagnostics ready for sandbox user $currentUserId.", SandboxStatusTone.Success)
         }
     }
 
@@ -841,6 +871,7 @@ fun SandboxScreen(
                 }
 
                 items(filteredApps, key = { "${it.userId}:${it.packageName}" }) { app ->
+                    val isRunning = app.packageName in runningPackages
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.medium,
@@ -923,16 +954,18 @@ fun SandboxScreen(
                                             }
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("Stop") },
+                                            text = { Text(if (isRunning) "Stop app" else "Stop (not running)") },
                                             leadingIcon = { Icon(AppIcons.Stop, contentDescription = null) },
+                                            enabled = isRunning && !busy,
                                             onClick = {
                                                 actionMenuFor = null
                                                 stopApp(app)
                                             }
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("Clear data") },
+                                            text = { Text("Clear data (reset app)") },
                                             leadingIcon = { Icon(AppIcons.Delete, contentDescription = null) },
+                                            enabled = !busy,
                                             onClick = {
                                                 actionMenuFor = null
                                                 confirmClear = app.packageName
@@ -983,18 +1016,28 @@ fun SandboxScreen(
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                "User ${app.userId} · ${if (app.packageName in runningPackages) "Running" else "Stopped"}",
+                                "User ${app.userId} · ${if (isRunning) "Running" else "Stopped"}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (app.packageName in runningPackages) MaterialTheme.colorScheme.primary
+                                color = if (isRunning) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(Modifier.height(10.dp))
-                            AppSecondaryButton(
-                                text = "Launch",
-                                icon = AppIcons.PlayArrow,
-                                enabled = !busy,
-                                onClick = { launchApp(app) }
-                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AppSecondaryButton(
+                                    text = "Launch",
+                                    icon = AppIcons.PlayArrow,
+                                    enabled = !busy,
+                                    onClick = { launchApp(app) }
+                                )
+                                if (isRunning) {
+                                    AppSecondaryButton(
+                                        text = "Stop",
+                                        icon = AppIcons.Stop,
+                                        enabled = !busy,
+                                        onClick = { stopApp(app) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -1164,6 +1207,20 @@ fun SandboxScreen(
                                     icon = AppIcons.Person,
                                     enabled = !busy,
                                     onClick = { createUser() }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                AppSecondaryButton(
+                                    text = "Export logs for user $currentUserId",
+                                    icon = AppIcons.SaveAlt,
+                                    enabled = !busy,
+                                    onClick = { exportCrashLogs() }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                AppSecondaryButton(
+                                    text = "User diagnostics report",
+                                    icon = AppIcons.Info,
+                                    enabled = !busy,
+                                    onClick = { exportUserDiagnostics() }
                                 )
                                 Spacer(Modifier.height(12.dp))
                                 SandboxSwitchRow(
@@ -1421,15 +1478,22 @@ fun SandboxScreen(
 
     confirmClear?.let { pkg ->
         val app = apps.firstOrNull { it.packageName == pkg }
+        val running = app?.packageName in runningPackages
         AlertDialog(
             onDismissRequest = { confirmClear = null },
             title = { Text("Clear app data?") },
-            text = { Text("Clear all sandbox data for ${app?.label ?: pkg}?") },
+            text = {
+                Text(
+                    "Reset ${app?.label ?: pkg} inside the sandbox? " +
+                        "This clears its sandbox data/storage and signs it out of saved app state." +
+                        if (running) " The app is currently running and will be stopped first." else ""
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     app?.let { clearApp(it) }
                     confirmClear = null
-                }) { Text("Clear") }
+                }) { Text("Clear data") }
             },
             dismissButton = { TextButton(onClick = { confirmClear = null }) { Text("Cancel") } }
         )
