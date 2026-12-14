@@ -48,15 +48,17 @@ public class CrashMonitor {
     public static class CrashInfo {
         public final String crashType;
         public final String packageName;
+        public final String userId;
         public final String errorMessage;
         public final String stackTrace;
         public final long timestamp;
         public final boolean wasRecovered;
         
-        public CrashInfo(String crashType, String packageName, String errorMessage, 
+        public CrashInfo(String crashType, String packageName, String userId, String errorMessage, 
                         String stackTrace, boolean wasRecovered) {
             this.crashType = crashType;
             this.packageName = packageName;
+            this.userId = userId;
             this.errorMessage = errorMessage;
             this.stackTrace = stackTrace;
             this.timestamp = System.currentTimeMillis();
@@ -65,7 +67,7 @@ public class CrashMonitor {
         
         @Override
         public String toString() {
-            return "Crash[" + crashType + "] " + packageName + " - " + 
+            return "Crash[" + crashType + "] " + packageName + " user=" + userId + " - " + 
                    (wasRecovered ? "RECOVERED" : "FAILED") + " at " + 
                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(timestamp));
         }
@@ -241,8 +243,8 @@ public class CrashMonitor {
             
             if (recovered) {
                 sRecoveredCrashes.incrementAndGet();
-                crashInfo = new CrashInfo(crashInfo.crashType, crashInfo.packageName, 
-                                        crashInfo.errorMessage, crashInfo.stackTrace, true);
+                crashInfo = new CrashInfo(crashInfo.crashType, crashInfo.packageName, crashInfo.userId, 
+                                          crashInfo.errorMessage, crashInfo.stackTrace, true);
                 sCrashHistory.put(crashKey, crashInfo);
                 Slog.d(TAG, "Crash successfully recovered");
             } else {
@@ -260,22 +262,25 @@ public class CrashMonitor {
     
     private static CrashInfo createCrashInfo(String crashType, Thread thread, Throwable throwable) {
         try {
-            String packageName = getCurrentPackageName();
+            String packageUserId = getCurrentPackageName();
+            String packageName = packageUserId.split(":")[0];
+            String userId = packageUserId.split(":").length > 1 ? packageUserId.split(":")[1] : "0";
             String errorMessage = throwable != null ? throwable.getMessage() : "Unknown error";
             String stackTrace = getStackTrace(throwable);
             
-            return new CrashInfo(crashType, packageName, errorMessage, stackTrace, false);
+            return new CrashInfo(crashType, packageName, userId, errorMessage, stackTrace, false);
             
         } catch (Exception e) {
             Slog.w(TAG, "Error creating crash info: " + e.getMessage());
-            return new CrashInfo(crashType, "unknown", "Error creating crash info", "", false);
+            return new CrashInfo(crashType, "unknown", "0", "Error creating crash info", "", false);
         }
     }
     
     
     private static String getCurrentPackageName() {
         try {
-            return BActivityThread.getAppPackageName();
+            String pkg = BActivityThread.getAppPackageName();
+            return pkg != null ? pkg : "unknown";
         } catch (Exception e) {
             try {
                 Context context = BlackBoxCore.getContext();
@@ -348,8 +353,9 @@ public class CrashMonitor {
             try (PrintWriter writer = new PrintWriter(new FileWriter(logFile))) {
                 writer.println("=== CRASH LOG ===");
                 writer.println("Timestamp: " + new Date(crashInfo.timestamp));
-                writer.println("Crash Type: " + crashInfo.crashType);
                 writer.println("Package: " + crashInfo.packageName);
+                writer.println("User ID: " + crashInfo.userId);
+                writer.println("Crash Type: " + crashInfo.crashType);
                 writer.println("Error: " + crashInfo.errorMessage);
                 writer.println("Recovered: " + crashInfo.wasRecovered);
                 writer.println("=== STACK TRACE ===");

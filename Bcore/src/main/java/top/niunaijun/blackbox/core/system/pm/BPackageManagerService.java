@@ -984,24 +984,49 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             String n = f.getName();
             if (n == null) continue;
             String lower = n.toLowerCase();
+            // Prefer explicitly named base APKs
             if (lower.equals("base.apk")) {
                 return f;
             }
             if (lower.contains("base-master") || lower.contains("base_master") || lower.endsWith("base-master.apk")) {
                 return f;
             }
-        }
-        File best = null;
-        long bestSize = -1;
-        for (File f : apks) {
-            if (f == null) continue;
-            long size = f.length();
-            if (size > bestSize) {
-                bestSize = size;
-                best = f;
+            // Prefer "base" or "master" as the first non-split APK
+            if (lower.contains("-base") || lower.contains("_base") || lower.contains("base.")) {
+                return f;
+            }
+            // Prefer files without common split identifiers in name
+            if (!lower.contains("universal") && !lower.contains("universal-") &&
+                !lower.contains("config.") && !lower.contains("-") && !lower.contains("_")) {
+                // This is a heuristic: if no other marker matches, pick the largest
+                long size = f.length();
+                if (size > 1024 * 1024) { // larger than 1MB likely base
+                    return f;
+                }
             }
         }
-        return best;
+        // Fallback: pick largest APK that doesn't contain split identifiers
+        File best = null;
+        long bestSize = -1;
+        String[] splitKeywords = new String[]{"universal", "config", "armeabi", "x86", "mips", "32", "64"};
+        for (File f : apks) {
+            if (f == null) continue;
+            String n = f.getName().toLowerCase();
+            boolean isSplit = false;
+            for (String kw : splitKeywords) {
+                if (n.contains(kw)) { isSplit = true; break; }
+            }
+            if (!isSplit) {
+                long size = f.length();
+                if (size > bestSize) {
+                    bestSize = size;
+                    best = f;
+                }
+            }
+        }
+        if (best != null) return best;
+        // Last resort: any APK
+        return apks.get(0);
     }
 
     private static List<File> selectSplitApks(List<File> apks, File baseApk, boolean is64Bit) {
@@ -1042,6 +1067,15 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             }
         }
 
+        // Density preference configuration (can be overridden by system properties)
+        String densityPreference = null;
+        try {
+            // Check for system property or preference; default to device dpi
+            android.content.res.Resources res = android.content.res.Resources.getSystem();
+            densityPreference = "auto"; // use auto-detection
+        } catch (Throwable ignored) {
+        }
+
         int densityDpi = 0;
         try {
             densityDpi = android.content.res.Resources.getSystem().getDisplayMetrics().densityDpi;
@@ -1071,7 +1105,6 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             if (lower.contains("x86") || lower.contains("x86_64") || lower.contains("mips")) continue;
 
             if (abiSplit == null && bestAbiKey != null && lower.contains(bestAbiKey)) {
-                // Prefer "config.<abi>.apk" but tolerate other naming.
                 abiSplit = f;
                 continue;
             }
