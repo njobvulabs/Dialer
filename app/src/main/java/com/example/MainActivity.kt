@@ -68,6 +68,8 @@ import com.example.ui.screens.media.VideoTabScreen
 import com.example.ui.screens.notes.NotesScreen
 import com.example.ui.screens.samba.SambaScreen
 import com.example.ui.screens.sandbox.SandboxActions
+import com.example.ui.screens.sandbox.SandboxPrefs
+import top.niunaijun.blackbox.core.system.user.BUserHandle
 import com.example.ui.screens.sandbox.SandboxLaunchRoute
 import com.example.ui.screens.sandbox.SandboxScreen
 import com.example.ui.screens.settings.SettingsScreen
@@ -134,7 +136,9 @@ class MainActivity : ComponentActivity() {
         val target: String,
         val phone: String? = null,
         val mode: String? = null,
-        val query: String? = null
+        val query: String? = null,
+        val sandboxPackage: String? = null,
+        val sandboxUserId: Int? = null
     )
     private val pendingCallConfirm = androidx.compose.runtime.mutableStateOf<PendingCall?>(null)
 
@@ -145,20 +149,24 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShortcutIntent(intent: Intent?) {
         intent ?: return
-        if (intent.action != AssistantActions.ACTION_OPEN_SHORTCUT) return
-        val target = intent.getStringExtra(AssistantActions.EXTRA_TARGET) ?: return
+        if (intent.action != AssistantActions.ACTION_OPEN_SHORTCUT &&
+            intent.action != com.example.util.ShortcutUtil.SHORTCUT_ACTION
+        ) return
+        val sandboxPackage = intent.getStringExtra("launch_sandbox_app")?.takeIf { it.isNotBlank() }
         pendingShortcut.value = PendingShortcut(
-            target = target,
+            target = intent.getStringExtra(AssistantActions.EXTRA_TARGET)?.takeIf { it.isNotBlank() } ?: "shortcut",
             phone = intent.getStringExtra(AssistantActions.EXTRA_PHONE),
             mode = intent.getStringExtra(AssistantActions.EXTRA_MODE),
-            query = intent.getStringExtra(AssistantActions.EXTRA_QUERY)
+            query = intent.getStringExtra(AssistantActions.EXTRA_QUERY),
+            sandboxPackage = sandboxPackage,
+            sandboxUserId = if (sandboxPackage != null) intent.getIntExtra("launch_sandbox_user", SandboxPrefs.selectedUser(this)) else null
         )
     }
 
     private fun consumeIncomingUrl(intent: Intent?) {
         intent ?: return
         handleShortcutIntent(intent)
-        if (intent.action == "com.example.action.OPEN_SHORTCUT") return
+        if (intent.action == "com.example.action.OPEN_SHORTCUT" || intent.action == com.example.util.ShortcutUtil.SHORTCUT_ACTION) return
         if (intent.getBooleanExtra(EXTRA_OPEN_VNC, false)) {
             externalOpenVnc.value = true
         }
@@ -1429,7 +1437,12 @@ fun MainAppContent(viewModel: MainViewModel) {
                 LaunchedEffect(shortcut) {
                     shortcut?.let { target ->
                         pendingShortcut.value = null
-                        launchAssistantShortcut(target)
+                        if (target.sandboxPackage != null) {
+                            val userId = target.sandboxUserId ?: SandboxPrefs.selectedUser(context)
+                            launchSandboxApp(target.sandboxPackage, userId)
+                        } else {
+                            launchAssistantShortcut(target)
+                        }
                     }
                 }
 

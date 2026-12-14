@@ -735,6 +735,13 @@ fun SandboxAppSettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Spacer(Modifier.height(10.dp))
+                        AppSecondaryButton(
+                            text = "Export sandbox logs/diagnostics",
+                            icon = AppIcons.SaveAlt,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { saveReport() }
+                        )
                     }
                 }
             }

@@ -76,6 +76,7 @@ import com.example.ui.components.SearchIconButton
 import com.example.ui.components.SectionCard
 import com.example.ui.components.landscapeContentWidth
 import com.example.util.AssistantActions
+import com.example.util.ShortcutUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -910,6 +911,15 @@ fun SandboxScreen(
                                             onClick = {
                                                 actionMenuFor = null
                                                 openAppSettings(app)
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Create shortcut") },
+                                            leadingIcon = { Icon(AppIcons.Android, contentDescription = null) },
+                                            onClick = {
+                                                actionMenuFor = null
+                                                ShortcutUtil.createShortcut(context, app.packageName, app.label)
+                                                setStatus("Shortcut requested for ${app.label}")
                                             }
                                         )
                                         DropdownMenuItem(
