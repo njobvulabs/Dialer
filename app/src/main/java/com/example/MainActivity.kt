@@ -558,8 +558,7 @@ fun MainAppContent(viewModel: MainViewModel) {
     }
 
     val shadeBlockedRoutes = listOf(
-        "camera", "screenrecorder", "terminal", "vnc", "hidoverlay", "hidlock",
-        "qrscanner", "scanpdf", "imageeditor", "ocr", "sandbox", "web", "browserdownloads"
+        "terminal", "hidoverlay", "hidlock"
     )
     val shadeAllowed = launcherQuickShadeEnabled &&
             !activeCallState.hasActiveCall &&
@@ -573,14 +572,15 @@ fun MainAppContent(viewModel: MainViewModel) {
             editorImageUri == null &&
             !(immersiveAppId == "gallery" && galleryViewerOpen) &&
             !(immersiveAppId == "web" && isBrowserFullscreen) &&
-            !(immersiveAppId?.startsWith("webapp:") == true) &&
             immersiveAppId !in shadeBlockedRoutes
 
-    LaunchedEffect(shadeAllowed) {
-        if (!shadeAllowed) shadeOpen = false
-    }
-
     var shadeOpenRequest by remember { mutableIntStateOf(0) }
+    LaunchedEffect(shadeAllowed) {
+        if (!shadeAllowed) {
+            shadeOpen = false
+            shadeOpenRequest = 0
+        }
+    }
     var shadeOpenPage by remember { mutableIntStateOf(0) }
     val shadeDensity = LocalDensity.current
     val shadeWindowWidthPx = LocalWindowInfo.current.containerSize.width.toFloat().coerceAtLeast(1f)
