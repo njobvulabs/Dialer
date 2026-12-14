@@ -1143,7 +1143,7 @@ public class BlackBoxCore extends ClientConfiguration {
     }
 
     public static java.util.Set<String> getKnownSharedFolders() {
-        return SharedStorageConfig.SHARED_FOLDERS;
+        return SharedStorageConfig.getKnownSharedFolders();
     }
 
     public void setSharedFolders(String packageName, int userId, java.util.Set<String> folders) {
