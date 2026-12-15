@@ -17,6 +17,7 @@ object SandboxPrefs {
     private const val KEY_HIDE_ROOT = "hide_root"
     private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
+    private const val KEY_HOST_SIGNING_FALLBACK = "host_signing_fallback"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -115,6 +116,13 @@ object SandboxPrefs {
         prefs(context).edit().putBoolean(KEY_REQUEST_INSTALL_PACKAGE, enabled).apply()
     }
 
+    fun hostSigningFallback(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_HOST_SIGNING_FALLBACK, false)
+
+    fun setHostSigningFallback(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HOST_SIGNING_FALLBACK, enabled).apply()
+    }
+
     fun userRemark(context: Context, userId: Int): String {
         val stored = prefs(context).getString("remark_$userId", null)
         return if (stored.isNullOrBlank()) "User $userId" else stored
@@ -126,5 +134,6 @@ object SandboxPrefs {
 }
 
 object SandboxStorageFolders {
-    val ALL = BlackBoxCore.getKnownSharedFolders()
+    val ALL = BlackBoxCore.getAllPossibleSharedFolders()
+    val KNOWN = BlackBoxCore.getKnownSharedFolders()
 }

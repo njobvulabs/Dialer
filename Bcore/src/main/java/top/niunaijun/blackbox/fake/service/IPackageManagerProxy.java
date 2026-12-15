@@ -294,9 +294,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
          */
         private static boolean isHostSigningFallbackEnabled() {
             try {
-                // Check app_settings for host_signing_fallback preference
-                // Default: false (opt-in feature)
-                return false; // TODO: read from SharedPreferences when available
+                android.content.Context ctx = top.niunaijun.blackbox.BlackBoxCore.getContext();
+                if (ctx == null) return false;
+                return ctx.getSharedPreferences("sandbox", android.content.Context.MODE_PRIVATE)
+                        .getBoolean("host_signing_fallback", false);
             } catch (Exception e) {
                 return false;
             }

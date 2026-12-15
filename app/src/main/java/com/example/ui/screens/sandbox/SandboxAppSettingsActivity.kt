@@ -246,6 +246,9 @@ fun SandboxAppSettingsScreen(
     var dialogTitle by remember { mutableStateOf<String?>(null) }
     var dialogReport by remember { mutableStateOf<String?>(null) }
     var reportSaveStatus by remember { mutableStateOf<String?>(null) }
+    var dnsServers by remember { mutableStateOf<List<String>>(emptyList()) }
+    var networkCapabilities by remember { mutableStateOf<List<String>>(emptyList()) }
+    var linkProperties by remember { mutableStateOf<List<String>>(emptyList()) }
 
     fun setStatus(message: String, tone: SettingsStatusTone = SettingsStatusTone.Info) {
         status = SettingsStatus(message, tone, settingsNow())
@@ -611,6 +614,11 @@ fun SandboxAppSettingsScreen(
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { setSharedFolders(SandboxStorageFolders.KNOWN) }) { Text("Defaults (6)") }
+                            TextButton(onClick = { setSharedFolders(SandboxStorageFolders.ALL) }) { Text("All supported") }
+                            TextButton(onClick = { setSharedFolders(emptySet()) }) { Text("None") }
+                        }
                         SandboxStorageFolders.ALL.forEach { folder ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
@@ -624,6 +632,65 @@ fun SandboxAppSettingsScreen(
                     }
                 }
 
+                item {
+                    SectionCard(title = "Network") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "Network in sandbox is currently process-isolated but shares the host network stack (same UID/permissions). DNS/capabilities/link properties are not per-sandbox configurable yet.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "DNS servers: ${if (dnsServers.isEmpty()) "System default" else dnsServers.joinToString(", ")}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                "Network capabilities: ${if (networkCapabilities.isEmpty()) "Host default" else networkCapabilities.joinToString(", ")}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                "Link properties: ${if (linkProperties.isEmpty()) "Host default" else linkProperties.joinToString("; ")}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+                item {
+                    SectionCard(title = "Permissions & identity") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "Sandboxed apps run as virtual packages in NJ-Dialer's process model. Requested permissions below are read-only from the installed APK manifest.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (permissions.isEmpty()) {
+                                Text(
+                                    "No requested permissions declared.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                SelectionContainer {
+                                    Text(
+                                        permissions.joinToString("\n"),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+                                    )
+                                }
+                            }
+                            val hostGranted = permissions.filter {
+                                it == "android.permission.INTERNET" ||
+                                    it == "android.permission.ACCESS_NETWORK_STATE"
+                            }
+                            if (hostGranted.isNotEmpty()) {
+                                Text(
+                                    "Always granted by sandbox: ${hostGranted.joinToString(", ")}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
                 item {
                     SectionCard(title = "Actions") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

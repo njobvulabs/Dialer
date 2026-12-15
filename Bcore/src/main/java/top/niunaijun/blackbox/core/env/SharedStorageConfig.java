@@ -93,14 +93,14 @@ public final class SharedStorageConfig {
     }
 
     public static void set(String packageName, int userId, boolean enabled) {
-        setFolders(packageName, userId, enabled ? getAllPossibleFolders() : Collections.<String>emptySet());
+        setFolders(packageName, userId, enabled ? getKnownSharedFolders() : Collections.<String>emptySet());
     }
 
     /**
      * Returns all possible folder names that can be shared.
      * Includes the 6 default folders plus commonly used additional folders.
      */
-    private static Set<String> getAllPossibleFolders() {
+    public static Set<String> getAllPossibleFolders() {
         Set<String> all = new LinkedHashSet<>(Arrays.asList(
                 "Download", "Documents", "DCIM", "Movies", "Music", "Pictures",
                 "SDCard", "ExternalStorage", "ExternalPublic", "InternalStorage",
@@ -113,8 +113,8 @@ public final class SharedStorageConfig {
                 "Twitter", "Twitter Media",
                 "YouTube", "YouTube Downloads",
                 "Podcasts", "Alarms", "Ringtones", "Notifications",
-                "Pictures", "Art", "Screenshots", "VoiceRecorder",
-                "Audiobooks", "Ringtones", "Notifications",
+                "Art", "Screenshots", "VoiceRecorder",
+                "Audiobooks",
                 "Download/NJ-Dialer", "Download/NJ-Dialer/Notes",
                 "Download/NJ-Dialer/Tasks", "Movies/NJ-Dialer",
                 "Music/NJ-Dialer", "Music/NJ-Dialer/Audio",

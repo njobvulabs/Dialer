@@ -171,6 +171,7 @@ fun SandboxScreen(
     var hideRootEnabled by remember { mutableStateOf(SandboxPrefs.hideRoot(context)) }
     var disableFlagSecureEnabled by remember { mutableStateOf(SandboxPrefs.disableFlagSecure(context)) }
     var requestInstallPackageEnabled by remember { mutableStateOf(SandboxPrefs.requestInstallPackage(context)) }
+    var hostSigningFallbackEnabled by remember { mutableStateOf(SandboxPrefs.hostSigningFallback(context)) }
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember { mutableStateOf(false) }
@@ -715,7 +716,7 @@ fun SandboxScreen(
                         onDismissRequest = { showInstallMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Choose APK") },
+                            text = { Text("Choose APK / APKS / XAPK") },
                             leadingIcon = { Icon(AppIcons.FolderOpen, contentDescription = null) },
                             enabled = !busy,
                             onClick = {
@@ -862,7 +863,7 @@ fun SandboxScreen(
                     if (searchQuery.isBlank()) {
                         item {
                             AppSecondaryButton(
-                                text = "Install APK",
+                                text = "Install APK / bundle",
                                 icon = AppIcons.Android,
                                 onClick = { showInstallMenu = true }
                             )
@@ -1137,6 +1138,20 @@ fun SandboxScreen(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = {
+                                        defaultSharedFolders = SandboxStorageFolders.KNOWN
+                                        SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
+                                    }) { Text("Defaults (6)") }
+                                    TextButton(onClick = {
+                                        defaultSharedFolders = SandboxStorageFolders.ALL
+                                        SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
+                                    }) { Text("All supported") }
+                                    TextButton(onClick = {
+                                        defaultSharedFolders = emptySet()
+                                        SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
+                                    }) { Text("None") }
+                                }
                                 SandboxStorageFolders.ALL.forEach { folder ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Checkbox(
@@ -1154,7 +1169,7 @@ fun SandboxScreen(
                                     }
                                 }
                                 Text(
-                                    "Defaults apply only when all files access is granted.",
+                                    "Defaults apply only when all files access is granted. “All supported” includes extra common folders; unavailable paths are harmless.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1269,6 +1284,16 @@ fun SandboxScreen(
                                     onCheckedChange = { enabled ->
                                         requestInstallPackageEnabled = enabled
                                         SandboxPrefs.setRequestInstallPackage(context, enabled)
+                                    }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                SandboxSwitchRow(
+                                    label = "Host signing fallback",
+                                    detail = "Opt-in: attach real system package signing info for Play Store/GMS signature checks in sandbox. Use only when needed.",
+                                    checked = hostSigningFallbackEnabled,
+                                    onCheckedChange = { enabled ->
+                                        hostSigningFallbackEnabled = enabled
+                                        SandboxPrefs.setHostSigningFallback(context, enabled)
                                     }
                                 )
                                 Spacer(Modifier.height(16.dp))
@@ -1529,6 +1554,11 @@ fun SandboxScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { setSharedFolders(app, SandboxStorageFolders.KNOWN) }) { Text("Defaults (6)") }
+                        TextButton(onClick = { setSharedFolders(app, SandboxStorageFolders.ALL) }) { Text("All") }
+                        TextButton(onClick = { setSharedFolders(app, emptySet()) }) { Text("None") }
+                    }
                     SandboxStorageFolders.ALL.forEach { folder ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
