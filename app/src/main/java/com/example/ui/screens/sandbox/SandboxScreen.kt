@@ -174,7 +174,9 @@ fun SandboxScreen(
     var hostSigningFallbackEnabled by remember { mutableStateOf(SandboxPrefs.hostSigningFallback(context)) }
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
-    var gmsInstalled by remember { mutableStateOf(false) }
+    var gmsInstalled by remember {
+        mutableStateOf(top.niunaijun.blackbox.core.GmsCore.isInstalledGoogleService(SandboxPrefs.selectedUser(context)))
+    }
     val gmsSupported = runCatching { BlackBoxCore.get().isSupportGms() }.getOrDefault(false)
     var gmsBusy by remember { mutableStateOf(false) }
 
