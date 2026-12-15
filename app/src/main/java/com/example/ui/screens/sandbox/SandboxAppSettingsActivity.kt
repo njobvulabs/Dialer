@@ -601,40 +601,35 @@ fun SandboxAppSettingsScreen(
                     }
                 }
 
-                        item {
-                            SectionCard(title = "Storage") {
-                                Text(
-                                    if (sharedStorage) {
-                                        "Shared folders: ${sharedFolders.sorted().joinToString(", ")}"
-                                    } else {
-                                        "Virtual storage: on. This app sees only its sandbox files."
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (sharedStorage) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { setSharedFolders(SandboxStorageFolders.KNOWN) }) { Text("Defaults (6)") }
-                                    TextButton(onClick = { setSharedFolders(SandboxStorageFolders.ALL) }) { Text("All supported") }
-                                    TextButton(onClick = { setSharedFolders(emptySet()) }) { Text("None") }
-                                }
-                                Text(
-                                    "‘Defaults (6)’ = original BlackBox-known folders. ‘All supported’ adds common media/messaging folders. Select individual folders below to customize.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                SandboxStorageFolders.ALL.forEach { folder ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = folder in sharedFolders,
-                                            onCheckedChange = { enabled -> setSharedFolder(folder, enabled) }
-                                        )
-                                        Text(folder, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
-                                Spacer(Modifier.height(8.dp))
+                item {
+                    SectionCard(title = "Storage") {
+                        Text(
+                            if (sharedStorage) {
+                                "Shared folders: ${sharedFolders.sorted().joinToString(", ")}"
+                            } else {
+                                "Virtual storage: on. This app sees only its sandbox files."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (sharedStorage) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { setSharedFolders(SandboxStorageFolders.KNOWN) }) { Text("Defaults (6)") }
+                            TextButton(onClick = { setSharedFolders(SandboxStorageFolders.ALL) }) { Text("All supported") }
+                            TextButton(onClick = { setSharedFolders(emptySet()) }) { Text("None") }
                         }
+                        SandboxStorageFolders.ALL.forEach { folder ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = folder in sharedFolders,
+                                    onCheckedChange = { enabled -> setSharedFolder(folder, enabled) }
+                                )
+                                Text(folder, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
                 }
 
                 item {
