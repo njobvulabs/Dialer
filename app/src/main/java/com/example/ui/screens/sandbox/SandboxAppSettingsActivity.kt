@@ -656,6 +656,25 @@ fun SandboxAppSettingsScreen(
                     }
                 }
                 item {
+                    SectionCard(title = "Compatibility status") {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                "Read-only Bcore status. These hooks are built in; no per-app toggle.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "Credential Manager hook: ${if (android.os.Build.VERSION.SDK_INT >= 34) "active (Android 14+)" else "not applicable on this Android version"}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                "Telephony registry listen compatibility hook: active",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+                item {
                     SectionCard(title = "Permissions & identity") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
