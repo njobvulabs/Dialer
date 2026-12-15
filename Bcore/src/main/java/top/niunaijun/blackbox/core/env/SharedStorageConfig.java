@@ -104,21 +104,11 @@ public final class SharedStorageConfig {
         Set<String> all = new LinkedHashSet<>(Arrays.asList(
                 "Download", "Documents", "DCIM", "Movies", "Music", "Pictures",
                 "SDCard", "ExternalStorage", "ExternalPublic", "InternalStorage",
-                "Albums", "WhatsApp", "WhatsApp Images", "WhatsApp Videos",
-                "Telegram", "Telegram Documents", "Telegram Audio",
-                "Signal", "Signal Recordings",
-                "Snapchat", "Snapchat Images", "Snapchat Videos",
-                "Instagram", "Instagram Photos", "Instagram Videos",
-                "Facebook", "Facebook Photos", "Facebook Videos",
-                "Twitter", "Twitter Media",
-                "YouTube", "YouTube Downloads",
-                "Podcasts", "Alarms", "Ringtones", "Notifications",
-                "Art", "Screenshots", "VoiceRecorder",
-                "Audiobooks",
+                "Albums",
                 "Download/NJ-Dialer", "Download/NJ-Dialer/Notes",
                 "Download/NJ-Dialer/Tasks", "Movies/NJ-Dialer",
                 "Music/NJ-Dialer", "Music/NJ-Dialer/Audio",
-                "Documents/NJ-Dialer", "RecycleBin", ".nj-trash"));
+                "Documents/NJ-Dialer"));
         return all;
     }
 
