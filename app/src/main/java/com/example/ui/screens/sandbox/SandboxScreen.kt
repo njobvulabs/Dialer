@@ -1152,20 +1152,28 @@ fun SandboxScreen(
                                         SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
                                     }) { Text("None") }
                                 }
-                                SandboxStorageFolders.ALL.forEach { folder ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = folder in defaultSharedFolders,
-                                            onCheckedChange = { checked ->
-                                                defaultSharedFolders = if (checked) {
-                                                    defaultSharedFolders + folder
-                                                } else {
-                                                    defaultSharedFolders - folder
+                var folderScrollState = rememberScrollState()
+                                Column(
+                                    Modifier
+                                        .verticalScroll(folderScrollState)
+                                        .height(200.dp)
+                                        .padding(8.dp)
+                                ) {
+                                    SandboxStorageFolders.ALL.forEach { folder ->
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(
+                                                checked = folder in defaultSharedFolders,
+                                                onCheckedChange = { checked ->
+                                                    defaultSharedFolders = if (checked) {
+                                                        defaultSharedFolders + folder
+                                                    } else {
+                                                        defaultSharedFolders - folder
+                                                    }
+                                                    SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
                                                 }
-                                                SandboxPrefs.setDefaultSharedFolders(context, defaultSharedFolders)
-                                            }
-                                        )
-                                        Text(folder, style = MaterialTheme.typography.bodySmall)
+                                            )
+                                            Text(folder, style = MaterialTheme.typography.bodySmall)
+                                        }
                                     }
                                 }
                                 Text(
@@ -1444,7 +1452,9 @@ fun SandboxScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     if (inspection.splitCount > 0) {
-                        Text("Splits: ${inspection.splitCount}")
+                        Text("Splits: ${inspection.splitCount} (base APK installed; additional splits may require separate installation)")
+                    } else {
+                        Text("Splits: —")
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (preview?.icon != null) {
