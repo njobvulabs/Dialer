@@ -175,7 +175,7 @@ fun SandboxScreen(
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember {
-        mutableStateOf(top.niunaijun.blackbox.core.GmsCore.isInstalledGoogleService(SandboxPrefs.selectedUser(context)))
+        mutableStateOf(top.niunaijun.blackbox.core.GmsCore.isInstalledGoogleService(currentUserId))
     }
     val gmsSupported = runCatching { BlackBoxCore.get().isSupportGms() }.getOrDefault(false)
     var gmsBusy by remember { mutableStateOf(false) }
