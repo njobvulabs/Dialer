@@ -651,12 +651,12 @@ fun FileManagerScreen(
                         )
                     }
 
-                    IconButton(onClick = {
-                        refreshCounter++
-                        Toast.makeText(context, "Folder refreshed", Toast.LENGTH_SHORT).show()
-                    }) {
-                        Icon(AppIcons.Refresh, contentDescription = "Refresh Directory")
-                    }
+IconButton(onClick = {
+                    refreshCounter++
+                    Toast.makeText(context, "Folder refreshed", Toast.LENGTH_SHORT).show()
+                }) {
+                    Icon(AppIcons.Refresh, contentDescription = null)
+                }
 
                     var showMenu by remember { mutableStateOf(false) }
                     // Sort lives one level down: one "Sort by ..." row, then a
