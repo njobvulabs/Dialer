@@ -181,7 +181,7 @@ and BT Mouse & Keyboard follows Calculator.
   Chalero*), **Nyimbo** (331 offline hymns; hymn 76 is a visible placeholder), **Calendar** (local
   events), **Scan to PDF** (added photos only), and **Settings**.
 - **Everyday tools:** **Flashlight**, **Sound Recorder**, **Screen Recorder**, **Internet Radio**,
-  **Calculator** (with history), and **Stopwatch & Timer** (laps and countdown).
+  **Calculator** (with history), **QR Generator** (text/URL → QR image saved to Pictures), and **Stopwatch & Timer** (laps and countdown).
 - **Device and network tools:** **BT Mouse & Keyboard**, **Wi-Fi Transfer**, **Samba Server**,
   **Text Extract** (OCR), **APK Backup**, **Phone Info**, and **Network Tools** (ping, speed test,
   port scan, DNS lookup, Wi-Fi details).

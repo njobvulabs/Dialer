@@ -383,7 +383,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         mutableStateOf(
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
-                    "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "btinput", "stopwatch", "tts", "wifiaudio",
+                    "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
                     "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "ppsspp", "linuxvm",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
@@ -1191,6 +1191,9 @@ fun MainAppContent(viewModel: MainViewModel) {
                             isBrowserFullscreen = false
                             immersiveAppId = "web"
                         }
+                    )
+                    "qrgenerator" -> com.example.ui.screens.qrgenerator.QrGeneratorScreen(
+                        onClose = { closeImmersive() }
                     )
                     "flashlight" -> com.example.ui.screens.flashlight.FlashlightScreen(
                         onBack = { closeImmersive() }
