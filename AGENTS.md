@@ -361,6 +361,14 @@ the shade's `BackHandler` is composed only while `shadeOpen` so it is registered
   - **Data & tools** (`KEY_DATA_TOOLS`): `dataTools`/`setDataTools` persist per-app data/tools JSON (key format: `data_tools_<packageName>`).
   - **Compatibility toggles** (`KEY_COMPAT_TOGGLES`): `perAppHideRoot`/`setPerAppHideRoot`, `perAppDisableFlagSecure`/`setPerAppDisableFlagSecure`, `perAppRequestInstallPackage`/`setPerAppRequestInstallPackage` control per-app hide-root, disable-flag-secure, and request-install-package settings (key format: `compat_toggles_<packageName>_<hide_root|disable_flag_secure|request_install_package>_<userId>`).
   - **Diagnostics** (`KEY_DIAGNOSTICS`): `diagnostics`/`setDiagnostics` persist per-app diagnostics JSON (key format: `diagnostics_<packageName>`).
+-
+- **Web App Data Clearing (2026-12-17)**: Permanent web apps (the 12 built-in GeckoView web apps such as Telegram, Facebook, YouTube, TikTok, Gemini, ChatGPT, Perplexity, AI Studio, Classroom, Meet, Gmail, Grok) share a single profile directory at `filesDir/webapps-profile` in the `:webapps` process. To clear this data:
+  - Stop the webapps keep-alive service (`WebAppKeepAliveService.ACTION_STOP`)
+  - Delete the `webapps-profile` directory (`java.io.File(context.filesDir, "webapps-profile").deleteRecursively()`)
+  - This logs out all users and removes stored site preferences/cookies for built-in web apps
+  - Custom web apps (Web App Creator slots 1-4) have isolated profiles and are not affected; they already support per-slot data clearing via `CustomWebApps.clearProfile()`
+  - For built-in web apps, a "Clear web apps data" action can be added to Settings, which dispatches to stop the keep-alive service and clear the profile directory. Note: if the webapp process is currently running, clearing may have unpredictable effects; prefer stopping the service first.
+
 
 - **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.
 
