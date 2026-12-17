@@ -519,7 +519,7 @@ fun FileManagerScreen(
                     IconButton(
                         onClick = { refreshCounter++ }
                     ) {
-                        Icon(AppIcons.Deselect, contentDescription = "Refresh")
+                        Icon(AppIcons.Refresh, contentDescription = null)
                     }
                 }
 
