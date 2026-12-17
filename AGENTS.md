@@ -533,3 +533,5 @@ All previously documented constraints have been lifted:
   - `.sql` — SQL keywords (`select`, `from`, `where`, `insert`, `update`, `delete`, `create`, `table`)
   - `.md` — Markdown structure (`#` headings, `*`/`**` bold/italic, `` ` `` inline code, `>` blockquote)
   - All other extensions fall back to the default Kotlin keyword set for broad coverage.
+
+- **Text Editor File Routing (2026-12-17)** — File Manager now routes `.css`, `.js`, `.html`, `.htm` (plus existing `.txt`, `.md`, `.xml`) files to the Text Editor screen via the existing `immersiveAppId = "texteditor"` path. The routing condition in `MainActivity.openMediaHandler` was expanded to include these extensions, so clicking such files in the File Manager grid opens them in the Text Editor with appropriate syntax highlighting. Back from the Text Editor returns to the File Manager via `toolReturnToFiles`. The `CodeHighlighter` in TextEditorScreen already supports these file types (JSON keywords, CSS properties, JavaScript tokens, etc.).
