@@ -854,11 +854,15 @@ fun TextEditorScreen(
                 TextButton(onClick = {
                     val target = goToLineValue.toIntOrNull()?.coerceIn(1, lineCount)
                     if (target != null) {
-                        val offset = active.text.text.split('\n')
-                            .take(target - 1)
-                            .sumOf { it.length + 1 }
-                            .coerceAtMost(active.text.text.length)
-                        updateActive { it.copy(text = it.text.copy(selection = TextRange(offset))) }
+                        // Find line offset without full split - scan newlines up to target line
+                        var offset = 0
+                        for (i in 1 until target) {
+                            val idx = active.text.text.indexOf('\n', offset)
+                            if (idx < 0) break
+                            offset = idx + 1
+                        }
+                        offset += goToLineValue.toInt() - target
+                        updateActive { it.copy(text = it.text.copy(selection = TextRange(offset.coerceAtMost(active.text.text.length)))) }
                     }
                     showGoToLine = false
                 }) { Text("Go") }
