@@ -1154,7 +1154,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                     )
                     "hymns" -> com.example.ui.screens.hymns.HymnScreen(
                         viewModel = viewModel,
-                        onClose = { immersiveAppId = null }
+                        onClose = { closeImmersive() }
                     )
                     "settings" -> SettingsScreen(viewModel = viewModel)
                     "assistantsettings" -> com.example.ui.screens.assistant.AssistantSettingsScreen(
@@ -1179,7 +1179,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                         )
                     }
                     "contacttools" -> ContactToolsScreen()
-                    "sys" -> SysScreen(onBack = { immersiveAppId = null })
+                    "sys" -> SysScreen(onBack = { closeImmersive() })
                     // The three built-in tools moved out of System Tools into the
                     // Tools tab; they are ordinary immersive routes now, so back
                     // (top-bar arrow or gesture) closes to the main pager.
@@ -1231,11 +1231,11 @@ fun MainAppContent(viewModel: MainViewModel) {
                         amoledBlack = terminalAmoledBlack
                     ) {
                         com.example.ui.screens.terminal.TerminalScreen(
-                            onBack = { immersiveAppId = null }
+                            onBack = { closeImmersive() }
                         )
                     }
                     "btinput" -> com.example.ui.screens.hid.BtInputScreen(viewModel = viewModel)
-                    "vnc" -> com.example.ui.screens.vnc.VncScreen(onClose = { immersiveAppId = null }, viewModel = viewModel)
+                    "vnc" -> com.example.ui.screens.vnc.VncScreen(onClose = { closeImmersive() }, viewModel = viewModel)
                     "camera" -> CameraScreen(
                         onBack = { immersiveAppId = null },
                         onOpenMedia = openMediaHandler,
