@@ -354,6 +354,14 @@ the shade's `BackHandler` is composed only while `shadeOpen` so it is registered
 
 - **SandboxPrefs cleanup**: `KEY_DARK_MODE` constant and `isNightMode`/`setNightMode` methods removed from `SandboxPrefs.kt` since night mode is now handled at the Bcore level.
 
+- **New sandbox features (2026-12-17)**: App-side prefs-based modules implemented in `SandboxPrefs.kt`:
+  - **Profiles** (`KEY_PROFILE`): `profileJson`/`setProfileJson` persist per-app JSON state (key format: `profile_<packageName>_<userId>`). Supports saving/restoring app configurations.
+  - **Launch options** (`KEY_LAUNCH_OPTIONS`): `launchOptions`/`setLaunchOptions` persist per-app launch JSON settings (key format: `launch_options_<packageName>`).
+  - **Launch profile** (`KEY_LAUNCH_PROFILE`): `launchProfile`/`setLaunchProfile` persist per-app launch mode (key format: `launch_profile_<packageName>`), default "off".
+  - **Data & tools** (`KEY_DATA_TOOLS`): `dataTools`/`setDataTools` persist per-app data/tools JSON (key format: `data_tools_<packageName>`).
+  - **Compatibility toggles** (`KEY_COMPAT_TOGGLES`): `perAppHideRoot`/`setPerAppHideRoot`, `perAppDisableFlagSecure`/`setPerAppDisableFlagSecure`, `perAppRequestInstallPackage`/`setPerAppRequestInstallPackage` control per-app hide-root, disable-flag-secure, and request-install-package settings (key format: `compat_toggles_<packageName>_<hide_root|disable_flag_secure|request_install_package>_<userId>`).
+  - **Diagnostics** (`KEY_DIAGNOSTICS`): `diagnostics`/`setDiagnostics` persist per-app diagnostics JSON (key format: `diagnostics_<packageName>`).
+
 - **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.
 
 ## Unlimited APK Sandbox Implementation (2026-12-15)

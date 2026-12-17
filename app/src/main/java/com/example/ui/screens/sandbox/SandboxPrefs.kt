@@ -18,6 +18,13 @@ object SandboxPrefs {
     private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
     private const val KEY_HOST_SIGNING_FALLBACK = "host_signing_fallback"
+    private const val KEY_PROFILE = "profile_"
+    private const val KEY_LAUNCH_OPTIONS = "launch_options_"
+    private const val KEY_PER_APP = "per_app_"
+    private const val KEY_DATA_TOOLS = "data_tools_"
+    private const val KEY_COMPAT_TOGGLES = "compat_toggles_"
+    private const val KEY_LAUNCH_PROFILE = "launch_profile_"
+    private const val KEY_DIAGNOSTICS = "diagnostics_"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -121,6 +128,86 @@ object SandboxPrefs {
 
     fun setHostSigningFallback(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_HOST_SIGNING_FALLBACK, enabled).apply()
+    }
+
+    fun profileJson(context: Context, packageName: String, userId: Int): String {
+        val key = "$KEY_PROFILE${packageName}_$userId"
+        return prefs(context).getString(key, "{}") ?: "{}"
+    }
+
+    fun setProfileJson(context: Context, packageName: String, userId: Int, json: String) {
+        val key = "$KEY_PROFILE${packageName}_$userId"
+        prefs(context).edit().putString(key, json).apply()
+    }
+
+    fun perAppHideRoot(context: Context, packageName: String, userId: Int): Boolean {
+        val key = "$KEY_PER_APP hide_root"
+        return prefs(context).getBoolean("$key${packageName}_$userId", false)
+    }
+
+    fun setPerAppHideRoot(context: Context, packageName: String, userId: Int, enabled: Boolean) {
+        val key = "$KEY_PER_APP hide_root"
+        prefs(context).edit().putBoolean("$key${packageName}_$userId", enabled).apply()
+    }
+
+    fun perAppDisableFlagSecure(context: Context, packageName: String, userId: Int): Boolean {
+        val key = "$KEY_PER_APP disable_flag_secure"
+        return prefs(context).getBoolean("$key${packageName}_$userId", false)
+    }
+
+    fun setPerAppDisableFlagSecure(context: Context, packageName: String, userId: Int, enabled: Boolean) {
+        val key = "$KEY_PER_APP disable_flag_secure"
+        prefs(context).edit().putBoolean("$key${packageName}_$userId", enabled).apply()
+    }
+
+    fun perAppRequestInstallPackage(context: Context, packageName: String, userId: Int): Boolean {
+        val key = "$KEY_PER_APP request_install_package"
+        return prefs(context).getBoolean("$key${packageName}_$userId", false)
+    }
+
+    fun setPerAppRequestInstallPackage(context: Context, packageName: String, userId: Int, enabled: Boolean) {
+        val key = "$KEY_PER_APP request_install_package"
+        prefs(context).edit().putBoolean("$key${packageName}_$userId", enabled).apply()
+    }
+
+    fun launchOptions(context: Context, packageName: String): String {
+        val key = "$KEY_LAUNCH_OPTIONS$packageName"
+        return prefs(context).getString(key, "{}") ?: "{}"
+    }
+
+    fun setLaunchOptions(context: Context, packageName: String, json: String) {
+        val key = "$KEY_LAUNCH_OPTIONS$packageName"
+        prefs(context).edit().putString(key, json).apply()
+    }
+
+    fun launchProfile(context: Context, packageName: String): String {
+        val key = "$KEY_LAUNCH_PROFILE$packageName"
+        return prefs(context).getString(key, "off") ?: "off"
+    }
+
+    fun setLaunchProfile(context: Context, packageName: String, mode: String) {
+        val key = "$KEY_LAUNCH_PROFILE$packageName"
+        prefs(context).edit().putString(key, mode).apply()
+    }
+
+    fun dataTools(context: Context, packageName: String): String {
+        val key = "$KEY_DATA_TOOLS$packageName"
+        return prefs(context).getString(key, "{}") ?: "{}"
+    }
+
+    fun setDataTools(context: Context, packageName: String, json: String) {
+        val key = "$KEY_DATA_TOOLS$packageName"
+        prefs(context).edit().putString(key, json).apply()
+    }
+
+    fun diagnostics(context: Context, packageName: String): String {
+        val key = "$KEY_DIAGNOSTICS$packageName"
+        return prefs(context).getString(key, "{}") ?: "{}"
+    }
+
+    fun setDiagnostics(context: Context, packageName: String, json: String) {
+        val key = "$KEY_DIAGNOSTICS$packageName"
+        prefs(context).edit().putString(key, json).apply()
     }
 
     fun userRemark(context: Context, userId: Int): String {
