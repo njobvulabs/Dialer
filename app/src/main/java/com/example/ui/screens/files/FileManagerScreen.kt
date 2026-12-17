@@ -416,7 +416,7 @@ fun FileManagerScreen(
     ) {
         value = withContext(Dispatchers.Default) {
             if (searchQuery.isNotEmpty()) {
-                runCatching { StorageHelper.searchFiles(currentDir, searchQuery) }.getOrDefault(emptyList())
+                runCatching { StorageHelper.searchFiles(currentDir, searchQuery, showHidden = showHidden) }.getOrDefault(emptyList())
             } else {
                 runCatching { StorageHelper.listFiles(currentDir, showHidden) }.getOrDefault(emptyList())
             }
@@ -473,16 +473,6 @@ fun FileManagerScreen(
             runFileOp("Compress") { StorageHelper.zipFiles(payload, zipFile) }
             exitSelection()
         }
-        fun trashSelected() {
-            val result = RecycleBin.trash(context, selectedItems.map { it.file })
-            val trashed = result.trashed
-            Toast.makeText(
-                context,
-                if (trashed > 0) "${trashed} item${if (trashed > 1) "s" else ""} trashed" else "Trash failed",
-                Toast.LENGTH_SHORT
-            ).show()
-            exitSelection()
-        }
         fun openArchiveSelected() {
             onOpenArchiveManager(selectedItems.map { it.file })
             exitSelection()
@@ -525,6 +515,11 @@ fun FileManagerScreen(
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
                             }
                         )
+                    }
+                    IconButton(
+                        onClick = { refreshCounter++ }
+                    ) {
+                        Icon(AppIcons.Deselect, contentDescription = "Refresh")
                     }
                 }
 
@@ -1243,16 +1238,31 @@ fun FileManagerScreen(
             },
             confirmButton = {
                 Button(onClick = {
-                    if (newFileName.trim().isNotEmpty()) {
-                        try {
-                            val f = File(currentDir, newFileName.trim())
-                            f.writeText(newFileContent)
-                            Toast.makeText(context, "File created successfully", Toast.LENGTH_SHORT).show()
-                            refreshCounter++
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Error creating file", Toast.LENGTH_SHORT).show()
+                    val name = newFileName.trim()
+                    if (name.isEmpty()) {
+                        Toast.makeText(context, "File name cannot be empty", Toast.LENGTH_SHORT).show()
+                    } else if (name.contains('/') || name.contains('\\') || name.startsWith('.') || name.contains("..")) {
+                        Toast.makeText(context, "Invalid file name", Toast.LENGTH_SHORT).show()
+                    } else {
+                        var desired = File(currentDir, name)
+                        if (desired.exists()) {
+                            desired = StorageHelper.uniqueNameIn(currentDir, name)
                         }
-                        showNewFileDialog = false
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    desired.writeText(newFileContent)
+                                }
+                                runCatching {
+                                    Toast.makeText(context, "File created: ${desired.name}", Toast.LENGTH_SHORT).show()
+                                }
+                                refreshCounter++
+                            } catch (e: Exception) {
+                                runCatching {
+                                    Toast.makeText(context, "Error creating file: ${e.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
                     }
                 }) { Text("Create") }
             },
@@ -1301,12 +1311,12 @@ fun FileManagerScreen(
             onDismissRequest = { pendingSingleDelete = null },
             title = { Text("Delete ${target.name}?") },
             text = {
-                Text(
-                    if (target.isDirectory)
-                        "This folder and everything inside it will be permanently deleted."
-                    else
-                        "The file moves to the Recycle bin, so you can restore it later."
-                )
+                    Text(
+                        if (target.isDirectory)
+                            "Move this folder and its contents to the Recycle bin?"
+                        else
+                            "The file moves to the Recycle bin, so you can restore it later."
+                    )
             },
             confirmButton = {
                 Button(

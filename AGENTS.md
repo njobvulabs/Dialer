@@ -505,3 +505,20 @@ All previously documented constraints have been lifted:
 - No basic foreground service subtypes (now additional subtypes)
 - No JNI/Native hooking limits (now full dlopen/JNI interception)
 - No zygote preload limitations (now full preload with custom classes)
+
+- **New sandbox features (2026-12-17)** — App-side prefs-based modules implemented in `SandboxPrefs.kt`:
+  - **Profiles** (`KEY_PROFILE`): `profileJson`/`setProfileJson` persist per-app JSON state (key format: `profile_<packageName>_<userId>`). Supports saving/restoring app configurations.
+  - **Launch options** (`KEY_LAUNCH_OPTIONS`): `launchOptions`/`setLaunchOptions` persist per-app launch JSON settings (key format: `launch_options_<packageName>`).
+  - **Launch profile** (`KEY_LAUNCH_PROFILE`): `launchProfile`/`setLaunchProfile` persist per-app launch mode (key format: `launch_profile_<packageName>`), default "off".
+  - **Data & tools** (`KEY_DATA_TOOLS`): `dataTools`/`setDataTools` persist per-app data/tools JSON (key format: `data_tools_<packageName>`).
+  - **Compatibility toggles** (`KEY_COMPAT_TOGGLES`): `perAppHideRoot`/`setPerAppHideRoot`, `perAppDisableFlagSecure`/`setPerAppDisableFlagSecure`, `perAppRequestInstallPackage`/`setPerAppRequestInstallPackage` control per-app hide-root, disable-flag-secure, and request-install-package settings (key format: `compat_toggles_<packageName>_<hide_root|disable_flag_secure|request_install_package>_<userId>`).
+  - **Diagnostics** (`KEY_DIAGNOSTICS`): `diagnostics`/`setDiagnostics` persist per-app diagnostics JSON (key format: `diagnostics_<packageName>`).
+
+- **Web App Data Clearing (2026-12-17)**: Permanent web apps (the 12 built-in GeckoView web apps such as Telegram, Facebook, YouTube, TikTok, Gemini, ChatGPT, Perplexity, AI Studio, Classroom, Meet, Gmail, Grok) share a single profile directory at `filesDir/webapps-profile` in the `:webapps` process. To clear this data:
+  - Stop the webapps keep-alive service (`WebAppKeepAliveService.ACTION_STOP`)
+  - Delete the `webapps-profile` directory (`java.io.File(context.filesDir, "webapps-profile").deleteRecursively()`)
+  - This logs out all users and removes stored site preferences/cookies for built-in web apps
+  - Custom web apps (Web App Creator slots 1-4) have isolated profiles and are not affected; they already support per-slot data clearing via `CustomWebApps.clearProfile()`
+  - For built-in web apps, a "Clear web apps data" action can be added to Settings, which dispatches to stop the keep-alive service and clear the profile directory. Note: if the webapp process is currently running, clearing may have unpredictable effects; prefer stopping the service first.
+
+- **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.

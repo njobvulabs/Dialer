@@ -163,7 +163,6 @@ object RecycleBin {
                 if (!deleteForever(e)) break
                 purged++
             }
-            if (purged > 0) emptyBin()
             expired.map { it.id }
         }
 

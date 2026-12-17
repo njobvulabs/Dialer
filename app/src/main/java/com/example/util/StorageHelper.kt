@@ -352,12 +352,13 @@ object StorageHelper {
         return items.sortedWith(compareBy<MediaItem> { !it.isDirectory }.thenComparing(ordered))
     }
 
-    fun searchFiles(root: File, query: String, maxResults: Int = 100): List<MediaItem> {
+    fun searchFiles(root: File, query: String, maxResults: Int = 100, showHidden: Boolean = false): List<MediaItem> {
         val results = mutableListOf<MediaItem>()
         fun searchRecursive(dir: File) {
             if (results.size >= maxResults) return
             val files = dir.listFiles() ?: return
             for (file in files) {
+                if (!showHidden && file.name.startsWith(".")) continue
                 if (file.name.lowercase().contains(query.lowercase())) {
                     results.add(
                         MediaItem(
@@ -372,7 +373,7 @@ object StorageHelper {
                         )
                     )
                 }
-                if (file.isDirectory && !file.name.startsWith(".")) {
+                if (file.isDirectory && (showHidden || !file.name.startsWith("."))) {
                     searchRecursive(file)
                 }
             }
