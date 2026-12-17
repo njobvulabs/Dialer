@@ -36,6 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.ui.MainViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
@@ -63,7 +67,12 @@ fun ScreenRecorderScreen(
         ScreenRecorderController.ensureLoaded(context)
     }
     LaunchedEffect(state.outputPath) {
-        recordings = ScreenRecorderStore.list(context)
+        if (state.outputPath != null) {
+            CoroutineScope(Dispatchers.Main).launch {
+                delay(500)
+                recordings = ScreenRecorderStore.list(context)
+            }
+        }
     }
 
     Column(
@@ -177,6 +186,15 @@ fun ScreenRecorderScreen(
                                 context,
                                 options.copy(systemAudioEnabled = it)
                             )
+                        }
+                    )
+                    ToggleRow(
+                        icon = AppIcons.CameraAlt,
+                        title = "Camera bubble",
+                        checked = options.cameraEnabled,
+                        enabled = !state.isStarting,
+                        onCheckedChange = {
+                            ScreenRecorderController.updateOptions(context, options.copy(cameraEnabled = it))
                         }
                     )
                     Text(
