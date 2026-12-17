@@ -1,5 +1,7 @@
 package com.example.ui.screens.screenrecorder
 
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,13 +38,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.ui.MainViewModel
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.service.AssistantOverlayService
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
+import com.example.util.AssistantActions
 import com.example.util.InternalAudioCapture
 import com.example.util.ScreenRecorderController
 import com.example.util.ScreenRecorderQuality
@@ -65,6 +70,13 @@ fun ScreenRecorderScreen(
 
     LaunchedEffect(Unit) {
         ScreenRecorderController.ensureLoaded(context)
+    }
+    LaunchedEffect(Unit) {
+        // Camera bubble is off by default when opening the screen recorder app.
+        val current = ScreenRecorderController.state.value
+        if (!current.isRecording && !current.isStarting && current.countdownSec == 0 && current.options.cameraEnabled) {
+            ScreenRecorderController.updateOptions(context, current.options.copy(cameraEnabled = false))
+        }
     }
     LaunchedEffect(state.outputPath) {
         if (state.outputPath != null) {
@@ -193,8 +205,28 @@ fun ScreenRecorderScreen(
                         title = "Camera bubble",
                         checked = options.cameraEnabled,
                         enabled = !state.isStarting,
-                        onCheckedChange = {
-                            ScreenRecorderController.updateOptions(context, options.copy(cameraEnabled = it))
+                        onCheckedChange = { enabled ->
+                            ScreenRecorderController.updateOptions(context, options.copy(cameraEnabled = enabled))
+                            if (enabled) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
+                                    Toast.makeText(
+                                        context,
+                                        "Allow overlay permission to show the floating camera bubble",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    AssistantActions.requestOverlayPermission(context)
+                                } else {
+                                    runCatching {
+                                        ContextCompat.startForegroundService(
+                                            context,
+                                            AssistantOverlayService.startIntent(context).putExtra("assistant_expand", true)
+                                        )
+                                        ContextCompat.startForegroundService(context, AssistantOverlayService.cameraIntent(context))
+                                    }.onFailure {
+                                        AssistantActions.start(context)
+                                    }
+                                }
+                            }
                         }
                     )
                     Text(

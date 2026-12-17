@@ -57,7 +57,8 @@ object AssistantOverlayController {
         }
         val manager = app.getSystemService(WindowManager::class.java) ?: return
         wm = manager
-        expandedState.value = AssistantPrefs.expanded(app)
+        expandedState.value = expand || AssistantPrefs.expanded(app)
+        if (expand) AssistantPrefs.setExpanded(app, true)
         val layout = buildLayout(app, expandedState.value)
         params = layout
 
