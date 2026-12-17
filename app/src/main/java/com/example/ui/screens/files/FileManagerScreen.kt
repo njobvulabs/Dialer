@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.MediaPreview
@@ -377,10 +378,10 @@ fun FileManagerScreen(
 
     // Live auto-refresh via a FileObserver on the open folder, replacing the old
     // unconditional 2-second poll that re-listed every directory forever (a steady
-    // IO and battery cost, worst on the low-RAM device this ships to). A 20 s
-    // net is kept as a safety net because inotify does not fire reliably on every
-    // FUSE-backed external volume or OEM ROM, and the manual Refresh icon covers
-    // the rest. Bursts (a paste, an unzip) are coalesced into one refresh.
+    // IO and battery cost, worst on the low-RAM device this ships to). A 5 s
+    // safety net covers volumes where inotify does not fire reliably, and on-resume
+    // refresh picks up changes made while the screen was in the background. Bursts
+    // (a paste, an unzip) are coalesced into one refresh.
     val refreshHandler = remember { Handler(Looper.getMainLooper()) }
     val refreshQueued = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     DisposableEffect(currentDir.path) {
@@ -398,10 +399,17 @@ fun FileManagerScreen(
         onDispose { runCatching { observer.stopWatching() } }
     }
     val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshCounter++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(currentDir.path, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(20_000)
+            while (isActive) {
+                delay(5_000)
                 refreshCounter++
             }
         }
@@ -439,6 +447,28 @@ fun FileManagerScreen(
             sortOption,
             sortAscending
         ).distinctBy { it.path }
+    }
+    var visibleItemLimit by remember { mutableIntStateOf(80) }
+    LaunchedEffect(currentDir.path, searchQuery, sortOption, sortAscending, viewMode) {
+        visibleItemLimit = 80
+    }
+    val visibleFileList = remember(fileList, visibleItemLimit) { fileList.take(visibleItemLimit) }
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            if (visibleFileList.size >= fileList.size) {
+                false
+            } else {
+                val lastVisibleIndex = if (viewMode == ViewMode.GRID) {
+                    gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                } else {
+                    listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                }
+                lastVisibleIndex != null && lastVisibleIndex >= visibleFileList.size - 12
+            }
+        }
+    }
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) visibleItemLimit = minOf(visibleItemLimit + 80, fileList.size)
     }
 
     Column(
@@ -515,11 +545,6 @@ fun FileManagerScreen(
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
                             }
                         )
-                    }
-                    IconButton(
-                        onClick = { refreshCounter++ }
-                    ) {
-                        Icon(AppIcons.Refresh, contentDescription = null)
                     }
                 }
 
@@ -883,7 +908,7 @@ var showMenu by remember { mutableStateOf(false) }
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.fillMaxSize().landscapeContentWidth()
                                 ) {
-                                    items(fileList, key = { it.path }) { item ->
+                                    items(visibleFileList, key = { it.path }) { item ->
                                         FileRowItem(
                                             item = item,
                                             isSelected = selectedItems.contains(item),
@@ -924,7 +949,7 @@ var showMenu by remember { mutableStateOf(false) }
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.fillMaxSize().landscapeContentWidth()
                                 ) {
-                                    gridItems(fileList, key = { it.path }) { item ->
+                                    gridItems(visibleFileList, key = { it.path }) { item ->
                                         FileGridItem(
                                             item = item,
                                             isSelected = selectedItems.contains(item),
@@ -955,7 +980,7 @@ var showMenu by remember { mutableStateOf(false) }
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                     modifier = Modifier.fillMaxSize()
                                 ) {
-                                    items(fileList, key = { it.path }) { item ->
+                                    items(visibleFileList, key = { it.path }) { item ->
                                         FileCompactRowItem(
                                             item = item,
                                             isSelected = selectedItems.contains(item),
