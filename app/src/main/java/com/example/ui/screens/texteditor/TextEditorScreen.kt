@@ -98,8 +98,10 @@ private fun writeBytes(context: Context, file: File?, uri: Uri?, bytes: ByteArra
 }.getOrDefault(false)
 
 private fun suggestedName(doc: EditorDoc): String {
-    val base = doc.displayName.ifBlank { "Untitled" }.substringBeforeLast('.').ifBlank { "Untitled" }
-    return "$base.txt"
+    val display = doc.displayName
+    val base = display.ifBlank { "Untitled" }.substringBeforeLast('.').ifBlank { "Untitled" }
+    val ext = display.substringAfterLast('.').ifEmpty { "" }
+    return if (ext.isBlank()) "$base.txt" else "$base.$ext"
 }
 
 private fun findRanges(source: String, query: String, matchCase: Boolean): List<IntRange> {
@@ -182,6 +184,8 @@ fun TextEditorScreen(
     var recentIds by remember {
         mutableStateOf(prefs.getString("recent", "").orEmpty().split(',').filter { it.isNotBlank() }.take(12))
     }
+    // Large file threshold (bytes) - beyond this, disable expensive per-text-scans
+    val MAX_TEXT_SIZE = 50_000
 
     val initialDraft = remember { prefs.getString("draft", "").orEmpty() }
     var docs by remember {
@@ -231,12 +235,14 @@ fun TextEditorScreen(
     val beforeCursor = active.text.text.substring(0, cursor)
     val line = beforeCursor.count { it == '\n' } + 1
     val column = cursor - beforeCursor.lastIndexOf('\n')
-    val wordCount = active.text.text.split(Regex("\\s+")).count { it.isNotBlank() }
+    // Avoid full-text split on large files to prevent ANR
+    val wordCount = if (active.text.text.length <= 50000) active.text.text.split(Regex("\\s+")).count { it.isNotBlank() } else 0
     val selectionCount = active.text.selection.end - active.text.selection.start
-    val matches = remember(active.text.text, findQuery, matchCase) {
+    // Avoid full-text scan for find on large files
+    val matches = if (active.text.text.length <= 50000) remember(active.text.text, findQuery, matchCase) {
         findRanges(active.text.text, findQuery, matchCase)
-    }
-    val lineCount = active.text.text.count { it == '\n' } + 1
+    } else emptyList()
+    val lineCount = if (active.text.text.length <= 50000) active.text.text.count { it == '\n' } + 1 else active.text.text.length / 100.coerceAtLeast(1) + 1
 
     LaunchedEffect(fontSize, wordWrap, showLineNumbers, tabSize, autoIndent, syntaxHighlight, encoding) {
         prefs.edit()
@@ -569,7 +575,7 @@ fun TextEditorScreen(
                 IconButton(onClick = { showFind = !showFind }) {
                     Icon(AppIcons.Search, contentDescription = "Find and replace")
                 }
-                IconButton(onClick = { openLauncher.launch(arrayOf("text/*", "application/json", "application/xml", "application/javascript", "application/x-shellscript", "application/sql", "application/yaml", "application/toml")) }) {
+                IconButton(onClick = { openLauncher.launch(arrayOf("text/*", "application/json", "application/xml", "application/javascript", "application/x-shellscript", "application/sql", "application/yaml", "application/toml", "text/css", "text/html", "text/plain", "text/markdown", "text/csv", "application/x-sh", "application/x-c")) }) {
                     Icon(AppIcons.FolderOpen, contentDescription = "Open file")
                 }
                 IconButton(onClick = { requestSave(PendingSaveAction.NONE) }) {
@@ -602,8 +608,8 @@ fun TextEditorScreen(
                             text = { Text("Close tab") },
                             onClick = {
                                 showMenu = false
-                                if (docs.size == 1) {
-                                    if (dirty) showExitConfirm = true else onClose()
+                                if (dirty) {
+                                    showExitConfirm = true
                                 } else {
                                     docs = docs.toMutableList().also { it.removeAt(safeIndex) }
                                     activeIndex = (safeIndex - 1).coerceAtLeast(0)
@@ -692,7 +698,7 @@ fun TextEditorScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ln $line, Col $column", style = MaterialTheme.typography.labelSmall)
-                Text("$wordCount words", style = MaterialTheme.typography.labelSmall)
+                Text(if (active.text.text.length <= 50000) "$wordCount words" else "— words", style = MaterialTheme.typography.labelSmall)
                 Text("${active.text.text.length} chars", style = MaterialTheme.typography.labelSmall)
                 if (selectionCount > 0) {
                     Text("$selectionCount selected", style = MaterialTheme.typography.labelSmall)
@@ -752,7 +758,7 @@ fun TextEditorScreen(
                         .then(if (wordWrap) Modifier else Modifier.horizontalScroll(horizontalScrollState))
                 ) {
                     Row {
-                        if (showLineNumbers && !wordWrap) {
+                        if (showLineNumbers && !wordWrap && active.text.text.length <= 50000) {
                             Column(modifier = Modifier.padding(end = 8.dp)) {
                                 repeat(lineCount) { index ->
                                     Text(
@@ -763,6 +769,14 @@ fun TextEditorScreen(
                                     )
                                 }
                             }
+                        }
+                        if (showLineNumbers && !wordWrap && active.text.text.length > 50000) {
+                            Text(
+                                text = "Ln ${line}",
+                                fontSize = fontSize.sp,
+                                lineHeight = (fontSize * 1.45f).sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         BasicTextField(
                             value = active.text,
@@ -865,7 +879,6 @@ fun TextEditorScreen(
                             if (idx < 0) break
                             offset = idx + 1
                         }
-                        offset += goToLineValue.toInt() - target
                         updateActive { it.copy(text = it.text.copy(selection = TextRange(offset.coerceAtMost(active.text.text.length)))) }
                     }
                     showGoToLine = false
