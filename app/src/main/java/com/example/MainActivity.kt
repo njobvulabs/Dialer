@@ -740,7 +740,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             activeAudioFile = file
             immersiveAppId = "audio"
             toolReturnToFiles = fromFiles
-        } else if (ext == "txt" || ext == "md" || ext == "xml") {
+        } else if (ext == "txt" || ext == "md" || ext == "xml" || ext == "css" || ext == "js" || ext == "html" || ext == "htm") {
             val fromFiles = immersiveAppId == "files"
             if (!fromFiles && immersiveAppId != null && immersiveAppId != "texteditor") immersiveReturnId = immersiveAppId
             textEditorPendingFile = file
