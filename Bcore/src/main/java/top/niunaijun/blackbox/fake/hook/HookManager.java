@@ -129,6 +129,9 @@ public class HookManager {
             addInjector(new ReLinkerProxy());
             addInjector(new WorkManagerProxy());
             addInjector(new MediaRecorderProxy());
+            addInjector(new top.niunaijun.blackbox.fake.service.MediaPlayerProxy());
+            addInjector(new top.niunaijun.blackbox.fake.service.MediaCodecProxy());
+            addInjector(new top.niunaijun.blackbox.fake.service.MediaDrmProxy());
             addInjector(new AudioRecordProxy());
             addInjector(new IMiuiSecurityManagerProxy());
             addInjector(new ISettingsProviderProxy());
