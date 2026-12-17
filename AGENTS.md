@@ -535,3 +535,23 @@ All previously documented constraints have been lifted:
   - All other extensions fall back to the default Kotlin keyword set for broad coverage.
 
 - **Text Editor File Routing (2026-12-17)** — File Manager now routes `.css`, `.js`, `.html`, `.htm` (plus existing `.txt`, `.md`, `.xml`) files to the Text Editor screen via the existing `immersiveAppId = "texteditor"` path. The routing condition in `MainActivity.openMediaHandler` was expanded to include these extensions, so clicking such files in the File Manager grid opens them in the Text Editor with appropriate syntax highlighting. Back from the Text Editor returns to the File Manager via `toolReturnToFiles`. The `CodeHighlighter` in TextEditorScreen already supports these file types (JSON keywords, CSS properties, JavaScript tokens, etc.).
+
+- **Text Editor Bug Fixes (2026-12-17)** — Several bugs and performance issues were fixed in the text editor:
+  - **Go-to-line offset bug**: Fixed incorrect offset calculation that added `goToLineValue - target` to the scanned position. The offset now correctly uses the position at the start of the target line found by scanning newlines.
+  - **Dirty tab close data loss**: "Close tab" now prompts to save/discard changes even when closing a non-last tab, preventing silent data loss.
+  - **Open dialog MIME filter**: Expanded the OpenDocument filter to include `text/plain`, `text/css`, `text/html`, `text/markdown`, `text/csv`, and other text MIME types, so more text files can be picked from storage.
+  - **Save As extension preservation**: `suggestedName()` now preserves the original file extension instead of always forcing `.txt`. The dialog retains the original file's extension when saving.
+  - **Large file ANR prevention**: Added size checks (50,000 byte threshold) to avoid full-text `split()`, `count()`, and `findRanges()` operations on large files. For files exceeding the threshold, word count shows "—", line numbers show only the current line, and find matching is disabled to prevent ANR (Application Not Responding) on per-recomposition full-text scans.
+
+- **Text Editor Performance (2026-12-17)** — go-to-line navigation now scans newlines incrementally instead of splitting the entire text, avoiding ANR on files with very long lines or many lines. Previously, `split('\n')` created an array of all lines, which could freeze the UI for large files. The fix uses a loop with `indexOf('\n')` to find the target line offset, which is O(n) but with much lower constant factor and no large array allocation.
+
+- **Text Editor File Type Support (2026-12-17)** — Syntax highlighting now recognizes additional file extensions via the `CodeHighlighter` `when` expression:
+  - `.json` — JSON keywords (`true`, `false`, `null`)
+  - `.xml`, `.html`, `.htm` — XML/HTML boilerplate keywords
+  - `.css` — common CSS properties (`color`, `background`, `margin`, `padding`, `border`, `font`, `width`, `height`)
+  - `.js` — JavaScript core tokens (`function`, `var`, `let`, `const`, `return`, `import`, `export`, `class`, `new`, `this`, `super`)
+  - `.sql` — SQL keywords (`select`, `from`, `where`, `insert`, `update`, `delete`, `create`, `table`)
+  - `.md` — Markdown structure (`#` headings, `*`/`**` bold/italic, `` ` `` inline code, `>` blockquote)
+  - All other extensions fall back to the default Kotlin keyword set for broad coverage.
+
+- **Text Editor File Routing (2026-12-17)** — File Manager now routes `.css`, `.js`, `.html`, `.htm` (plus existing `.txt`, `.md`, `.xml`) files to the Text Editor screen via the existing `immersiveAppId = "texteditor"` path. The routing condition in `MainActivity.openMediaHandler` was expanded to include these extensions, so clicking such files in the File Manager grid opens them in the Text Editor with appropriate syntax highlighting. Back from the Text Editor returns to the File Manager via `toolReturnToFiles`. The `CodeHighlighter` in TextEditorScreen already supports these file types (JSON keywords, CSS properties, JavaScript tokens, etc.).
