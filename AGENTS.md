@@ -522,3 +522,5 @@ All previously documented constraints have been lifted:
   - For built-in web apps, a "Clear web apps data" action can be added to Settings, which dispatches to stop the keep-alive service and clear the profile directory. Note: if the webapp process is currently running, clearing may have unpredictable effects; prefer stopping the service first.
 
 - **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.
+
+- **Text Editor Performance (2026-12-17)** — go-to-line navigation now scans newlines incrementally instead of splitting the entire text, avoiding ANR (Application Not Responding) on files with very long lines or many lines. Previously, `split('\n')` created an array of all lines, which could freeze the UI for large files. The fix uses a loop with `indexOf('\n')` to find the target line offset, which is O(n) but with much lower constant factor and no large array allocation.
