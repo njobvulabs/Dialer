@@ -524,3 +524,12 @@ All previously documented constraints have been lifted:
 - **MainViewModel cleanup**: `setThemeMode()` function removed from `MainViewModel.kt` since the dark mode switch UI was removed.
 
 - **Text Editor Performance (2026-12-17)** — go-to-line navigation now scans newlines incrementally instead of splitting the entire text, avoiding ANR (Application Not Responding) on files with very long lines or many lines. Previously, `split('\n')` created an array of all lines, which could freeze the UI for large files. The fix uses a loop with `indexOf('\n')` to find the target line offset, which is O(n) but with much lower constant factor and no large array allocation.
+
+- **Text Editor File Type Support (2026-12-17)** — Syntax highlighting now recognizes additional file extensions via the `CodeHighlighter` `when` expression:
+  - `.json` — JSON keywords (`true`, `false`, `null`)
+  - `.xml`, `.html`, `.htm` — XML/HTML boilerplate keywords
+  - `.css` — common CSS properties (`color`, `background`, `margin`, `padding`, `border`, `font`, `width`, `height`)
+  - `.js` — JavaScript core tokens (`function`, `var`, `let`, `const`, `return`, `import`, `export`, `class`, `new`, `this`, `super`)
+  - `.sql` — SQL keywords (`select`, `from`, `where`, `insert`, `update`, `delete`, `create`, `table`)
+  - `.md` — Markdown structure (`#` headings, `*`/`**` bold/italic, `` ` `` inline code, `>` blockquote)
+  - All other extensions fall back to the default Kotlin keyword set for broad coverage.
