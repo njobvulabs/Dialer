@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
+import com.example.ui.components.landscapeContentWidth
 import com.example.ui.MainViewModel
 import com.example.ui.theme.AppCornerRadius
 import com.example.util.copyUriToCache
@@ -47,12 +48,16 @@ fun OcrScreen(
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var extracted by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+
+    DisposableEffect(recognizer) {
+        onDispose { recognizer.close() }
+    }
 
     fun runOcr(bmp: Bitmap) {
         bitmap = bmp
         busy = true
         val image = InputImage.fromBitmap(bmp, 0)
-        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         recognizer.process(image)
             .addOnSuccessListener { visionText ->
                 extracted = visionText.text
@@ -71,9 +76,7 @@ fun OcrScreen(
         scope.launch {
             busy = true
             val bmp = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching {
-                    BitmapFactory.decodeFile(path) ?: decodeSampled(path)
-                }.getOrNull()
+                decodeSampled(path)
             }
             if (bmp != null) runOcr(bmp) else {
                 busy = false
@@ -105,6 +108,7 @@ fun OcrScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .landscapeContentWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
@@ -194,6 +198,10 @@ fun OcrScreen(
                                 launch(kotlinx.coroutines.Dispatchers.Main) {
                                     Toast.makeText(context, "Saved to Notes", Toast.LENGTH_SHORT).show()
                                 }
+                            }.onFailure {
+                                launch(kotlinx.coroutines.Dispatchers.Main) {
+                                    Toast.makeText(context, "Could not save to Notes", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }) { Icon(AppIcons.Save, contentDescription = "Save to Notes") }
@@ -222,11 +230,14 @@ fun OcrScreen(
     }
 }
 
-private fun decodeSampled(path: String, reqW: Int = 1600): Bitmap? =
+private fun decodeSampled(path: String, maxDimension: Int = 1600): Bitmap? =
     runCatching {
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, opts)
-        val sample = maxOf(1, opts.outWidth / reqW)
+        val longest = maxOf(opts.outWidth, opts.outHeight)
+        if (longest <= 0) return null
+        var sample = 1
+        while (sample * 2 <= 16 && longest / (sample * 2) >= maxDimension) sample *= 2
         BitmapFactory.decodeFile(
             path, BitmapFactory.Options().apply { inSampleSize = sample }
         )

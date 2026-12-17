@@ -19,17 +19,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.AppCornerRadius
+import com.example.ui.components.landscapeContentWidth
 import com.example.data.db.CallLogEntity
 import com.example.data.db.CallType
+import com.example.util.ContactNumbers
 import java.util.Calendar
 
+private data class TopContactKey(val numberKey: String, val simSlot: Int)
+private data class TopContactAgg(val number: String, val name: String, val seconds: Int, val count: Int)
+
 private fun fmtDuration(totalSeconds: Int): String {
-    val h = totalSeconds / 3600
-    val m = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds.coerceAtLeast(0)
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
     return when {
         h > 0 -> "${h}h ${m}m"
         m > 0 -> "${m}m"
-        else -> "$totalSeconds s"
+        else -> "$seconds s"
     }
 }
 
@@ -75,23 +81,33 @@ fun CallStatsScreen(
         map
     }
 
-    val byType = remember(logs) {
-        logs.groupingBy { it.callType }.eachCount()
+    val statsLogs = remember(logs, months) {
+        val monthKeys = months.keys
+        logs.filter { monthKey(it.timestamp) in monthKeys }
     }
-    val totalTalk = remember(logs) { logs.sumOf { it.durationSeconds } }
-    val topContacts = remember(logs) {
-        val acc = mutableMapOf<Triple<String, String, Int>, Pair<Int, Int>>()
-        logs.forEach { l ->
+    val byType = remember(statsLogs) {
+        statsLogs.groupingBy { it.callType }.eachCount()
+    }
+    val totalTalk = remember(statsLogs) { statsLogs.sumOf { it.durationSeconds } }
+    val topContacts = remember(statsLogs) {
+        val acc = mutableMapOf<TopContactKey, TopContactAgg>()
+        statsLogs.forEach { l ->
             if (l.durationSeconds > 0) {
-                val k = Triple(l.number, l.callerName ?: "", l.simSlot)
-                val cur = acc[k] ?: (0 to 0)
-                acc[k] = (cur.first + l.durationSeconds) to (cur.second + 1)
+                val normalized = ContactNumbers.normalize(l.number) ?: l.number
+                val key = TopContactKey(normalized, l.simSlot)
+                val current = acc[key]
+                acc[key] = TopContactAgg(
+                    number = current?.number ?: l.number,
+                    name = current?.name?.takeIf { it.isNotBlank() } ?: l.callerName.orEmpty(),
+                    seconds = (current?.seconds ?: 0) + l.durationSeconds,
+                    count = (current?.count ?: 0) + 1
+                )
             }
         }
-        acc.entries.sortedByDescending { it.value.first }.take(8).toList()
+        acc.entries.sortedByDescending { it.value.seconds }.take(8).toList()
     }
-    val simSplit = remember(logs) {
-        logs.groupingBy { it.simSlot }.eachCount()
+    val simSplit = remember(statsLogs) {
+        statsLogs.groupingBy { it.simSlot }.eachCount()
     }
 
     BackHandler(onBack = onClose)
@@ -100,6 +116,7 @@ fun CallStatsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .landscapeContentWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
@@ -108,7 +125,7 @@ fun CallStatsScreen(
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("Total Calls", "${logs.size}", Modifier.weight(1f))
+                StatCard("Total Calls", "${statsLogs.size}", Modifier.weight(1f))
                 StatCard("Talk Time", fmtDuration(totalTalk), Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
@@ -124,7 +141,14 @@ fun CallStatsScreen(
             Spacer(Modifier.height(8.dp))
             BarChart(
                 values = months.values.map { it.second / 60f },
-                labels = months.keys.map { it.substringAfter('-') },
+                labels = months.keys.map { key ->
+                    val parts = key.split('-')
+                    if (parts.size == 2 && parts[0] == Calendar.getInstance().get(Calendar.YEAR).toString()) {
+                        parts[1]
+                    } else if (parts.size == 2) {
+                        "${parts[1]}/${parts[0].takeLast(2)}"
+                    } else key
+                },
                 barColor = MaterialTheme.colorScheme.primary
             )
             Text("minutes per month", style = MaterialTheme.typography.labelSmall,
@@ -136,7 +160,7 @@ fun CallStatsScreen(
             Spacer(Modifier.height(8.dp))
             BarChart(
                 values = weeks.values.map { it.toFloat() },
-                labels = weeks.keys.map { "W" },
+                labels = weeks.keys.mapIndexed { index, _ -> "W${weeks.size - index}" },
                 barColor = MaterialTheme.colorScheme.tertiary
             )
             Text("calls per week", style = MaterialTheme.typography.labelSmall,
@@ -164,8 +188,11 @@ fun CallStatsScreen(
                     style = MaterialTheme.typography.bodyMedium)
             }
             topContacts.forEach { entry ->
-                val (number, name, sim) = entry.key
-                val (secs, count) = entry.value
+                val key = entry.key
+                val agg = entry.value
+                val number = agg.number
+                val name = agg.name
+                val sim = key.simSlot
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -177,13 +204,13 @@ fun CallStatsScreen(
                     Column(Modifier.weight(1f)) {
                         Text(name.ifBlank { number }, fontWeight = FontWeight.Medium,
                             maxLines = 1)
-                        Text("$number • SIM $sim • $count calls",
+                        Text("$number • SIM $sim • ${agg.count} calls",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1)
                     }
                     TextButton(onClick = { onMakeCall(number, sim) }) { Text("Call") }
-                    Text(fmtDuration(secs), style = MaterialTheme.typography.labelLarge,
+                    Text(fmtDuration(agg.seconds), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.height(6.dp))

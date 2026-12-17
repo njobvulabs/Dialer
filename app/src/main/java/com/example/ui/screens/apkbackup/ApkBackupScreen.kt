@@ -36,6 +36,7 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
 import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
+import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.appIconShape
 import com.example.ui.components.AppSearchField
 import com.example.ui.theme.AppCornerRadius
@@ -168,6 +169,7 @@ private fun backupApp(app: InstalledApp, context: Context): Boolean = runCatchin
  * (or readable backup files), which these backups already rely on.
  */
 private fun installSplitApk(context: Context, packageName: String, apkFiles: List<File>): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || apkFiles.isEmpty()) return false
     val installer = context.packageManager.packageInstaller
     val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
         setAppPackageName(packageName)
@@ -259,8 +261,10 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
     }
 
     fun startBackup(targets: List<InstalledApp>) {
-        if (backingUp) return
+        if (backingUp || targets.isEmpty()) return
         backingUp = true
+        progress = 0f
+        progressText = "Preparing..."
         scope.launch(Dispatchers.IO) {
             runCatching { backupRoot(context).mkdirs() }
             var done = 0
@@ -315,14 +319,17 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
             // For split APK apps use a backed-up split set + PackageInstaller so
             // the whole app (base + splits) installs instead of just base.apk.
             val folder = getAppBackupFolder(app, context)
+            val baseName = "${folder.name}.apk"
             val splitFiles = folder.listFiles { f ->
-                f.isFile && f.extension == "apk"
+                f.isFile && f.extension == "apk" && f.name != baseName
             }?.sortedBy { it.name }?.toList().orEmpty()
-            val hasSplits = splitFiles.size > 1
+            val hasSplits = splitFiles.isNotEmpty()
             if (hasSplits) {
-                val installed = withContext(Dispatchers.IO) {
-                    runCatching { installSplitApk(context, app.packageName, splitFiles) }.getOrNull() != null
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                    withContext(Dispatchers.Main) { toast("Split APK install requires Android 9 or later") }
+                    return@launch
                 }
+                val installed = runCatching { installSplitApk(context, app.packageName, splitFiles) }.getOrDefault(false)
                 withContext(Dispatchers.Main) {
                     toast(if (installed) "Installing ${app.label}…" else "Split APK install failed")
                 }
@@ -537,6 +544,10 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = "Search apps...",
+                        onClose = {
+                            searchQuery = ""
+                            searchOpen = false
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -610,7 +621,7 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .landscapeContentWidth()
                         .weight(1f)
                 ) {
                     items(filtered, key = { it.packageName }) { app ->
@@ -729,9 +740,11 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Version ${app.versionName} • ${fmtSize(app.sizeBytes)}" +
-                        if (app.system) " • System app" else "" +
-                        "\nInstalled: ${SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(app.installTime))}",
+                    text = buildString {
+                        append("Version ${app.versionName} • ${fmtSize(app.sizeBytes)}")
+                        if (app.system) append(" • System app")
+                        append("\nInstalled: ${SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(app.installTime))}")
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

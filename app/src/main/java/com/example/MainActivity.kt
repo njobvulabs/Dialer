@@ -384,7 +384,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "ppsspp", "linuxvm",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "ppsspp", "linuxvm", "j2me",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -415,23 +415,16 @@ fun MainAppContent(viewModel: MainViewModel) {
 
     fun closeImmersive() {
         val returnTo = immersiveReturnId
-        if (returnTo != null) {
-            immersiveReturnId = null
-            immersiveAppId = returnTo
-            return
-        }
-        immersiveAppId = if (toolReturnToFiles) {
-            toolReturnToFiles = false
-            "files"
-        } else {
-            null
-        }
-        // Leaving the browser must drop its one-shot page state. browserInitialUrl
+        val returnToFiles = toolReturnToFiles
+        immersiveReturnId = null
+        toolReturnToFiles = false
+        // Drop one-shot browser state for any route transition. browserInitialUrl
         // is consumed only on first composition, so a stale value would open a
         // duplicate tab on the next entry — and a stale isBrowserFullscreen keeps
         // shouldBeImmersive true, which suppresses the bottom nav and system bars.
         browserInitialUrl = null
         isBrowserFullscreen = false
+        immersiveAppId = returnTo ?: if (returnToFiles) "files" else null
     }
 
     fun returnToLauncherFromLock() {
@@ -509,6 +502,10 @@ fun MainAppContent(viewModel: MainViewModel) {
         val u = externalDownloaderUrl.value ?: return@LaunchedEffect
         externalDownloaderUrl.value = null
         DownloadBridge.pendingUrl = u
+        immersiveReturnId = null
+        toolReturnToFiles = false
+        browserInitialUrl = null
+        isBrowserFullscreen = false
         immersiveAppId = "downloader"
     }
     var showStorageAccessDialog by remember { mutableStateOf(false) }
@@ -991,7 +988,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                             toolReturnToFiles = true
                             immersiveAppId = "archivemanager"
                         },
-                        onExit = { immersiveAppId = null }
+                        onExit = ::closeImmersive
                     )
                     "web" -> GeckoBrowserScreen(
                         viewModel = viewModel,
@@ -1065,6 +1062,9 @@ fun MainAppContent(viewModel: MainViewModel) {
                         viewModel = viewModel,
                         onOpenBrowser = { url ->
                             browserInitialUrl = url
+                            immersiveReturnId = null
+                            toolReturnToFiles = false
+                            isBrowserFullscreen = false
                             immersiveAppId = "web"
                         },
                         onOpenSharedFile = { doc ->
@@ -1097,6 +1097,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                         viewModel = viewModel,
                         onTakePhotoFromCamera = {
                             ocrCaptureRequested = true
+                            immersiveReturnId = "ocr"
                             immersiveAppId = "camera"
                         },
                         pendingFile = ocrPendingFile,
@@ -1240,7 +1241,11 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "btinput" -> com.example.ui.screens.hid.BtInputScreen(viewModel = viewModel)
                     "vnc" -> com.example.ui.screens.vnc.VncScreen(onClose = { closeImmersive() }, viewModel = viewModel)
                     "camera" -> CameraScreen(
-                        onBack = { immersiveAppId = null },
+                        onBack = {
+                            ocrCaptureRequested = false
+                            scanPdfCaptureRequested = false
+                            closeImmersive()
+                        },
                         onOpenMedia = openMediaHandler,
                         onOpenImageWithPlaylist = { file, playlist ->
                             activeImagePlaylist = playlist
@@ -1251,6 +1256,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                             if (ocrCaptureRequested) {
                                 ocrCaptureRequested = false
                                 ocrPendingFile = file
+                                immersiveReturnId = null
                                 immersiveAppId = "ocr"
                             } else if (scanPdfCaptureRequested) {
                                 scanPdfCaptureRequested = false
@@ -1261,6 +1267,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                                     flags = android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
                                 }
                                 startActivity(intent)
+                                immersiveReturnId = null
                                 immersiveAppId = "scanpdf"
                             }
                         }
@@ -1275,7 +1282,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 runCatching { context.startActivity(intent) }
                             }
                         },
-                        onClose = { immersiveAppId = null }
+                        onClose = { closeImmersive() }
                     )
                     else -> {
                         val id = immersiveAppId

@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,6 +28,7 @@ import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.util.AppLock
 import com.example.util.BiometricPinVault
+import com.example.util.RecycleBin
 import com.example.util.StorageHelper
 import com.example.util.VaultCipher
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +37,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private data class VaultEntry(val file: File, val name: String, val size: Long)
+
+private fun clearVaultOpenCache(context: Context) {
+    runCatching {
+        File(context.cacheDir, "vault_open").listFiles()?.forEach { file ->
+            if (file.isFile) file.delete()
+        }
+    }
+}
 
 /**
  * Locked vault of authenticated, at-rest encrypted files. Uses the shared app
@@ -61,6 +72,10 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
     var changeError by remember { mutableStateOf<String?>(null) }
     var biometricEnabled by remember { mutableStateOf(BiometricPinVault.isEnabled(context)) }
     var biometricPrompted by remember { mutableStateOf(false) }
+    var showBiometricPinDialog by remember { mutableStateOf(false) }
+    var biometricPinDraft by remember { mutableStateOf("") }
+    var biometricPinError by remember { mutableStateOf<String?>(null) }
+    var biometricBusy by remember { mutableStateOf(false) }
     val biometricActivity = context as? Activity
     val biometricSupported = biometricActivity != null && BiometricPinVault.isSupported(context)
 
@@ -69,6 +84,7 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         loading = true
         scope.launch {
             val list = withContext(Dispatchers.IO) {
+                clearVaultOpenCache(context)
                 val dir = VaultCipher.vaultDir(context)
                 dir.listFiles()?.filter { it.isFile && it.name.endsWith(".vault") }?.mapNotNull { f ->
                     val name = runCatching { VaultCipher.peekName(context, pin, f) }.getOrNull() ?: f.name.removeSuffix(".vault")
@@ -283,7 +299,13 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
                     }) {
                         Icon(AppIcons.Settings, contentDescription = "Vault settings")
                     }
-                    IconButton(onClick = { unlocked = false; pinDraft = ""; pin = ""; entries = emptyList() }) {
+                    IconButton(onClick = {
+                        clearVaultOpenCache(context)
+                        unlocked = false
+                        pinDraft = ""
+                        pin = ""
+                        entries = emptyList()
+                    }) {
                         Icon(AppIcons.Lock, contentDescription = "Lock vault")
                     }
                 }
@@ -402,7 +424,7 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (biometricSupported && biometricActivity != null && AppLock.isPinSet(context)) {
+                    if (biometricSupported && AppLock.isPinSet(context)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -412,18 +434,9 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
                                 checked = biometricEnabled,
                                 onCheckedChange = { want ->
                                     if (want) {
-                                        BiometricPinVault.enable(
-                                            activity = biometricActivity,
-                                            pin = pin,
-                                            onResult = { ok, message ->
-                                                biometricEnabled = ok
-                                                Toast.makeText(
-                                                    context,
-                                                    message ?: if (ok) "Fingerprint unlock enabled" else "Could not enable fingerprint unlock",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
-                                            }
-                                        )
+                                        biometricPinDraft = ""
+                                        biometricPinError = null
+                                        showBiometricPinDialog = true
                                     } else {
                                         BiometricPinVault.clear(context)
                                         biometricEnabled = false
@@ -444,16 +457,86 @@ fun VaultScreen(onOpenMedia: (File, String) -> Unit) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("Delete \"${entry.name}\"?") },
-            text = { Text("The encrypted file will be permanently removed.") },
+            text = { Text("The encrypted file will be moved to the Recycle Bin.") },
             confirmButton = {
                 TextButton(onClick = {
-                    entry.file.delete()
-                    pendingDelete = null
-                    loadEntries()
+                    scope.launch {
+                        val trashed = withContext(Dispatchers.IO) {
+                            RecycleBin.trash(context, entry.file) != null
+                        }
+                        pendingDelete = null
+                        if (trashed) {
+                            Toast.makeText(context, "Moved to Recycle Bin", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, "Could not move to Recycle Bin", Toast.LENGTH_LONG).show()
+                        }
+                        loadEntries()
+                    }
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showBiometricPinDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!biometricBusy) showBiometricPinDialog = false },
+            title = { Text("Enable fingerprint unlock") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Enter your current app-lock PIN. It will be encrypted behind your fingerprint and shared with the Vault.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = biometricPinDraft,
+                        onValueChange = { biometricPinDraft = it; biometricPinError = null },
+                        label = { Text("Current PIN") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    biometricPinError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !biometricBusy,
+                    onClick = {
+                        val enteredPin = biometricPinDraft.trim()
+                        when {
+                            enteredPin.isBlank() -> biometricPinError = "Enter your current PIN"
+                            !AppLock.verifyPin(context, enteredPin) -> biometricPinError = "Incorrect PIN"
+                            biometricActivity == null -> biometricPinError = "Fingerprint unlock needs an activity"
+                            else -> {
+                                biometricBusy = true
+                                biometricPinError = null
+                                BiometricPinVault.enable(biometricActivity, enteredPin) { success, message ->
+                                    biometricBusy = false
+                                    if (success) {
+                                        biometricEnabled = true
+                                        showBiometricPinDialog = false
+                                        Toast.makeText(context, "Fingerprint unlock enabled", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        biometricPinError = message ?: "Could not enable fingerprint unlock"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ) { Text(if (biometricBusy) "Checking…" else "Enable") }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !biometricBusy,
+                    onClick = { showBiometricPinDialog = false }
+                ) { Text("Cancel") }
             }
         )
     }

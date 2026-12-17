@@ -1,7 +1,6 @@
 package com.example.ui.screens.scanpdf
 
 import android.app.Activity
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfDocument
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.FloatingTopBar
+import com.example.ui.components.landscapeContentWidth
 import com.example.util.PublicDownloads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -58,20 +58,17 @@ fun ScanPdfScreen(viewModel: MainViewModel? = null) {
             exporting = true
             val result = runCatching {
                 withContext(Dispatchers.IO) {
-                    PublicDownloads.saveBytes(context, "Scans", "scan_${System.currentTimeMillis()}.pdf", createPdf(context, pages), "application/pdf")
+                    val (pdfBytes, skipped) = createPdf(context, pages)
+                    if (skipped == pages.size) error("No readable photos")
+                    val saved = PublicDownloads.saveBytes(context, "Scans", "scan_${System.currentTimeMillis()}.pdf", pdfBytes, "application/pdf")
+                    saved.displayPath to skipped
                 }
             }
             withContext(Dispatchers.Main) {
                 exporting = false
-                result.fold(onSuccess = { saved ->
-                    Toast.makeText(context, "Saved to ${saved.displayPath}", Toast.LENGTH_LONG).show()
-                    saved.uri?.let { uri ->
-                        try {
-                            val viewIntent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(uri, "application/pdf"); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                            val chooser = Intent.createChooser(viewIntent, "Open PDF").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(chooser)
-                        } catch (_: Exception) {}
-                    }
+                result.fold(onSuccess = { (path, skipped) ->
+                    val suffix = if (skipped > 0) " ($skipped unreadable photo${if (skipped == 1) "" else "s"} skipped)" else ""
+                    Toast.makeText(context, "Saved to $path$suffix", Toast.LENGTH_LONG).show()
                 }, onFailure = { Toast.makeText(context, "PDF export failed: ${it.localizedMessage}", Toast.LENGTH_LONG).show() })
             }
         }
@@ -96,16 +93,17 @@ fun ScanPdfScreen(viewModel: MainViewModel? = null) {
             }
             Column(
                 modifier = Modifier
+                    .landscapeContentWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) { Icon(AppIcons.PhotoLibrary, null); Spacer(Modifier.width(8.dp)); Text("Add photos") }
-                Text("Select document photos. They are converted locally into a single shareable PDF.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text("Select document photos. They are converted locally into a single PDF.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (pages.isEmpty()) Text("No photos added yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(pages) { uri ->
-                            val bmp = remember(uri) { loadBitmap(context, uri) }
+                            val bmp = remember(uri) { loadBitmap(context, uri, 512) }
                             Card(Modifier.width(160.dp).height(220.dp)) {
                                 if (bmp != null) Image(bitmap = bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             }
@@ -117,23 +115,42 @@ fun ScanPdfScreen(viewModel: MainViewModel? = null) {
     }
 }
 
-private fun loadBitmap(context: android.content.Context, uri: Uri): Bitmap? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+private fun loadBitmap(context: android.content.Context, uri: Uri, maxDimension: Int = 1600): Bitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    val longest = maxOf(bounds.outWidth, bounds.outHeight)
+    if (longest <= 0) return null
+    var sample = 1
+    while (sample * 2 <= 16 && longest / (sample * 2) >= maxDimension) sample *= 2
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
 }.getOrNull()
 
-private fun createPdf(context: android.content.Context, uris: List<Uri>): ByteArray {
-    if (uris.isEmpty()) return ByteArray(0)
+private fun createPdf(context: android.content.Context, uris: List<Uri>): Pair<ByteArray, Int> {
+    if (uris.isEmpty()) return ByteArray(0) to 0
     val document = PdfDocument()
-    uris.forEachIndexed { index, uri ->
-        val bmp = loadBitmap(context, uri) ?: return@forEachIndexed
-        val pageInfo = PdfDocument.PageInfo.Builder(bmp.width, bmp.height, index + 1).create()
-        val page = document.startPage(pageInfo)
-        val canvas = page.canvas
-        canvas.drawBitmap(bmp, 0f, 0f, null)
-        document.finishPage(page)
+    var skipped = 0
+    try {
+        uris.forEachIndexed { index, uri ->
+            val bmp = loadBitmap(context, uri)
+            if (bmp == null) {
+                skipped++
+                return@forEachIndexed
+            }
+            try {
+                val pageInfo = PdfDocument.PageInfo.Builder(bmp.width, bmp.height, index + 1).create()
+                val page = document.startPage(pageInfo)
+                page.canvas.drawBitmap(bmp, 0f, 0f, null)
+                document.finishPage(page)
+            } finally {
+                bmp.recycle()
+            }
+        }
+        val out = ByteArrayOutputStream()
+        document.writeTo(out)
+        return out.toByteArray() to skipped
+    } finally {
+        document.close()
     }
-    val out = ByteArrayOutputStream()
-    document.writeTo(out)
-    document.close()
-    return out.toByteArray()
 }

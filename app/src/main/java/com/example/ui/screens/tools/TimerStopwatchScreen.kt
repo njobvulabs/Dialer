@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.MainViewModel
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.components.landscapeContentWidth
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -33,21 +36,26 @@ fun TimerStopwatchScreen(
     var timerTotalMs by rememberSaveable { mutableLongStateOf(5L * 60_000L) }
     var timerRemainingMs by rememberSaveable { mutableLongStateOf(5L * 60_000L) }
     var timerLastTick by rememberSaveable { mutableLongStateOf(0L) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(swRunning) {
-        while (swRunning) {
-            swNow = System.currentTimeMillis()
-            delay(50)
+    LaunchedEffect(swRunning, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (swRunning) {
+                swNow = System.currentTimeMillis()
+                delay(50)
+            }
         }
     }
-    LaunchedEffect(timerRunning) {
-        while (timerRunning && timerRemainingMs > 0L) {
-            val now = System.currentTimeMillis()
-            val delta = if (timerLastTick == 0L) 0L else (now - timerLastTick).coerceAtLeast(0L)
-            timerLastTick = now
-            timerRemainingMs = (timerRemainingMs - delta).coerceAtLeast(0L)
-            if (timerRemainingMs == 0L) timerRunning = false
-            delay(200)
+    LaunchedEffect(timerRunning, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (timerRunning && timerRemainingMs > 0L) {
+                val now = System.currentTimeMillis()
+                val delta = if (timerLastTick == 0L) 0L else (now - timerLastTick).coerceAtLeast(0L)
+                timerLastTick = now
+                timerRemainingMs = (timerRemainingMs - delta).coerceAtLeast(0L)
+                if (timerRemainingMs == 0L) timerRunning = false
+                delay(200)
+            }
         }
     }
 
@@ -55,6 +63,7 @@ fun TimerStopwatchScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
         topBar = {
             FloatingTopBar(useGlass = useGlass) {
                 Text("Stopwatch & Timer", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

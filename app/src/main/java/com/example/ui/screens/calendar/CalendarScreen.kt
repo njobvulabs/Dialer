@@ -220,8 +220,17 @@ private fun EventEditor(
                             startCal.set(Calendar.MILLISECOND, 0)
                         }
                         val startAt = startCal.timeInMillis
-                        val base = initial ?: CalendarEventEntity(title = "", details = "", startAt = 0, endAt = 0)
-                        onSave(base.copy(title = title.trim(), details = details.trim(), startAt = startAt, endAt = startAt + 3_600_000L, reminderMinutes = 0))
+                        val duration = ((initial?.endAt ?: (startAt + 3_600_000L)) - (initial?.startAt ?: startAt)).coerceAtLeast(0L)
+                        val endAt = startAt + duration
+                        val base = initial ?: CalendarEventEntity(title = "", details = "", startAt = startAt, endAt = endAt, reminderMinutes = 0)
+                        onSave(
+                            base.copy(
+                                title = title.trim(),
+                                details = details.trim(),
+                                startAt = startAt,
+                                endAt = endAt
+                            )
+                        )
                     },
                     enabled = title.isNotBlank(),
                     modifier = Modifier.weight(1f)

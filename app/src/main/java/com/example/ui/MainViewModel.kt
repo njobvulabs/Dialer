@@ -34,6 +34,7 @@ import com.example.util.StorageHelper
 import com.example.util.StorageRoot
 import com.example.util.SystemCallLogImporter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -1283,20 +1284,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val notes: StateFlow<List<NoteEntity>> = repository.allNotes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val upcomingCalendarEvents: StateFlow<List<CalendarEventEntity>> =
-        repository.upcomingCalendarEvents(System.currentTimeMillis())
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val calendarNow = MutableStateFlow(System.currentTimeMillis())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val upcomingCalendarEvents: StateFlow<List<CalendarEventEntity>> = calendarNow
+        .flatMapLatest { from -> repository.upcomingCalendarEvents(from) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private fun refreshCalendarNow() { calendarNow.value = System.currentTimeMillis() }
 
     fun insertCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
         repository.insertCalendarEvent(event)
+        refreshCalendarNow()
     }
 
     fun updateCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
         repository.updateCalendarEvent(event)
+        refreshCalendarNow()
     }
 
     fun deleteCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
         repository.deleteCalendarEvent(event)
+        refreshCalendarNow()
     }
 
     // Playlists

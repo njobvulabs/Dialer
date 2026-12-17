@@ -16,12 +16,12 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,6 +41,8 @@ import com.example.ui.MainViewModel
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.screens.apkbackup.InstalledAppsSection
 import com.example.util.rememberSavedListState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.NetworkInterface
 import java.text.DecimalFormat
 import java.util.Collections
@@ -131,14 +133,20 @@ fun DeviceInfoScreen(viewModel: MainViewModel, initialTab: String = "info") {
             }
         }
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        context.registerReceiver(receiver, filter)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose {
             runCatching { context.unregisterReceiver(receiver) }
         }
     }
 
-    val sections = remember(context) { buildSections(context) }
-    val (ramPct, storagePct) = remember(context) { getUsagePercentages(context) }
+    val sections by produceState(emptyList<InfoSection>(), context) {
+        value = withContext(Dispatchers.IO) { buildSections(context) }
+    }
+    val usage by produceState(0 to 0, context) {
+        value = withContext(Dispatchers.IO) { getUsagePercentages(context) }
+    }
+    val ramPct = usage.first
+    val storagePct = usage.second
     val listState = rememberSavedListState("deviceinfo", viewModel)
     // Phone Info and APK Backup are now TWO separate screens (one tile each on
     // the Tools tab): the pill switcher that used to sit in this top bar is
@@ -293,7 +301,7 @@ fun DeviceInfoScreen(viewModel: MainViewModel, initialTab: String = "info") {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(MaterialTheme.shapes.extraSmall)
                                     .clickable {
                                         clipboardManager.setText(AnnotatedString("${item.label}: ${item.value}"))
                                         Toast.makeText(context, "Copied ${item.label}", Toast.LENGTH_SHORT).show()
@@ -330,7 +338,7 @@ private fun getUsagePercentages(context: Context): Pair<Int, Int> {
     val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val mem = ActivityManager.MemoryInfo()
     am.getMemoryInfo(mem)
-    val ramPct = (((mem.totalMem - mem.availMem).toDouble() / mem.totalMem) * 100).toInt()
+    val ramPct = if (mem.totalMem > 0) (((mem.totalMem - mem.availMem).toDouble() / mem.totalMem) * 100).toInt() else 0
 
     val stats = StatFs(Environment.getDataDirectory().absolutePath)
     val totalStorage = stats.totalBytes

@@ -14,6 +14,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,7 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -162,27 +163,31 @@ fun QrScannerScreen(
         Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
     }
 
-    fun isHttpUrl(value: String): Boolean = value.startsWith("http://") || value.startsWith("https://")
+    fun isHttpUrl(value: String): Boolean = value.startsWith("http://", true) || value.startsWith("https://", true)
+
+    fun openAppSettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+        }
+        runCatching { context.startActivity(intent) }
+            .onFailure { Toast.makeText(context, "Could not open app settings", Toast.LENGTH_SHORT).show() }
+    }
 
     fun scanBitmap(bitmap: Bitmap) {
         if (scannedValue != null || handlingResult.get()) return
         val image = InputImage.fromBitmap(bitmap, 0)
         scanner.process(image)
             .addOnSuccessListener { barcodes ->
-                if (scannedValueState.value != null) return@addOnSuccessListener
+                if (scannedValueState.value != null || handlingResult.get()) return@addOnSuccessListener
                 val raw = barcodes.firstNotNullOfOrNull { it.rawValue?.takeIf { v -> v.isNotBlank() } }
                 if (raw != null) {
                     deliverResult(raw)
                 } else {
-                    mainExecutor.execute {
-                        Toast.makeText(context, "No QR code found in image", Toast.LENGTH_SHORT).show()
-                    }
+                    Toast.makeText(context, "No QR code found in image", Toast.LENGTH_SHORT).show()
                 }
             }
             .addOnFailureListener {
-                mainExecutor.execute {
-                    Toast.makeText(context, "Failed to scan image", Toast.LENGTH_SHORT).show()
-                }
+                Toast.makeText(context, "Failed to scan image", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -190,18 +195,21 @@ fun QrScannerScreen(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null && scannedValue == null && !handlingResult.get()) {
-            try {
-                val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val bitmap = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     val source = ImageDecoder.createSource(context.contentResolver, uri)
                     ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                         decoder.isMutableRequired = false
                     }
                 } else {
                     @Suppress("DEPRECATION")
                     MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
                 }
+            }.getOrNull()
+            if (bitmap != null) {
                 scanBitmap(bitmap)
-            } catch (_: Exception) {
+            } else {
                 Toast.makeText(context, "Could not load image", Toast.LENGTH_SHORT).show()
             }
         }
@@ -243,6 +251,10 @@ fun QrScannerScreen(
                 Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
                     Text("Grant Permission")
                 }
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(onClick = ::openAppSettings) {
+                    Text("Open Settings")
+                }
             }
         } else {
             AndroidView(
@@ -262,22 +274,26 @@ fun QrScannerScreen(
                             .also { analysis ->
                                 analysis.setAnalyzer(cameraExecutor) { imageProxy ->
                                     val mediaImage = imageProxy.image
-                                    if (mediaImage != null && scannedValueState.value == null && !handlingResult.get()) {
-                                        val image = InputImage.fromMediaImage(
-                                            mediaImage,
-                                            imageProxy.imageInfo.rotationDegrees
-                                        )
-                                        scanner.process(image)
-                                            .addOnSuccessListener { barcodes ->
-                                                if (scannedValueState.value != null || handlingResult.get()) return@addOnSuccessListener
-                                                val raw = barcodes.firstNotNullOfOrNull { it.rawValue?.takeIf { v -> v.isNotBlank() } }
-                                                if (raw != null) deliverResult(raw)
-                                            }
-                                            .addOnCompleteListener {
-                                                imageProxy.close()
-                                            }
-                                    } else {
-                                        imageProxy.close()
+                                    try {
+                                        if (mediaImage != null && scannedValueState.value == null && !handlingResult.get()) {
+                                            val image = InputImage.fromMediaImage(
+                                                mediaImage,
+                                                imageProxy.imageInfo.rotationDegrees
+                                            )
+                                            scanner.process(image)
+                                                .addOnSuccessListener { barcodes ->
+                                                    if (scannedValueState.value != null || handlingResult.get()) return@addOnSuccessListener
+                                                    val raw = barcodes.firstNotNullOfOrNull { it.rawValue?.takeIf { v -> v.isNotBlank() } }
+                                                    if (raw != null) deliverResult(raw)
+                                                }
+                                                .addOnCompleteListener {
+                                                    imageProxy.close()
+                                                }
+                                        } else {
+                                            imageProxy.close()
+                                        }
+                                    } catch (_: Throwable) {
+                                        runCatching { imageProxy.close() }
                                     }
                                 }
                             }
@@ -323,8 +339,10 @@ fun QrScannerScreen(
                 if (hasFlash) {
                     FloatingActionButton(
                         onClick = {
-                            torchEnabled = !torchEnabled
-                            cameraControl?.enableTorch(torchEnabled)
+                            val next = !torchEnabled
+                            val ok = runCatching { cameraControl?.enableTorch(next) }.isSuccess
+                            if (ok) torchEnabled = next
+                            else Toast.makeText(context, "Could not toggle torch", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -414,26 +432,22 @@ fun QrScannerScreen(
                                 ) {
                                     Text("Scan Again")
                                 }
-                                Button(
-                                    onClick = {
-                                        if (isHttpUrl(value)) {
-                                            onOpenUrl(value)
-                                            onClose()
-                                        } else {
-                                            val intent = when {
-                                                value.startsWith("tel:") -> Intent(Intent.ACTION_DIAL, Uri.parse(value))
-                                                value.startsWith("mailto:") -> Intent(Intent.ACTION_SENDTO, Uri.parse(value))
-                                                else -> Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(value)}"))
-                                            }
-                                            runCatching { context.startActivity(intent) }
-                                                .onFailure {
-                                                    Toast.makeText(context, "Cannot open this content", Toast.LENGTH_SHORT).show()
-                                                }
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text("Open")
+                                if (isHttpUrl(value)) {
+                                    Button(
+                                        onClick = { onOpenUrl(value) },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("Open in browser")
+                                    }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = {
+                                            onOpenUrl("https://www.google.com/search?q=${Uri.encode(value)}")
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("Search in browser")
+                                    }
                                 }
                             }
                             OutlinedButton(
