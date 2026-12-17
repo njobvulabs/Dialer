@@ -125,10 +125,14 @@ private class CodeHighlighter(
     override fun filter(text: AnnotatedString): TransformedText {
         val builder = AnnotatedString.Builder(text)
         val source = text.text
-        val keywords = when (extension.lowercase(Locale.getDefault())) {
+    val keywords = when (extension.lowercase(Locale.getDefault())) {
             "json" -> setOf("true", "false", "null")
-            "xml", "html" -> setOf("true", "false", "null")
+            "xml", "html", "htm" -> setOf("true", "false", "null")
+            "css" -> setOf("color", "background", "margin", "padding", "border", "font", "width", "height")
+            "js" -> setOf("function", "var", "let", "const", "return", "if", "else", "for", "while", "switch",
+                "case", "default", "try", "catch", "import", "export", "class", "new", "this", "super")
             "sql" -> setOf("select", "from", "where", "insert", "update", "delete", "create", "table", "null")
+            "md" -> setOf("#", "##", "###", "####", "######", "*", "**", "`", ">")
             else -> setOf(
                 "val", "var", "fun", "class", "object", "if", "else", "when", "for", "while", "return",
                 "import", "package", "data", "sealed", "override", "private", "public", "true", "false", "null",
