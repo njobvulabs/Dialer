@@ -412,8 +412,8 @@ fun GeckoBrowserScreen(
                     manager.customEngineUrl(),
                     manager.searxngInstance()
                 )
-            } else if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                url = "https://$url"
+            } else if (!url.contains("://")) {
+                url = "${GeckoTabManager.defaultSchemeFor(url)}://$url"
             }
         }
         tab.url = url

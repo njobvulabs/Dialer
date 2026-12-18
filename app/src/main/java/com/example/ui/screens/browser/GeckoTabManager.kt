@@ -160,7 +160,32 @@ class GeckoTabManager(
             val t = input.trim()
             if (t.isEmpty()) return false
             if (t.startsWith("http://") || t.startsWith("https://") || t.contains("://")) return true
+            if (!t.contains(" ") && isLocalAddress(t)) return true
             return !t.contains(" ") && t.contains(".") && t.lastOrNull()?.isLetterOrDigit() == true
+        }
+
+        fun defaultSchemeFor(input: String): String =
+            if (isLocalAddress(input)) "http" else "https"
+
+        private fun isLocalAddress(input: String): Boolean {
+            val authority = input.trim().substringBefore("/").substringBefore("?").substringBefore("#")
+            if (authority.isEmpty() || authority.contains(" ")) return false
+            val host = when {
+                authority.startsWith("[") -> authority.substringAfter("[").substringBefore("]")
+                authority.count { it == ':' } > 1 -> authority
+                else -> authority.substringBefore(":")
+            }
+            if (host.isEmpty()) return false
+            if (host.equals("localhost", ignoreCase = true) || host.endsWith(".local", ignoreCase = true)) {
+                return true
+            }
+            if (host.contains(":")) {
+                return host.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
+            }
+            val parts = host.split(".")
+            return parts.size == 4 && parts.all { part ->
+                part.length in 1..3 && part.all(Char::isDigit) && part.toIntOrNull() in 0..255
+            }
         }
     }
     val tabs = androidx.compose.runtime.mutableStateListOf<GeckoTab>()
