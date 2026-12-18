@@ -165,10 +165,18 @@ fun AudioPlayerScreen(
     LaunchedEffect(Unit) { viewModel.ensureMediaIndexFresh() }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.ensureMediaIndexFresh()
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshMediaIndex(force = true)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(30_000)
+                viewModel.ensureMediaIndexFresh()
+            }
+        }
     }
     val playlists by viewModel.playlists.collectAsState()
     val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
@@ -1054,11 +1062,6 @@ fun AudioPlayerScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
-
-                IconButton(onClick = { viewModel.refreshMediaIndex(force = true) }) {
-                    Icon(AppIcons.Refresh, contentDescription = "Refresh Index")
-                }
 
                 IconButton(onClick = { showQueueSheet = true }) {
                     Icon(AppIcons.PlaylistPlay, contentDescription = "Play queue")

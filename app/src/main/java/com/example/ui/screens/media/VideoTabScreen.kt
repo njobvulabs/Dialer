@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
@@ -87,10 +88,18 @@ fun VideoTabScreen(
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.ensureMediaIndexFresh()
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshMediaIndex(force = true)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                kotlinx.coroutines.delay(30_000)
+                viewModel.ensureMediaIndexFresh()
+            }
+        }
     }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -323,7 +332,7 @@ fun VideoTabScreen(
             }
         }
 
-        // Header Bar: Search, View Switcher, Refresh, Sort & Equalizer
+        // Header Bar: Search, View Switcher, Sort & Equalizer
         if (!selectMode) {
         val useGlassmorphism by viewModel.useGlassmorphism.collectAsState()
         FloatingTopBar(useGlass = useGlassmorphism) {
@@ -359,18 +368,6 @@ fun VideoTabScreen(
                 }
 
             Spacer(modifier = Modifier.width(6.dp))
-
-            // Refresh Media Index
-            IconButton(
-                onClick = { viewModel.refreshMediaIndex(force = true) },
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                )
-            ) {
-                Icon(AppIcons.Refresh, contentDescription = "Refresh")
-            }
-
-            Spacer(modifier = Modifier.width(4.dp))
 
             // Display Mode Switcher (VLC Folders / Grid / List)
             IconButton(
