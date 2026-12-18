@@ -1,13 +1,10 @@
 package com.example.ui.screens.browser
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,37 +89,18 @@ internal class BrowserUi : TabEvents {
 
     override fun onExternalDownload(response: WebResponse) {
         val c = ctx ?: run { runCatching { response.body?.close() }; return }
-        
+
         // Get filename and size from response
         val (fileName, mimeType) = geckoDownloadName(response)
         val contentLength = response.headers["Content-Length"]?.toLongOrNull()
-        
-        // Show confirmation dialog
-        val alert = AlertDialog.Builder(c)
-            .setTitle("Download")
-            .setMessage("Download \"$fileName\"${contentLength?.let { " (${humanBytes(it)})" } ?: ""}?")
-            .setPositiveButton("Yes") { _, _ ->
-                // Create download job and start it
-                val job = UtilDownloadManager.createDirectDownloadJob(response.uri, fileName, mimeType, contentLength)
-                UtilDownloadManager.startDirectDownload(c, job)
-            }
-            .setNegativeButton("No") { _, _ ->
-                runCatching { response.body?.close() }
-            }
-            .setOnCancelListener { runCatching { response.body?.close() } }
-            .create()
-        
-        // Show on main thread
-        Handler(Looper.getMainLooper()).post { alert.show() }
-    }
 
-    /** Human-readable byte size, e.g. "35.7 MB". */
-    private fun humanBytes(bytes: Long): String = when {
-        bytes >= 1L shl 30 -> "%.2f GB".format(bytes / 1073741824f)
-        bytes >= 1L shl 20 -> "%.1f MB".format(bytes / 1048576f)
-        bytes >= 1L shl 10 -> "%.0f KB".format(bytes / 1024f)
-        bytes > 0 -> "$bytes B"
-        else -> ""
+        // Downloads are dialog-free: start the direct job immediately.
+        val job = UtilDownloadManager.createDirectDownloadJob(response.uri, fileName, mimeType, contentLength)
+        try {
+            UtilDownloadManager.startDirectDownload(c, job)
+        } finally {
+            runCatching { response.body?.close() }
+        }
     }
 
     override fun onTabCrashed(tab: GeckoTab, killed: Boolean) {

@@ -132,7 +132,7 @@ internal fun SiteInfoSheet(
                         secure -> AppIcons.Lock
                         else -> AppIcons.Public
                     },
-                    contentDescription = null,
+                    contentDescription = if (secure) "Secure connection" else "Connection not secure",
                     tint = if (secure) Color(0xFF16A34A) else MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(16.dp)
                 )

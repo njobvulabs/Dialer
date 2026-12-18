@@ -4,6 +4,9 @@
 - Local/IP URLs in the browser and Web App Creator default to `http://` instead of being upgraded to HTTPS.
 - GeckoView load failures now show `assets/browser_error.html` with Retry/Back and temporary bad-certificate/HTTPS-only overrides in the browser and all Gecko web apps, including custom slots.
 - Web App Creator custom slots share the browser URL normalization and use WebAppEngine insecure-connection handling for local/self-signed sites.
+- Browser: removed the obsolete download confirmation dialog; direct downloads no longer overwrite canceled jobs and now report ETA correctly.
+- Browser: URL normalization accepts trailing `/ ? #`, bookmark add/remove guards empty/NTP states, and find-in-page shows “No matches”.
+- Browser: image long-press can open in a new tab and downloads go through the in-app download queue (blocked in private tabs); site-permission sheet gained “Reset this site”.
 
 ## Version 2026‑12‑13
 - **Back‑button removal**: Video Downloader and OCR top bars no longer display an on‑screen back button; the UI relies solely on the system back gesture.

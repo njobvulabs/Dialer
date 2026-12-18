@@ -40,9 +40,10 @@ internal fun FindInPageBar(
                 onClose = onClose,
                 modifier = Modifier.weight(1f)
             )
+            val canNavigate = query.isNotBlank() && matchLabel.contains("/")
             Text(matchLabel, style = MaterialTheme.typography.labelSmall)
-            IconButton(onClick = onPrev) { Text("↑", fontWeight = FontWeight.Bold) }
-            IconButton(onClick = onNext) { Text("↓", fontWeight = FontWeight.Bold) }
+            IconButton(onClick = onPrev, enabled = canNavigate) { Text("↑", fontWeight = FontWeight.Bold) }
+            IconButton(onClick = onNext, enabled = canNavigate) { Text("↓", fontWeight = FontWeight.Bold) }
         }
     }
 }

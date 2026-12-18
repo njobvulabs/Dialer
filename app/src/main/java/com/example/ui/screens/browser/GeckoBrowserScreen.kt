@@ -755,50 +755,50 @@ fun GeckoBrowserScreen(
                     )
                 }
 
-                if (showFindBar) {
-                    FindInPageBar(
-                        query = findQuery,
-                        onQueryChange = { q ->
-                            findQuery = q
-                            val s = activeSession
-                            if (s == null) {
-                                // no session to search
-                            } else if (q.isNotEmpty()) {
-                                s.finder.find(q, GeckoSession.FINDER_FIND_FORWARD).accept({ r ->
-                                    ui.matchInfo.value =
-                                        if (r != null && r.total > 0) "${r.current}/${r.total}" else ""
-                                }, { })
-                            } else {
-                                runCatching { s.finder.clear() }
-                                ui.matchInfo.value = ""
-                            }
-                        },
-                        matchLabel = ui.matchInfo.value,
-                        onPrev = {
-                            val s = activeSession ?: return@FindInPageBar
-                            if (findQuery.isNotEmpty()) {
-                                s.finder.find(findQuery, GeckoSession.FINDER_FIND_BACKWARDS)
-                                    .accept({ r ->
-                                        if (r != null) ui.matchInfo.value = "${r.current}/${r.total}"
-                                    }, { })
-                            }
-                        },
-                        onNext = {
-                            val s = activeSession ?: return@FindInPageBar
-                            if (findQuery.isNotEmpty()) {
-                                s.finder.find(findQuery, GeckoSession.FINDER_FIND_FORWARD)
-                                    .accept({ r ->
-                                        if (r != null) ui.matchInfo.value = "${r.current}/${r.total}"
-                                    }, { })
-                            }
-                        },
-                        onClose = {
-                            showFindBar = false
-                            ui.matchInfo.value = ""
-                            runCatching { activeSession?.finder?.clear() }
+                        if (showFindBar) {
+                            FindInPageBar(
+                                query = findQuery,
+                                onQueryChange = { q ->
+                                    findQuery = q
+                                    val s = activeSession
+                                    if (s == null) {
+                                        ui.matchInfo.value = if (q.isBlank()) "" else "Open a page"
+                                    } else if (q.isNotEmpty()) {
+                                        s.finder.find(q, GeckoSession.FINDER_FIND_FORWARD).accept({ r ->
+                                            ui.matchInfo.value =
+                                                if (r != null && r.total > 0) "${r.current}/${r.total}" else "No matches"
+                                        }, { ui.matchInfo.value = "No matches" })
+                                    } else {
+                                        runCatching { s.finder.clear() }
+                                        ui.matchInfo.value = ""
+                                    }
+                                },
+                                matchLabel = ui.matchInfo.value,
+                                onPrev = {
+                                    val s = activeSession ?: return@FindInPageBar
+                                    if (findQuery.isNotEmpty()) {
+                                        s.finder.find(findQuery, GeckoSession.FINDER_FIND_BACKWARDS)
+                                            .accept({ r ->
+                                                ui.matchInfo.value = if (r != null && r.total > 0) "${r.current}/${r.total}" else "No matches"
+                                            }, { })
+                                    }
+                                },
+                                onNext = {
+                                    val s = activeSession ?: return@FindInPageBar
+                                    if (findQuery.isNotEmpty()) {
+                                        s.finder.find(findQuery, GeckoSession.FINDER_FIND_FORWARD)
+                                            .accept({ r ->
+                                                ui.matchInfo.value = if (r != null && r.total > 0) "${r.current}/${r.total}" else "No matches"
+                                            }, { })
+                                    }
+                                },
+                                onClose = {
+                                    showFindBar = false
+                                    ui.matchInfo.value = ""
+                                    runCatching { activeSession?.finder?.clear() }
+                                }
+                            )
                         }
-                    )
-                }
 
                 if (activeTab?.isPrivate == true) {
                     Surface(color = Color(0xFF581C87)) {
@@ -1043,10 +1043,12 @@ fun GeckoBrowserScreen(
                                 if (isBookmarked) "Remove Bookmark" else "Add Bookmark"
                             ) {
                                 if (isBookmarked) {
-                                    bookmarks.find { it.url == ui.urlInput.value }
-                                        ?.let { viewModel.deleteBookmark(it) }
-                                    Toast.makeText(context, "Removed bookmark", Toast.LENGTH_SHORT).show()
-                                } else {
+                                    val target = bookmarks.find { it.url == ui.urlInput.value }
+                                    if (target != null) {
+                                        viewModel.deleteBookmark(target)
+                                        Toast.makeText(context, "Removed bookmark", Toast.LENGTH_SHORT).show()
+                                    }
+                                } else if (ui.urlInput.value.startsWith("http")) {
                                     viewModel.addBookmark(activeTab?.title.ifBlankOrNull() ?: ui.urlInput.value,
                                         ui.urlInput.value)
                                     Toast.makeText(context, "Added bookmark", Toast.LENGTH_SHORT).show()
@@ -1699,31 +1701,25 @@ fun GeckoBrowserScreen(
                 }
 
                 fun downloadImage() {
-                    // Direct file save: an image has no streams to merge, so yt-dlp
-                    // (Video Downloader) is the wrong tool here. The system
-                    // DownloadManager is used instead and must not touch Gecko.
                     val source = link ?: return
-                    val name = source.substringAfterLast('/').substringBefore('?')
-                        .ifBlank { "image" }
-                        .let { if (target.isImage) it else "$it.jpg" }
-                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
-                    runCatching {
-                        val req = android.app.DownloadManager.Request(Uri.parse(source))
-                            .setTitle(name)
-                            .setNotificationVisibility(
-                                android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-                            )
-                            .setDestinationInExternalPublicDir(
-                                android.os.Environment.DIRECTORY_DOWNLOADS,
-                                "${name.substringBeforeLast('.', name)}_${System.currentTimeMillis() % 100000}" +
-                                    ".${name.substringAfterLast('.', "jpg")}"
-                            )
-                        (context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager)
-                            .enqueue(req)
-                        Toast.makeText(context, "Downloading $name", Toast.LENGTH_SHORT).show()
-                    }.onFailure {
-                        Toast.makeText(context, "Download failed to start", Toast.LENGTH_SHORT).show()
+                    val tab = manager.activeTab()
+                    if (tab?.isPrivate == true) {
+                        Toast.makeText(context, "Downloads are off in private tabs", Toast.LENGTH_SHORT).show()
+                        return
                     }
+                    val raw = source.substringAfterLast('/').substringBefore('?').ifBlank { "image.jpg" }
+                    val name = raw.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val ext = name.substringAfterLast('.', "").lowercase()
+                    val mime = when (ext) {
+                        "png" -> "image/png"
+                        "webp" -> "image/webp"
+                        "gif" -> "image/gif"
+                        "jpg", "jpeg" -> "image/jpeg"
+                        else -> "image/jpeg"
+                    }
+                    val finalName = if (ext in setOf("png", "webp", "gif", "jpg", "jpeg")) name else "$name.jpg"
+                    val job = UtilDownloadManager.createDirectDownloadJob(source, finalName, mime, null)
+                    UtilDownloadManager.startDirectDownload(context, job)
                 }
 
                 AlertDialog(
@@ -1806,6 +1802,17 @@ fun GeckoBrowserScreen(
                                 ) { Text("Select All") }
                             }
                             if (target.isImage) {
+                                val img = link
+                                if (img != null) {
+                                    TextButton(
+                                        onClick = {
+                                            dismiss()
+                                            manager.newTab(img, isPrivate = activeTab?.isPrivate == true, activate = true)
+                                            attachedTabId = 0L
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text("Open Image in New Tab") }
+                                }
                                 TextButton(
                                     onClick = { dismiss(); downloadImage() },
                                     modifier = Modifier.fillMaxWidth()

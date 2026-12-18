@@ -930,6 +930,7 @@ object DownloadManager {
         val downloadId = downloadManager.enqueue(request)
         // Remember the system id so pause()/resumeOrRetry()/cancel() can reach it.
         directIds[job.id] = downloadId
+        val start = System.currentTimeMillis()
 
         // Monitor progress
         val query = android.app.DownloadManager.Query().setFilterById(downloadId)
@@ -940,6 +941,8 @@ object DownloadManager {
             val cursor = downloadManager.query(query)
             try {
                 if (!cursor.moveToFirst()) {
+                    val current = jobs.firstOrNull { it.id == job.id }
+                    if (current == null || current.state == DlState.FAILED || current.state == DlState.DONE || current.state == DlState.CANCELED) break
                     updateJob(job.id) { it.copy(state = DlState.FAILED, error = "Download query failed", phase = null) }
                     break
                 }
@@ -980,7 +983,7 @@ object DownloadManager {
                             lastProgress = progress
                             val eta = if (bytesDownloaded > 0 && totalSize > bytesDownloaded) {
                                 // Estimate ETA based on current speed
-                                val elapsed = System.currentTimeMillis() - job.id // approximate
+                                val elapsed = System.currentTimeMillis() - start
                                 if (elapsed > 0) ((totalSize - bytesDownloaded) * elapsed / bytesDownloaded / 1000).toLong() else -1L
                             } else -1L
                             updateJob(job.id) { j ->

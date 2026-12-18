@@ -96,6 +96,12 @@ internal fun SitePermissionsEditor(
                 }
             )
         }
+        if (currentOrigin != null && SitePermissions.decisionsFor(context, currentOrigin).isNotEmpty()) {
+            TextButton(onClick = {
+                SitePermissions.clearOrigin(context, currentOrigin)
+                refreshKey++
+            }) { Text("Reset this site") }
+        }
 
         // ---- Everything else that has a stored decision ----
         val others = stored.filter { it != currentOrigin }

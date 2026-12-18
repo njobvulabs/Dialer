@@ -118,6 +118,12 @@ internal fun NewTabPage(
                     }
                 }
             }
+            Text(
+                "Long-press a tile to remove it",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            )
 
             if (topSites.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))

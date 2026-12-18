@@ -91,11 +91,12 @@ internal fun BrowserChrome(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val siteInfoEnabled = !isPrivate && displayUrl.isNotEmpty() && displayUrl != "Search or enter address"
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
                                 .clip(CircleShape)
-                                .clickable(onClick = onSiteInfoClick),
+                                .then(if (siteInfoEnabled) Modifier.clickable(onClick = onSiteInfoClick) else Modifier),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -104,8 +105,9 @@ internal fun BrowserChrome(
                                     secure -> AppIcons.Lock
                                     else -> AppIcons.Public
                                 },
-                                contentDescription = "Site information",
+                                contentDescription = if (siteInfoEnabled) "Site information" else null,
                                 tint = when {
+                                    !siteInfoEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                                     isPrivate -> MaterialTheme.colorScheme.onTertiaryContainer
                                     secure -> MaterialTheme.colorScheme.primary
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -210,9 +212,6 @@ internal fun BrowserChrome(
                 }
                 IconButton(onClick = onOpenDownloads) {
                     Icon(AppIcons.Download, "Downloads")
-                }
-                IconButton(onClick = onExit) {
-                    Icon(AppIcons.Close, "Exit browser")
                 }
             }
         }

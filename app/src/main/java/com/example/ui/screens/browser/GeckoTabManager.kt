@@ -130,7 +130,6 @@ class GeckoTabManager(
             val q = Uri.encode(query)
             if (name == "Custom") {
                 val tpl = customTemplate.takeIf { it.contains("{search}") }
-                    ?: customTemplate.takeIf { it.startsWith("http") }?.plus("{search}")
                     ?: "https://www.google.com/search?q={search}"
                 return tpl.replace("{search}", q)
             }
@@ -162,7 +161,7 @@ class GeckoTabManager(
             if (t.isEmpty()) return false
             if (t.startsWith("http://") || t.startsWith("https://") || t.contains("://")) return true
             if (!t.contains(" ") && isLocalAddress(t)) return true
-            return !t.contains(" ") && t.contains(".") && t.lastOrNull()?.isLetterOrDigit() == true
+            return !t.contains(" ") && t.contains(".")
         }
 
         fun defaultSchemeFor(input: String): String =
@@ -411,10 +410,7 @@ class GeckoTabManager(
     }
 
     fun switchTo(index: Int) {
-        if (index !in tabs.indices || index == activeIndex) {
-            activeIndex = index
-            return
-        }
+        if (index !in tabs.indices || index == activeIndex) return
         activeTab()?.let { park(it) }
         activeIndex = index
         evictStaleSessions()
