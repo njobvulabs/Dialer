@@ -60,6 +60,7 @@ object WebAppEngine {
             val settings = GeckoRuntimeSettings.Builder()
                 .consoleOutput(BuildConfig.DEBUG)
                 .remoteDebuggingEnabled(true)
+                .allowInsecureConnections(GeckoRuntimeSettings.ALLOW_ALL)
                 .contentBlocking(contentBlocking)
                 .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
                 .arguments(arrayOf("-profile", profile.absolutePath))

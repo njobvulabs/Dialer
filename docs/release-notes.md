@@ -1,6 +1,11 @@
 # Release Notes
 
-## Version 2026‑12‑13 (this release)
+## Version 2026‑12‑18 (this release)
+- Local/IP URLs in the browser and Web App Creator default to `http://` instead of being upgraded to HTTPS.
+- GeckoView load failures now show `assets/browser_error.html` with Retry/Back and temporary bad-certificate/HTTPS-only overrides in the browser and all Gecko web apps, including custom slots.
+- Web App Creator custom slots share the browser URL normalization and use WebAppEngine insecure-connection handling for local/self-signed sites.
+
+## Version 2026‑12‑13
 - **Back‑button removal**: Video Downloader and OCR top bars no longer display an on‑screen back button; the UI relies solely on the system back gesture.
 - **Glassmorphism**: `FloatingTopBar` now respects `viewModel.useGlassmorphism.value` on Video Downloader, OCR, and other immersive screens.
 - **Settings search UI**: Search bar moved to the Settings top‑bar as an icon; clicking the icon toggles visibility of the `AppSearchField`. Section‑jump chips remain unchanged.

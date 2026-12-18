@@ -169,7 +169,9 @@ page without a reload. Keep-alive foreground services protect the last-used web 
 OEM ROMs. Facebook image/file downloads save straight to `Download/` without a second
 confirmation. The ⬇ Quick Download button uses page-video detection and exported Gecko cookies
 for login-required videos. **Web App Creator** supports up to 4 custom web-app slots, each with
-its own process and profile.
+its own process and profile. Custom-app URLs use browser-style normalization (local hosts default
+to `http://`), and load failures display the in-app error page with a temporary self-signed
+certificate override.
 
 ## Tools
 

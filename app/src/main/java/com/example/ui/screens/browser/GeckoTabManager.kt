@@ -168,6 +168,31 @@ class GeckoTabManager(
         fun defaultSchemeFor(input: String): String =
             if (isLocalAddress(input)) "http" else "https"
 
+        fun loadErrorPageUri(uri: String?, error: WebRequestError): String {
+            val certificate = runCatching { error.certificate }.getOrNull()
+            val overrideAllowed = error.code == WebRequestError.ERROR_SECURITY_BAD_CERT
+            return Uri.Builder()
+                .scheme("resource")
+                .authority("android")
+                .appendPath("assets")
+                .appendPath("browser_error.html")
+                .appendQueryParameter("url", uri.orEmpty())
+                .appendQueryParameter("code", error.code.toString())
+                .appendQueryParameter("category", error.category.toString())
+                .appendQueryParameter("showCert", overrideAllowed.toString())
+                .appendQueryParameter(
+                    "subject",
+                    runCatching { certificate?.subjectDN?.name }.getOrNull().orEmpty()
+                )
+                .appendQueryParameter(
+                    "issuer",
+                    runCatching { certificate?.issuerDN?.name }.getOrNull().orEmpty()
+                )
+                .appendQueryParameter("showHttp", (error.code == WebRequestError.ERROR_HTTPS_ONLY).toString())
+                .build()
+                .toString()
+        }
+
         private val PRESERVED_SCHEMES = listOf(
             "about:", "resource:", "file:", "data:", "intent:", "tel:", "mailto:",
             "sms:", "smsto:", "geo:", "market:"
@@ -574,31 +599,6 @@ class GeckoTabManager(
 
     // ---------------------------------------------------------- delegates
 
-    private fun loadErrorPageUri(uri: String?, error: WebRequestError): String {
-        val certificate = runCatching { error.certificate }.getOrNull()
-        val overrideAllowed = error.code == WebRequestError.ERROR_SECURITY_BAD_CERT
-        return Uri.Builder()
-            .scheme("resource")
-            .authority("android")
-            .appendPath("assets")
-            .appendPath("browser_error.html")
-            .appendQueryParameter("url", uri.orEmpty())
-            .appendQueryParameter("code", error.code.toString())
-            .appendQueryParameter("category", error.category.toString())
-            .appendQueryParameter("showCert", overrideAllowed.toString())
-            .appendQueryParameter(
-                "subject",
-                runCatching { certificate?.subjectDN?.name }.getOrNull().orEmpty()
-            )
-            .appendQueryParameter(
-                "issuer",
-                runCatching { certificate?.issuerDN?.name }.getOrNull().orEmpty()
-            )
-            .appendQueryParameter("showHttp", (error.code == WebRequestError.ERROR_HTTPS_ONLY).toString())
-            .build()
-            .toString()
-    }
-
     private fun attachDelegates(session: GeckoSession, tab: GeckoTab) {
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
@@ -786,7 +786,7 @@ class GeckoTabManager(
                 error: WebRequestError
             ): GeckoResult<String> {
                 if (!uri.isNullOrBlank()) tab.url = uri
-                return GeckoResult.fromValue(loadErrorPageUri(uri, error))
+                return GeckoResult.fromValue(GeckoTabManager.loadErrorPageUri(uri, error))
             }
         }
 

@@ -51,6 +51,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.content.ContextCompat
 import com.example.service.WebAppKeepAliveService
+import com.example.ui.screens.browser.GeckoTabManager
 import com.example.util.QuickDownloadDialog
 import com.example.util.autoDownloadExternal
 import kotlinx.coroutines.delay
@@ -61,6 +62,7 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 import com.example.util.pickFileToCache
 import java.io.File
@@ -101,7 +103,7 @@ object GeckoWebAppHolder {
             )
             val profileDir = CustomWebApps.profileDirFor(appId)
             session.open(WebAppEngine.get(context.applicationContext, profileDir))
-            session.loadUri(url)
+            session.loadUri(profileDir?.let { CustomWebApps.normalizeUrl(url) } ?: url)
             sessions[appId] = session
             return session
         }
@@ -406,7 +408,9 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
                 isInBFCache: Boolean
             ) {
                 url?.let { u ->
-                    Handler(Looper.getMainLooper()).post { currentUrl = u }
+                    if (!u.startsWith("resource://android/assets/browser_error.html")) {
+                        Handler(Looper.getMainLooper()).post { currentUrl = u }
+                    }
                 }
             }
 
@@ -436,6 +440,13 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
                 }
                 return null
             }
+
+            override fun onLoadError(
+                session: GeckoSession,
+                uri: String?,
+                error: WebRequestError
+            ): GeckoResult<String> =
+                GeckoResult.fromValue(GeckoTabManager.loadErrorPageUri(uri, error))
         }
         session.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onExternalResponse(session: GeckoSession, response: WebResponse) {

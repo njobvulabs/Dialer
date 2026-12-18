@@ -1,10 +1,13 @@
 package com.example.ui.screens.webapp
 
 import android.content.Context
+import android.net.Uri
 import com.example.ui.components.AppIcons
 import com.example.ui.screens.apps.AppItem
+import com.example.ui.screens.browser.GeckoTabManager
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 /**
  * A user-created web app (the NJ-Dialer "Web App Creator"). Persisted in the
@@ -108,17 +111,21 @@ object CustomWebApps {
         return java.io.File(context.filesDir, dirName).deleteRecursively()
     }
 
-    /** Normalize a user-entered URL: add https:// when no scheme, require http(s). */
+    /** Normalize a user-entered URL: preserve explicit schemes, default local addresses to http. */
     fun normalizeUrl(raw: String): String? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
-        val withScheme = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) trimmed
-        else "https://$trimmed"
-        return runCatching { android.net.Uri.parse(withScheme) }.getOrNull()
-            ?.takeIf { it.scheme == "http" || it.scheme == "https" }
-            ?.toString()
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
+        val withScheme = when {
+            trimmed.contains("://") -> trimmed
+            GeckoTabManager.looksLikeUrl(trimmed) ->
+                "${GeckoTabManager.defaultSchemeFor(trimmed)}://$trimmed"
+            else -> return null
+        }
+        val parsed = runCatching { Uri.parse(withScheme) }.getOrNull() ?: return null
+        val scheme = parsed.scheme?.lowercase(Locale.ROOT)
+        if (scheme != "http" && scheme != "https") return null
+        if (parsed.host.isNullOrBlank()) return null
+        return parsed.toString().trim().takeIf { it.isNotEmpty() }
     }
 
     fun toWebAppModule(app: CustomWebApp): WebAppModule = WebAppModule(
