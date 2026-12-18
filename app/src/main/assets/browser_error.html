@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page could not be loaded</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: Roboto, system-ui, -apple-system, sans-serif;
+  background: #0b1017;
+  color: #edf2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(80, 120, 200, 0.20), transparent 45%),
+    #0b1017;
+}
+.card {
+  width: min(560px, 100%);
+  padding: 28px 22px;
+  border: 1px solid #2a3441;
+  border-radius: 18px;
+  background: rgba(18, 24, 33, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.badge {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: #3a2530;
+  color: #ffb4c4;
+  font-size: 24px;
+  font-weight: 700;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.lede {
+  margin: 0 0 18px;
+  color: #aab7c5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.url {
+  padding: 12px 14px;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #101824;
+  color: #dbe7ff;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.meta {
+  margin-top: 12px;
+  color: #8494a6;
+  font-size: 12px;
+}
+.cert {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 3px solid #d88a9d;
+  border-radius: 8px;
+  background: #231922;
+  color: #d9c3cb;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.status {
+  margin-top: 14px;
+  color: #ffb4c4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #3b4859;
+  border-radius: 10px;
+  background: #1c2735;
+  color: #e8eef7;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #263449; }
+button:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+button.primary { border-color: #7aa2ff; background: #7aa2ff; color: #08101d; font-weight: 700; }
+button.primary:hover { background: #9bb8ff; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="badge">!</div>
+  <h1>Page could not be loaded</h1>
+  <p class="lede">The NJ-Dialer browser could not open this address.</p>
+  <div class="url" id="failedUrl"></div>
+  <div class="meta" id="meta"></div>
+  <div class="cert" id="cert" hidden></div>
+  <div class="status" id="status" hidden></div>
+  <div class="actions">
+    <button class="primary" id="retry">Try again</button>
+    <button id="back" hidden>Go back</button>
+    <button id="accept" hidden>Accept the risk and continue</button>
+    <button id="httpsOnly" hidden>Continue insecurely</button>
+  </div>
+</main>
+<script>
+(function () {
+  const uri = document.documentURI || "";
+  const query = uri.indexOf("?") >= 0 ? uri.slice(uri.indexOf("?") + 1) : "";
+  const params = new URLSearchParams(query);
+  const failed = params.get("url") || "";
+  const code = params.get("code") || "";
+  const category = params.get("category") || "";
+  const subject = params.get("subject") || "";
+  const issuer = params.get("issuer") || "";
+  const showCert = params.get("showCert") === "true";
+  const showHttp = params.get("showHttp") === "true";
+
+  const urlNode = document.getElementById("failedUrl");
+  const metaNode = document.getElementById("meta");
+  const certNode = document.getElementById("cert");
+  const statusNode = document.getElementById("status");
+  const retryNode = document.getElementById("retry");
+  const backNode = document.getElementById("back");
+  const acceptNode = document.getElementById("accept");
+  const httpsNode = document.getElementById("httpsOnly");
+
+  urlNode.textContent = failed || "Unknown address";
+  metaNode.textContent = "Error code: " + (code || "unknown") + (category ? "  ·  Category: " + category : "");
+
+  if (subject || issuer) {
+    certNode.textContent = "Certificate subject: " + (subject || "unknown") + "\nIssuer: " + (issuer || "unknown");
+    certNode.hidden = false;
+  }
+
+  function showStatus(message) {
+    statusNode.textContent = message;
+    statusNode.hidden = false;
+  }
+
+  function goFailedUrl() {
+    if (!failed) {
+      location.reload();
+      return;
+    }
+    location.replace(failed);
+  }
+
+  retryNode.addEventListener("click", goFailedUrl);
+
+  if (window.history.length > 1) {
+    backNode.hidden = false;
+    backNode.addEventListener("click", function () {
+      window.history.back();
+    });
+  }
+
+  if (showCert && typeof document.addCertException === "function") {
+    acceptNode.hidden = false;
+    acceptNode.addEventListener("click", async function () {
+      showStatus("Saving a temporary certificate exception for this app session…");
+      try {
+        await document.addCertException(true);
+        goFailedUrl();
+      } catch (error) {
+        const message = error && error.message ? error.message : "unknown error";
+        showStatus("Could not accept the certificate: " + message);
+      }
+    });
+  }
+
+  if (showHttp && typeof document.reloadWithHttpsOnlyException === "function") {
+    httpsNode.hidden = false;
+    httpsNode.addEventListener("click", async function () {
+      showStatus("Retrying without HTTPS-only…");
+      try {
+        await document.reloadWithHttpsOnlyException();
+      } catch (error) {
+        const message = error && error.message ? error.message : "unknown error";
+        showStatus("Could not continue insecurely: " + message);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

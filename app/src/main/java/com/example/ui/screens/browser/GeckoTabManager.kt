@@ -20,6 +20,7 @@ import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 import java.util.Locale
 
@@ -167,6 +168,11 @@ class GeckoTabManager(
         fun defaultSchemeFor(input: String): String =
             if (isLocalAddress(input)) "http" else "https"
 
+        private val PRESERVED_SCHEMES = listOf(
+            "about:", "resource:", "file:", "data:", "intent:", "tel:", "mailto:",
+            "sms:", "smsto:", "geo:", "market:"
+        )
+
         private fun isLocalAddress(input: String): Boolean {
             val authority = input.trim().substringBefore("/").substringBefore("?").substringBefore("#")
             if (authority.isEmpty() || authority.contains(" ")) return false
@@ -226,6 +232,27 @@ class GeckoTabManager(
 
     fun setSearxngInstance(url: String) {
         prefs.edit().putString(KEY_SEARXNG_INSTANCE, url.trim()).apply()
+    }
+
+    fun normalizeInput(raw: String): String {
+        var url = raw.trim()
+        if (url.isEmpty()) return ""
+        if (url.equals(WEBRTC_PROBE_ALIAS, ignoreCase = true)) return WEBRTC_PROBE_URL
+        if (url == NTP_URL) return url
+        if (GeckoTabManager.isLocalAddress(url)) {
+            return if (url.contains("://")) url else "http://$url"
+        }
+        if (GeckoTabManager.PRESERVED_SCHEMES.any { url.startsWith(it, ignoreCase = true) }) return url
+        GeckoTabManager.resolveSearchShortcut(url)?.let { return it.second }
+        if (!GeckoTabManager.looksLikeUrl(url)) {
+            return GeckoTabManager.engineSearchUrl(
+                searchEngine(),
+                url,
+                customEngineUrl(),
+                searxngInstance()
+            )
+        }
+        return if (url.contains("://")) url else "https://$url"
     }
 
     fun blockPopups(): Boolean = prefs.getBoolean(KEY_BLOCK_POPUPS, false)
@@ -370,7 +397,7 @@ class GeckoTabManager(
     }
 
     fun newTab(url: String, isPrivate: Boolean, activate: Boolean): GeckoTab {
-        val tab = GeckoTab(System.currentTimeMillis(), url, "", isPrivate)
+        val tab = GeckoTab(System.currentTimeMillis(), normalizeInput(url), "", isPrivate)
         tabs.add(tab)
         if (activate) {
             activeTab()?.let { park(it) }
@@ -547,15 +574,42 @@ class GeckoTabManager(
 
     // ---------------------------------------------------------- delegates
 
+    private fun loadErrorPageUri(uri: String?, error: WebRequestError): String {
+        val certificate = runCatching { error.certificate }.getOrNull()
+        val overrideAllowed = error.code == WebRequestError.ERROR_SECURITY_BAD_CERT
+        return Uri.Builder()
+            .scheme("resource")
+            .authority("android")
+            .appendPath("assets")
+            .appendPath("browser_error.html")
+            .appendQueryParameter("url", uri.orEmpty())
+            .appendQueryParameter("code", error.code.toString())
+            .appendQueryParameter("category", error.category.toString())
+            .appendQueryParameter("showCert", overrideAllowed.toString())
+            .appendQueryParameter(
+                "subject",
+                runCatching { certificate?.subjectDN?.name }.getOrNull().orEmpty()
+            )
+            .appendQueryParameter(
+                "issuer",
+                runCatching { certificate?.issuerDN?.name }.getOrNull().orEmpty()
+            )
+            .appendQueryParameter("showHttp", (error.code == WebRequestError.ERROR_HTTPS_ONLY).toString())
+            .build()
+            .toString()
+    }
+
     private fun attachDelegates(session: GeckoSession, tab: GeckoTab) {
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
-                tab.url = url
+                if (!url.startsWith("resource://android/assets/browser_error.html")) {
+                    tab.url = url
+                }
                 // Per-page: the previous page's blocked count and certificate must
                 // not carry into the new one while it loads.
                 tab.blockedCount = 0
                 tab.securityInfo = null
-                events.onPageStart(tab, url)
+                events.onPageStart(tab, tab.url)
             }
 
             override fun onPageStop(session: GeckoSession, success: Boolean) {
@@ -729,8 +783,11 @@ class GeckoTabManager(
             override fun onLoadError(
                 session: GeckoSession,
                 uri: String?,
-                error: org.mozilla.geckoview.WebRequestError
-            ): GeckoResult<String>? = null
+                error: WebRequestError
+            ): GeckoResult<String> {
+                if (!uri.isNullOrBlank()) tab.url = uri
+                return GeckoResult.fromValue(loadErrorPageUri(uri, error))
+            }
         }
 
         session.historyDelegate = object : GeckoSession.HistoryDelegate {

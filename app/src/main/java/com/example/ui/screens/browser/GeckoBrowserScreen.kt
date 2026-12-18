@@ -317,7 +317,7 @@ fun GeckoBrowserScreen(
     // ---- sync effects
     LaunchedEffect(darkWebsites) { BrowserEngine.applyWebsiteColorScheme(darkWebsites) }
     LaunchedEffect(Unit) {
-        val u = initialUrl?.trim()
+        val u = initialUrl?.let { manager.normalizeInput(it) }
         if (!u.isNullOrBlank() && manager.activeTab()?.url != u) {
             manager.newTab(u, isPrivate = false, activate = true)
             attachedTabId = 0L
@@ -381,11 +381,8 @@ fun GeckoBrowserScreen(
 
     fun loadInActive(rawUrl: String) {
         val tab = manager.activeTab() ?: return
-        var url = rawUrl.trim()
+        val url = manager.normalizeInput(rawUrl)
         if (url.isEmpty()) return
-        if (url.equals(WEBRTC_PROBE_ALIAS, ignoreCase = true)) {
-            url = WEBRTC_PROBE_URL
-        }
         if (readerActive) {
             readerActive = false
             readerOriginalUrl = null
@@ -400,21 +397,6 @@ fun GeckoBrowserScreen(
             ui.loading.value = false
             seenReloadTick = ui.reloadTick.value
             return
-        }
-        val shortcut = GeckoTabManager.resolveSearchShortcut(url)
-        if (shortcut != null) {
-            url = shortcut.second
-        } else if (url != WEBRTC_PROBE_URL) {
-            if (!GeckoTabManager.looksLikeUrl(url)) {
-                url = GeckoTabManager.engineSearchUrl(
-                    manager.searchEngine(),
-                    url,
-                    manager.customEngineUrl(),
-                    manager.searxngInstance()
-                )
-            } else if (!url.contains("://")) {
-                url = "${GeckoTabManager.defaultSchemeFor(url)}://$url"
-            }
         }
         tab.url = url
         val s = tab.session

@@ -60,6 +60,7 @@ object BrowserEngine {
                 .remoteDebuggingEnabled(BuildConfig.DEBUG)
                 .contentBlocking(contentBlocking)
                 .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
+                .allowInsecureConnections(GeckoRuntimeSettings.ALLOW_ALL)
                 .build()
 
             val rt = GeckoRuntime.create(appContext, settings)
