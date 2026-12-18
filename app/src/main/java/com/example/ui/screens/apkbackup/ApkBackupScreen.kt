@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.components.AppIcon
 import com.example.ui.components.AppIcons
 import com.example.ui.components.landscapeContentWidth
@@ -383,7 +386,14 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
         }
     }
 
-    LaunchedEffect(Unit) { loadApps() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) loadApps()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val filtered = remember(apps, searchQuery, hideSystem, sortKey, sortAsc) {
         var list = apps.filter { !hideSystem || !it.system }
@@ -496,9 +506,6 @@ fun InstalledAppsSection(viewModel: MainViewModel, modifier: Modifier = Modifier
                                     }
                                 )
                             }
-                        }
-                        IconButton(onClick = { loadApps() }, enabled = !loading && !backingUp) {
-                            Icon(AppIcons.Refresh, contentDescription = "Refresh")
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))

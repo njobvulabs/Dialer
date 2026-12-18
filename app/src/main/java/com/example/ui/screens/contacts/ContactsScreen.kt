@@ -25,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +66,15 @@ fun ContactsScreen(
 
     val favoriteContacts = remember(allContacts) {
         allContacts.filter { it.isFavorite }.sortedBy { it.name.lowercase() }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshDeviceContacts()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val filteredContacts = remember(allContacts, query) {
@@ -126,13 +138,6 @@ fun ContactsScreen(
                             contentDescription = "Search contacts",
                             tint = if (showSearch) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { viewModel.refreshDeviceContacts(force = true) }) {
-                        Icon(
-                            imageVector = AppIcons.Refresh,
-                            contentDescription = "Refresh contacts",
-                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

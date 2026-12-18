@@ -615,6 +615,7 @@ fun SandboxScreen(
 
     fun handleResume() {
         refreshApps()
+        refreshUsers()
         overlayPermissionGranted = SandboxExitOverlayService.canDraw(context)
         val pending = pendingLaunchAfterGrant
         val pendingToggle = pendingStorageToggle
@@ -645,7 +646,6 @@ fun SandboxScreen(
         setStatus("All files access granted. Open the app from the list to retry.", SandboxStatusTone.Success)
     }
 
-    val refreshUpdater = rememberUpdatedState { refreshApps() }
     val resumeUpdater = rememberUpdatedState { handleResume() }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -739,9 +739,6 @@ fun SandboxScreen(
                 }
                 IconButton(onClick = { showManagerSheet = true }) {
                     Icon(AppIcons.Tune, contentDescription = "Sandbox manager")
-                }
-                IconButton(onClick = { refreshUpdater.value() }) {
-                    Icon(AppIcons.Refresh, contentDescription = "Refresh")
                 }
             }
 

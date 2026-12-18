@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.theme.AppCornerRadius
@@ -43,6 +44,7 @@ import com.example.ui.MainViewModel
 import com.example.util.OdrDocumentRenderer
 import com.example.util.SortOption
 import com.example.util.StorageHelper
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.zip.ZipFile
 import kotlinx.coroutines.launch
@@ -557,6 +559,14 @@ fun DocumentViewerScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(30_000)
+                viewModel.ensureMediaIndexFresh()
+            }
+        }
+    }
 
     var searchQuery by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
@@ -712,14 +722,6 @@ fun DocumentViewerScreen(
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                IconButton(
-                    onClick = { viewModel.refreshMediaIndex(force = true) },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
-                ) {
-                    Icon(AppIcons.Refresh, contentDescription = "Refresh")
-                }
                 Spacer(modifier = Modifier.width(4.dp))
                 IconButton(
                     onClick = { showGridMode = !showGridMode },

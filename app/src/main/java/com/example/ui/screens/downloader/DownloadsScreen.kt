@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ui.components.landscapeContentWidth
 import com.example.ui.components.MediaPreview
@@ -151,6 +152,16 @@ fun DownloadsScreen(
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(Unit) { DownloadManager.attach(context) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                DownloadManager.refreshFromSnapshot(context)
+                refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
@@ -262,9 +273,6 @@ fun DownloadsScreen(
                             else AppIcons.ArrowDownward,
                             if (sortAscending) "Ascending" else "Descending"
                         )
-                    }
-                    IconButton(onClick = { refresh() }) {
-                        Icon(AppIcons.Refresh, "Refresh")
                     }
                 }
             }
