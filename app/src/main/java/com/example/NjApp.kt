@@ -72,6 +72,8 @@ class NjApp : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashLog.install()
+        runCatching { app.marlboroadvance.mpvex.App.startKoinIfNeeded(this) }
+            .onFailure { Log.e(TAG, "mpvEx bootstrap failed", it) }
         if (!blackBoxInitialized) return
         runCatching { BlackBoxCore.get().doCreate() }
             .onFailure { Log.e(TAG, "BlackBox doCreate failed", it) }

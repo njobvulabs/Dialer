@@ -32,3 +32,7 @@ include(":terminal-view")
 include(":Bcore")
 include(":black-reflection")
 include(":compiler")
+
+
+include(":mpvex")
+project(":mpvex").projectDir = file("ports/mpv/app")

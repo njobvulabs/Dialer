@@ -27,6 +27,7 @@
 | `:black-reflection` | Reflection vendor module. |
 | `:compiler` | Compiler‑related module. |
 | `:terminal-emulator` / `:terminal-view` | Linux terminal via PRoot. |
+| `:mpvex` | Vendored mpvEx player module (`ports/mpv/app`), launched by NJ-Dialer. |
 
 ## Dependency management
 - **BOM (Bill of Materials)**: `libs.versions.toml` defines `composeBom = "2026.09.00"`, `kotlin = "2.2.10"`, `geckoview = "153.0.20260810162159"`, etc.
@@ -49,5 +50,6 @@
 - Bumping the Compose BOM alone fails at `checkDebugAarMetadata` with “requires compile against version 37” – the BOM and `compileSdk 37` must be coupled.
 - SDK platform is installed as `platforms;android-37.0` (modern minor‑versioned name); `compileSdk` uses `release(37)` with no `minorApiLevel`.
 - `minSdk` stays `26` and `targetSdk` stays `36` – neither was in scope.
+- Vendored ported modules may need AGP9 legacy Kotlin plugin wiring: keep `android.builtInKotlin=false`, `android.newDsl=false`, and `android.nonTransitiveRClass=false` in `gradle.properties`, and keep `org.jetbrains.kotlin.android` applied to Kotlin Android modules.
 - Do not add `BLUETOOTH_SCAN` for Bluetooth Transfer – only `BLUETOOTH_CONNECT` + `BLUETOOTH_ADMIN` are needed.
 - Do not re‑add a bottom dock or the “Show System Tools page” toggle – those were removed permanently.

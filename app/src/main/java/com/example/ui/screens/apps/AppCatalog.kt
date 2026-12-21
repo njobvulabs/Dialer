@@ -71,6 +71,11 @@ val EMULATORS: List<AppItem> = listOf(
     AppItem("terminal", "Terminal", AppIcons.Terminal, "Linux shell", "shell,linux,debian,emulator,vm", "Emulators")
 )
 
+/** Full apps ported into NJ-Dialer and launched as isolated/integrated modules. */
+val PORTED_APPS: List<AppItem> = listOf(
+    AppItem("mpvex", "mpvEx", AppIcons.PlayCircle, "mpvEx media player", "video,audio,player,mpv,mpvex,media,music,movies,anime", "Ported apps")
+)
+
 /** The former "Web Apps" hub contents (launched through the Gecko activities). */
 val WEB_APPS: List<AppItem> = listOf(
     AppItem("whatsapp", "WhatsApp", AppIcons.Chat, "Messages on the web", "chat,messenger", "Web apps"),
@@ -114,6 +119,7 @@ private val LAUNCHER_TAIL: List<AppItem> = listOf(
  */
 val LAUNCHER_SECTIONS: List<Pair<String, List<AppItem>>> = buildList {
     add("Emulators" to EMULATORS)
+    add("Ported apps" to PORTED_APPS)
     add("Comms" to LAUNCHER_CORE)
     add("Apps" to APPS)
     add("Tools" to TOOLS)

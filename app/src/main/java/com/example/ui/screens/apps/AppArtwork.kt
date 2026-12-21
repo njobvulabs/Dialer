@@ -14,7 +14,8 @@ import com.example.R
 data class AppArtworkSpec(
     val colors: List<Color>,
     @param:DrawableRes val logoRes: Int? = null,
-    val monogram: String? = null
+    val monogram: String? = null,
+    val fullBleedLogo: Boolean = false
 )
 
 object AppArtwork {
@@ -64,6 +65,7 @@ object AppArtwork {
         // Emulators
         "sandbox" to listOf(c(0xFF34D399), c(0xFF065F46)),
         "terminal" to listOf(c(0xFF111827), c(0xFF020617)),
+        "mpvex" to listOf(c(0xFF5C6BC0), c(0xFF283593)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),
@@ -87,6 +89,7 @@ object AppArtwork {
     )
 
     private val logos: Map<String, Int> = mapOf(
+        "mpvex" to R.drawable.ic_ported_mpvex,
         "whatsapp" to R.drawable.ic_brand_whatsapp,
         "whatsapp2" to R.drawable.ic_brand_whatsapp,
         "telegram" to R.drawable.ic_brand_telegram,
@@ -101,6 +104,8 @@ object AppArtwork {
         "meet" to R.drawable.ic_brand_meet,
         "gmail" to R.drawable.ic_brand_gmail
     )
+
+    private val fullBleedLogos = setOf("mpvex")
 
     private val fallbackWashes = listOf(
         listOf(c(0xFF2563EB), c(0xFF1E3A8A)),
@@ -124,7 +129,8 @@ object AppArtwork {
             return AppArtworkSpec(colors = gradients.getValue("aistudio"), monogram = "AI")
         }
         val colors = gradients[id] ?: fallbackWashes[(id.hashCode() and 0x7fffffff) % fallbackWashes.size]
-        return AppArtworkSpec(colors = colors, logoRes = logos[id])
+        val logo = logos[id]
+        return AppArtworkSpec(colors = colors, logoRes = logo, fullBleedLogo = logo != null && id in fullBleedLogos)
     }
 
     fun monogramFor(label: String): String {

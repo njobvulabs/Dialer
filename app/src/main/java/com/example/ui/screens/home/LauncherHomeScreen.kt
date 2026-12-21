@@ -176,8 +176,17 @@ fun LauncherHomeScreen(
                 name to (if (name == "Web apps") items + customWebApps.map { CustomWebApps.toAppItem(it) } else items)
             }.toMutableList()
             val emulators = merged.indexOfFirst { it.first == "Emulators" }
-            val insertAt = if (emulators >= 0) emulators + 1 else merged.size
-            merged.add(insertAt, "Sandbox apps" to sandboxItems)
+            val sandboxAt = if (emulators >= 0) emulators + 1 else merged.size
+            if (sandboxItems.isNotEmpty()) {
+                merged.add(sandboxAt, "Sandbox apps" to sandboxItems)
+            }
+            val portedIdx = merged.indexOfFirst { it.first == "Ported apps" }
+            if (portedIdx >= 0) {
+                val ported = merged.removeAt(portedIdx)
+                val sandboxIdx = merged.indexOfFirst { it.first == "Sandbox apps" }
+                val afterSandbox = if (sandboxIdx >= 0) sandboxIdx + 1 else (merged.indexOfFirst { it.first == "Emulators" } + 1).coerceAtMost(merged.size)
+                merged.add(afterSandbox.coerceAtMost(merged.size), ported)
+            }
             merged
         } else {
             val baseList = LAUNCHER_SECTIONS.flatMap { it.second } + sandboxItems

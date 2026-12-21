@@ -351,7 +351,7 @@ class AspectVideoView(context: Context) : FrameLayout(context) {
 // -----------------------------------------------------------------------------
 
 @Composable
-fun VLCStyleVideoApp(
+fun GroupedVideoApp(
     rootStorageDir: File = File("/sdcard")
 ) {
     var currentFolder by remember { mutableStateOf<MediaFolder?>(null) }
@@ -381,7 +381,7 @@ fun VLCStyleVideoApp(
 }
 
 // -----------------------------------------------------------------------------
-// VLC-Style Folder Grouping Library Screen
+// Folder-grouped library screen
 // -----------------------------------------------------------------------------
 
 @OptIn(ExperimentalMaterial3Api::class)

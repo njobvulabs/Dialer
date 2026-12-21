@@ -705,7 +705,7 @@ fun MainAppContent(viewModel: MainViewModel) {
     val audioExts = setOf("mp3", "wav", "ogg", "m4a", "flac", "opus", "wma", "aac", "amr", "mid")
     val docExts = setOf("pdf", "txt", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "rtf", "epub", "json", "md", "xml", "html", "log", "kt", "java", "srt", "vtt", "odt", "ods", "odp")
 
-    // VLC-style folder playlist. Opening a video from the File Manager handed the
+    // Folder playlist. Opening a video from the File Manager handed the
     // player a single file, and the player's Playlist button is gated on a list of
     // more than one entry -- so "play all videos in this folder" simply did not
     // exist on that path. This is one non-recursive listing of the folder the user
@@ -1394,6 +1394,26 @@ fun MainAppContent(viewModel: MainViewModel) {
                         "messages" -> showPhone(2)
                         "settings" -> immersiveAppId = "settings"
                         "assistant" -> AssistantActions.start(context)
+                        "mpvex" -> {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+                                showStorageAccessDialog = true
+                                android.widget.Toast.makeText(context, "Grant All files access, then open mpvEx again", android.widget.Toast.LENGTH_LONG).show()
+                                return@launchById
+                            }
+                            runCatching {
+                                val app = context.applicationContext as android.app.Application
+                                runCatching {
+                                    val cls = Class.forName("app.marlboroadvance.mpvex.App")
+                                    val m = cls.getMethod("startKoinIfNeeded", android.app.Application::class.java)
+                                    m.invoke(null, app)
+                                }
+                                val intent = android.content.Intent(context, Class.forName("app.marlboroadvance.mpvex.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "mpvEx unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         "whatsapp" -> runCatching {
                             context.startActivity(GeckoWebActivity.whatsappIntent(context))
                         }

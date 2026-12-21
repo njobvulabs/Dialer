@@ -54,7 +54,7 @@ import kotlinx.coroutines.withContext
 // -----------------------------------------------------------------------------
 
 enum class VideoDisplayMode {
-    FOLDERS, // VLC-style folder grouping
+    FOLDERS, // folder-grouped
     GRID,    // Direct video grid view
     LIST     // Direct video list view
 }
@@ -134,7 +134,7 @@ fun VideoTabScreen(
             }
     }
 
-    // 2. Group videos into VLC-style folder buckets
+    // 2. Group videos into folder buckets
     val folderGroups = remember(allVideos, searchQuery, sortOption, sortAscending) {
         val filtered = if (searchQuery.isBlank()) {
             allVideos
@@ -369,7 +369,7 @@ fun VideoTabScreen(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Display Mode Switcher (VLC Folders / Grid / List)
+            // Display Mode Switcher (Folders / Grid / List)
             IconButton(
                 onClick = {
                     displayMode = when (displayMode) {
@@ -480,7 +480,7 @@ fun VideoTabScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "VLC Auto-Grouped Folders",
+                    text = "Auto-Grouped Folders",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -544,7 +544,7 @@ fun VideoTabScreen(
         // Dynamic Main Content Area
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                // Case A: Inside a specific VLC folder group
+                // Case A: Inside a specific folder group
                 selectedFolderGroup != null -> {
                     val currentGroup = selectedFolderGroup!!
                     if (currentGroup.videos.isEmpty()) {
@@ -568,7 +568,7 @@ fun VideoTabScreen(
                     }
                 }
 
-                // Case B: Default VLC-Style Folder Grouping View
+                // Case B: Default folder grouping view
                 displayMode == VideoDisplayMode.FOLDERS -> {
                     if (folderGroups.isEmpty()) {
                         EmptyStateView(

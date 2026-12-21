@@ -79,8 +79,8 @@ fun AppIcon(
             Image(
                 painter = painterResource(artwork.logoRes),
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(0.56f)
+                contentScale = if (artwork.fullBleedLogo) ContentScale.Crop else ContentScale.Fit,
+                modifier = if (artwork.fullBleedLogo) Modifier.fillMaxSize() else Modifier.fillMaxSize(0.56f)
             )
         } else if (artwork.monogram != null) {
             Text(

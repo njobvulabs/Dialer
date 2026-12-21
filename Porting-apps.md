@@ -1,0 +1,289 @@
+# Porting Apps Into NJ-Dialer
+
+Repeatable checklist for porting an Android app into NJ-Dialer as an in-app, launcher-openable module while keeping the ported app's own UI/theme intact.
+
+Use this as the default playbook. Copy the checklist, fill in app-specific decisions, then execute in order.
+
+## Non-negotiables
+
+- Keep the ported app UI/theme/layout as-is (do not restyle to NJ-Dialer).
+- Put source under `ports/<app>/` and keep upstream license files/notices.
+- Launch from NJ-Dialer launcher (`AppCatalog` + `MainActivity.launchById(...)`; use an immersive route only when the port is a Compose screen hosted by MainActivity).
+- Neutralize conflicts (launcher icon/intent, authorities, duplicate native libs, app class, DI/framework assumptions, permission collisions).
+- Prefer the smallest host-side glue possible.
+- No Gradle wrapper in this repo. Use system `gradle`.
+- APK is arm64-only (`abiFilters += arm64-v8a`) and debug APK is already large; avoid adding unnecessary ABIs/modules.
+- Do not "fix" unrelated NJ-Dialer build constraints (see `AGENTS.md`).
+
+## 0. Pick the integration shape
+
+Choose before editing:
+
+| Shape | Use when | Notes |
+|---|---|---|
+| **A. Library modules in host build (default)** | Full app can run as activities/services inside NJ-Dialer process/build | Include selected modules from `ports/<app>` in root Gradle, add `implementation(project(":..."))` to `:app`. Preferred. |
+| **B. Separate APK/process** | Hard isolation required | Higher cost (intents, permissions, shared state, install/update). Avoid unless needed. |
+
+Rules:
+- Do **not** include the port's standalone `:app` application module when it owns `@HiltAndroidApp`, custom `Application` startup incompatible with NJ-Dialer, or app-level packaging that conflicts. Import library/feature modules and bootstrap from host instead.
+- Keep TV/wear/auto/donation/remote/demo modules out unless required.
+
+**mpvEx (A, in progress):** imported `ports/mpv/app` as library module `:mpvex`; neutralized launcher manifest and bootstrapped Koin from host.
+
+## 1. Copy source and preserve license
+
+```bash
+mkdir -p ports
+cp -a /path/to/source ports/<app>
+```
+
+Checklist:
+- Keep `LICENSE`, `COPYING`, `NOTICE`, and third-party license files.
+- Record license in `docs/THIRD_PARTY_NOTICES.md`.
+- Do not copy build outputs (`build/`, `.gradle/`) unless needed.
+
+## 2. Preflight audit (required)
+
+Inspect before wiring Gradle:
+
+```bash
+find ports/<app> -maxdepth 4 -name 'build.gradle*' -o -name 'AndroidManifest.xml' -o -name '*.toml'
+rg -n "LAUNCHER|MAIN|android:authorities|FileProvider|@HiltAndroidApp|@AndroidEntryPoint|startKoin|Koin|Application\(|BuildConfig\.|VERSION_NAME|APPLICATION_ID" ports/<app>
+rg -n "package=|namespace|applicationId|minSdk|compileSdk|targetSdk|ndk|abiFilters" ports/<app>
+```
+
+Identify:
+- Modules/dependency graph and which module is the real entry UI.
+- Entry activities/services/providers/receivers and exported intents.
+- `Application` class/init requirements (DI, logging, DB, migrations, native libs).
+- DI framework (Hilt/Koin/manual). Host has no Hilt.
+- Native libs (`.so`), JNI packaging, `libc++_shared.so` conflicts.
+- Build-logic/convention plugins / included builds.
+- SDK/NDK/Java/Kotlin/AGP assumptions.
+- BuildConfig fields referenced by code (`VERSION_NAME`, `APPLICATION_ID`, git fields, feature flags).
+- Permission/storage assumptions (All Files access, media permissions, foreground services).
+- Compose/Material APIs used (Material3 expressive/alpha APIs can require newer libs).
+- License/notice obligations.
+
+## 3. Wire modules into root Gradle
+
+### `settings.gradle.kts`
+
+Map only needed modules:
+
+```kotlin
+include(":myapp")
+project(":myapp").projectDir = file("ports/myapp/app")
+```
+
+Do not `includeBuild(...)` the port's build-logic unless it is proven compatible with this repo's Gradle/AGP.
+
+### `build.gradle.kts` (root)
+
+Add any `rootProject.extra` values the port expects.
+
+Align JVM/Kotlin targets for imported Android modules, but **exclude modules that need a different toolchain**:
+
+```kotlin
+subprojects {
+  if (name == "mpvex") return@subprojects // example: module uses Java/Kotlin 17
+  // existing Java 11 / Kotlin 11 alignment...
+}
+```
+
+If the port needs Java 17, set it in that module's own `compileOptions`/`kotlin { compilerOptions { jvmTarget = JVM_17 } }`.
+
+### `gradle/libs.versions.toml`
+
+- Add missing aliases only when needed.
+- **Dedupe keys** (duplicate TOML keys break script compilation).
+- Prefer direct dependency coordinates in a vendored module build when root catalog does not contain the port's aliases/plugins.
+
+## 4. Convert/adapt vendored module build scripts
+
+Common fixes for standalone projects imported into this repo:
+
+- Replace custom convention plugins with direct plugins.
+- For library import, change `com.android.application` -> `com.android.library`; remove `applicationId`/versionCode/versionName splits as needed.
+- Add `namespace`/`compileSdk`/`minSdk` as required.
+- Keep `minSdk` compatible with host baseline (26) unless module truly requires higher.
+- Replace unavailable project refs with local modules or published Maven deps.
+- Use `findProperty(...) ?: default` for missing Gradle properties.
+- Replace `getByName("debug"/"dev")` with `maybeCreate(...)` when build types differ.
+- If port uses data binding/kapt under this repo's AGP setup, keep legacy Kotlin plugin wiring compatible (`android.builtInKotlin=false`, `android.newDsl=false`, `android.nonTransitiveRClass=false` in `gradle.properties` when required).
+- If module uses plugins not present in root (`kotlinx-serialization`, `aboutlibraries`, room plugin alias), switch to root-available plugin ids/aliases or remove nonessential plugin usage.
+- Add required `buildConfigField`s for values code expects (`VERSION_NAME`, `APPLICATION_ID`, feature flags, git SHA/count).
+
+## 5. Neutralize manifest/resource conflicts
+
+Do not let the port take over the host app.
+
+Checklist:
+- Remove `MAIN`/`LAUNCHER` intent filters from port activities.
+- Remove app icon/label/roundIcon/theme/app name from port application manifest when using library import.
+- Remove/neutralize port `Application` class in manifest if host bootstraps it.
+- Set launcher/entry activities `android:exported="false"` unless external launch is required.
+- Remove/limit VIEW/SEND/intent filters that would intercept host intents unless intentionally supported.
+- Resolve `FileProvider` authority collisions (host authority wins, or give port unique authority). Patch hardcoded `${packageName}.provider` references.
+- Resolve permission merge conflicts (common: `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` differs) with host-side `tools:replace="android:maxSdkVersion"` / `tools:replace="android:..."` as appropriate.
+- Avoid adding privileged/system permissions accidentally.
+- For native libs: `packaging { jniLibs { pickFirsts += listOf("**/libc++_shared.so") } }` in `app/build.gradle.kts` when needed.
+
+Examples:
+- Remove launcher/leanback/shortcut intents from port entry activities; set non-exported unless needed.
+- Keep host `${applicationId}.fileprovider` authority stable; use `tools:replace` or a unique port authority and patch hardcoded references.
+- Remove/neutralize exported VIEW/SEND intent filters that would hijack host/file handling.
+
+## 6. Host dependency + bootstrap
+
+### Add dependency
+
+In `app/build.gradle.kts`:
+
+```kotlin
+// or
+implementation(project(":mpvex"))
+coreLibraryDesugaring(libs.desugar.jdk.libs) // if needed
+```
+
+Enable desugaring when required:
+
+```kotlin
+compileOptions { isCoreLibraryDesugaringEnabled = true }
+```
+
+### Bootstrap port runtime
+
+Create small host-owned bootstrap/init and call from `NjApp`:
+
+- `app/src/main/java/com/example/util/<Port>Bootstrap.kt` or call port `App.start...()` method.
+- Must be idempotent and safe across process/restarts.
+- Do heavy init off main thread when possible.
+
+Patterns:
+- **No DI / manual:** initialize app context/factories/services needed by port.
+- **Koin app:** add `startKoinIfNeeded(application)` in port `App` companion, call from `NjApp.onCreate()`; guard with `GlobalContext.getOrNull()`.
+- **Hilt app:** do not import Hilt `Application` module into host; use library modules and manual bootstrap.
+
+Example (mpvEx): `App.startKoinIfNeeded(this)` from `NjApp.onCreate()` (idempotent Koin guard).
+
+## 7. Launcher wiring (NJ-Dialer)
+
+### Catalog
+Add `AppItem` in `app/src/main/java/com/example/ui/screens/apps/AppCatalog.kt`:
+
+```kotlin
+AppItem("myapp", "My App", AppIcons.PlayCircle, "Short description", "keywords", "Ported apps")
+```
+
+Use a dedicated section for ported apps when appropriate (`Ported apps`) and keep ordering deliberate.
+
+### Icon/artwork
+- Add drawable in `app/src/main/res/drawable-nodpi/` (or appropriate density).
+- Map in `app/src/main/java/com/example/ui/screens/apps/AppArtwork.kt`.
+- Use `fullBleedLogo` for true app icons when needed.
+
+### Launch
+Handle id in `MainActivity.launchById(...)`:
+
+```kotlin
+"myapp" -> {
+    val app = context.applicationContext as android.app.Application
+    MyBootstrap.init(app)
+    context.startActivity(Intent(context, Class.forName("com.example.ported.MainActivity"))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+```
+
+Rules:
+- Use `FLAG_ACTIVITY_NEW_TASK` for non-Activity context safety.
+- Gate on permissions if the port cannot function without them (e.g. All Files Access for full media scan): show host prompt/toast and return.
+- Wrap launch in `runCatching` and show a short Toast on failure.
+- If module class is not directly visible/references are awkward, `Class.forName(...)` is acceptable for launch-only glue.
+
+## 8. Build and fix in this order
+
+```bash
+gradle :app:assembleDebug
+# faster iteration:
+gradle :mpvex:compileDebugKotlin --console=plain
+gradle :app:compileDebugKotlin --console=plain
+```
+
+Use `--no-configuration-cache` only when cache is stale/misleading.
+
+### Troubleshooting matrix
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Plugin not found / convention plugin missing | Port uses build-logic not included | Remove `includeBuild`; apply direct plugins |
+| Duplicate TOML key | Added alias already exists | Deduplicate `gradle/libs.versions.toml` |
+| `compileDebugKotlin` missing for app/module | AGP built-in Kotlin off but Kotlin Android plugin not applied | Apply `org.jetbrains.kotlin.android` (repo AGP9 setup) |
+| kapt/databinding/BR errors | Data binding not wired / AGP9 mode mismatch | Enable kapt/dataBinding and use repo AGP9 legacy-Kotlin constraints where required |
+| Manifest merger authority conflict | Duplicate `FileProvider` authority | Host provider wins with `tools:replace` or unique authority; patch hardcoded authority strings |
+| Manifest merger permission maxSdkVersion conflict | Port and host declare different `maxSdkVersion` | Add `tools:replace="android:maxSdkVersion"` on host permission |
+| Duplicate `libc++_shared.so` | Multiple native deps | `pickFirsts += "**/libc++_shared.so"` |
+| JVM-target mismatch | Root forces Java 11 but module needs 17 | Exclude module from root override or set module toolchain |
+| Unresolved `androidContext` / Koin startup | Wrong Koin imports/context | Use `startKoin { androidContext(application); modules(...) }` and idempotent guard |
+| Unresolved `BuildConfig.VERSION_NAME/APPLICATION_ID` | Library/module fields missing | Add `buildConfigField`s or safe fallback |
+| Material3 expressive/internal API errors | Module compiled against newer/alpha M3 than host | Pin compatible M3 version for module or replace unsupported APIs |
+| OkHttp `body` nullability errors | OkHttp 5 API | Null-check `response.body` before use |
+| Missing `R.raw.aboutlibraries` | aboutlibraries plugin/resource not generated | Remove plugin dependency/use static placeholder |
+| App freeze/ANR after launch | Heavy startup/scan on main thread or missing storage permission | Move heavy init off main thread; gate on All Files/media permission; verify with logcat |
+| Port intercepts file/web intents | Aggressive manifest intent filters | Remove/disable unrelated VIEW/SEND filters and exported entries |
+
+## 9. Runtime smoke checklist
+
+- Debug APK installs (`app/build/outputs/apk/debug/app-debug.apk`).
+- Ported app appears in launcher section with correct icon/label.
+- Tap launches ported UI (no host restyle).
+- Back navigation returns to NJ-Dialer cleanly.
+- Required permissions are requested/gated sensibly.
+- Media/file access works (or clear error shown).
+- No host launcher/icon regression.
+- No manifest merge side effects (FileProvider, share/open intents).
+- No crashes from missing init/DI.
+- Check logcat for ANR/fatal:
+
+```bash
+adb logcat -d | rg "FATAL EXCEPTION|ANR in|AndroidRuntime|${PACKAGE}|<port package>"
+```
+
+## 10. Docs/licensing checklist
+
+When port is accepted:
+- Update `AGENTS.md` (modules/build constraints/architecture notes).
+- Update `docs/developer-guide.md` (module/wiring/pitfalls).
+- Update `README.md` and `docs/quick-start.md` (feature/size notes).
+- Add release note in `docs/release-notes.md`.
+- Add third-party notice/license attribution (`docs/THIRD_PARTY_NOTICES.md`) and keep upstream license files.
+- Record port-specific caveats (permissions, storage, known crashes/ANRs, ABI limits).
+
+## Reference (current port: mpvEx)
+
+Key files:
+- `ports/mpv/app/build.gradle.kts` - library module conversion, Java 17, deps.
+- `ports/mpv/app/src/main/AndroidManifest.xml` - launcher/exported-intent neutralization.
+- `settings.gradle.kts` / `build.gradle.kts` / `app/build.gradle.kts` - module wiring.
+- `ports/mpv/app/src/main/java/app/marlboroadvance/mpvex/App.kt` - idempotent `startKoinIfNeeded(...)`.
+- `app/src/main/java/com/example/NjApp.kt` - host bootstrap.
+- `app/src/main/java/com/example/ui/screens/apps/AppCatalog.kt` / `AppArtwork.kt` - launcher tile/icon.
+- `app/src/main/java/com/example/MainActivity.kt` - launch case (permission gate + reflective launch).
+
+Port-specific lessons:
+- Gate storage-heavy media ports on All Files Access before launch.
+- Keep the port's crash/exception handler from replacing the host handler.
+- Remove exported VIEW/SEND/provider entries that conflict with host behavior.
+- If playback fails with a black screen then returns, catch startup/playback exceptions and log/toast instead of exiting process.
+
+## Final pre-PR checklist
+
+- [ ] Source copied under `ports/<app>/` with license files.
+- [ ] Only required modules included.
+- [ ] Manifest conflicts neutralized.
+- [ ] Host bootstrap added and idempotent.
+- [ ] Launcher entry/icon/launch route added.
+- [ ] `gradle :app:compileDebugKotlin` passes.
+- [ ] `gradle :app:assembleDebug` passes.
+- [ ] Device smoke test done.
+- [ ] Docs + third-party notices updated.

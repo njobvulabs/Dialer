@@ -112,6 +112,8 @@ through the shuffled order. Playback continues in a foreground service with a lo
 showing title, artist, album, artwork, position, scrubbing, and ±10 second seek. Audio ducks or
 pauses for focus changes and pauses when headphones are unplugged.
 
+**mpvEx** (vendored mpv-android based player) is available in the **Ported apps** launcher category. It keeps mpvEx's own UI/theme and is launched from the Home grid.
+
 The **Video Player** has folder grouping, search, playlists, subtitles, PiP, speed, brightness,
 volume, screen lock, rotation, A-B loop, repeat, sleep timer, and resume position. Playlists are
 built from the video's folder, including when opened from the File Manager. Sidecar `.srt`/`.vtt`

@@ -1,6 +1,11 @@
 # Release Notes
 
-## Version 2026‑12‑18 (this release)
+## Version 2026-12-21 (this release)
+- Vendored mpvEx integrated as an in-app launcher app in **Ported apps** category while keeping mpvEx original UI/theme/icon.
+- mpvEx wired as library module `:mpvex` (`ports/mpv/app`); host bootstraps Koin via `App.startKoinIfNeeded()` and launches `app.marlboroadvance.mpvex.MainActivity`.
+- Port conflicts neutralized (launcher/exported intents, crash handler ownership, FileProvider/provider conflicts handled by host manifest rules).
+
+## Version 2026‑12‑18
 - Local/IP URLs in the browser and Web App Creator default to `http://` instead of being upgraded to HTTPS.
 - GeckoView load failures now show `assets/browser_error.html` with Retry/Back and temporary bad-certificate/HTTPS-only overrides in the browser and all Gecko web apps, including custom slots.
 - Web App Creator custom slots share the browser URL normalization and use WebAppEngine insecure-connection handling for local/self-signed sites.

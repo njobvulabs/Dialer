@@ -2,6 +2,7 @@ import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesS
 
 plugins {
   alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.android)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.google.services)
@@ -36,6 +37,8 @@ android {
       useLegacyPackaging = true
       // PRoot ships as an executable ELF named *.so and must not be stripped.
       keepDebugSymbols += listOf("**/libproot.so", "**/libproot-loader.so")
+      // Ported native libs and ODR may ship the same STL.
+      pickFirsts += listOf("**/libc++_shared.so")
     }
   }
 
@@ -68,6 +71,7 @@ android {
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    isCoreLibraryDesugaringEnabled = true
   }
   buildFeatures {
     compose = true
@@ -148,7 +152,9 @@ dependencies {
   // Linux Terminal (PRoot): terminal emulator/view modules + xz rootfs extraction.
   implementation(project(":terminal-view"))
   implementation(project(":Bcore"))
+  implementation(project(":mpvex"))
   implementation(libs.xz)
+  coreLibraryDesugaring(libs.desugar.jdk.libs)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
