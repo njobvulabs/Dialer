@@ -231,6 +231,13 @@ Use `--no-configuration-cache` only when cache is stale/misleading.
 | Missing `R.raw.aboutlibraries` | aboutlibraries plugin/resource not generated | Remove plugin dependency/use static placeholder |
 | App freeze/ANR after launch | Heavy startup/scan on main thread or missing storage permission | Move heavy init off main thread; gate on All Files/media permission; verify with logcat |
 | Port intercepts file/web intents | Aggressive manifest intent filters | Remove/disable unrelated VIEW/SEND filters and exported entries |
+| `IllegalStateException: You need to use a Theme.AppCompat theme` on launch | Host theme is not AppCompat but ported `AppCompatActivity`/Material components require one | Set port activity theme explicitly in manifest (`android:theme`) and/or before `super.onCreate()`; keep port's own theme, do not restyle to host |
+| Duplicate classes / DEX merge conflict for same library | Port and host both package the same dependency | Use `compileOnly(...)` in the port module when host `:app` provides the runtime dependency; keep versions aligned |
+| D8 `Invalid build configuration ... Record desugaring ... without a global-synthetics consumer` | Dependency jar contains Java `record` classes and D8/AGP desugaring path rejects them | Enable core library desugaring in both host and port module; if still failing, pin to a release whose jar has no records (verify with `jar tf <jar> | grep Record`) or upgrade AGP/D8 toolchain consistently |
+| JitPack artifact resolves but jar is empty/manifest-only | Wrong coordinate/module name for that upstream (`NewPipeExtractor` published multiple artifact ids) | Inspect cached jar (`jar tf ...`) and Maven metadata; e.g. NewPipeExtractor uses `com.github.TeamNewPipe:NewPipeExtractor:vX.Y.Z` (and some versions also `...NewPipeExtractor:extractor:vX.Y.Z`); pick the coordinate that contains real classes |
+| `NoSuchMethodError` / compile mismatch after extractor bump | Port source targets older extractor API | Check API delta with `javap -private -cp <jar> ...` before bumping; adapt source (e.g. NewPipeExtractor v0.27.2 changed `Description` to record and `PoTokenProvider` method set) |
+| Port `Application` class crashes or fights host on startup | ACRA/ProcessPhoenix/uncaught-exception handler/static singleton assumes standalone app process | Add embedded init path (`ensureEmbedded(host)`), guard process-specific init, never replace host crash handler, make init idempotent, use host `applicationContext` |
+| Android 13+ notification/download issues in port | Missing `POST_NOTIFICATIONS` or foreground-service type/permission expectations | Keep required manifest permissions/service types; request runtime notification permission from host flow when needed |
 
 ## 9. Runtime smoke checklist
 
@@ -275,6 +282,23 @@ Port-specific lessons:
 - Keep the port's crash/exception handler from replacing the host handler.
 - Remove exported VIEW/SEND/provider entries that conflict with host behavior.
 - If playback fails with a black screen then returns, catch startup/playback exceptions and log/toast instead of exiting process.
+
+## Reference (current port: NewPipe)
+
+Key files:
+- `ports/NewPipe/newpipe-port.md` - port-specific update/do-don't checklist (read first when updating).
+- `ports/NewPipe/app/build.gradle.kts` - library-style module, Java/Kotlin 21, desugaring, extractor compileOnly.
+- `ports/NewPipe/app/src/main/AndroidManifest.xml` - launcher/exported-intent neutralization, AppCompat theme.
+- `ports/NewPipe/app/src/main/java/org/schabi/newpipe/App.kt` - embedded init (`ensureEmbedded`), no host crash-handler takeover.
+- `app/src/main/java/com/example/util/NewPipeBootstrap.kt` - host bootstrap.
+- `app/src/main/java/com/example/MainActivity.kt` / `NjApp.kt` / `AppCatalog.kt` / `AppArtwork.kt` - launch/bootstrap/catalog/icon wiring.
+
+Port-specific lessons:
+- NewPipe's `MainActivity` is AppCompat-based; set `@style/OpeningTheme` in manifest.
+- Use `compileOnly` for NewPipeExtractor in `:newpipe` when `:app` provides runtime to avoid duplicate DEX classes.
+- Verify extractor coordinate points to a real jar (some JitPack coordinates were empty/manifest-only).
+- NewPipeExtractor `v0.27.2` contains Java records and failed D8 on current AGP setup; `v0.26.5` worked.
+- After extractor bumps, test YouTube play+download and one non-YouTube service.
 
 ## Final pre-PR checklist
 

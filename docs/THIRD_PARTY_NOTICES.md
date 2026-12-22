@@ -30,6 +30,16 @@ The bundled app/web-service logo vectors under
 assets. Simple Icons is a community project and is not affiliated with the
 brands it depicts.
 
+## NewPipe
+
+Source: https://github.com/TeamNewPipe/NewPipe
+License: GNU General Public License v3.0 (see `ports/NewPipe/LICENSE`)
+
+This application includes a vendored copy of NewPipe source under
+`ports/NewPipe/` for in-app launcher integration. NewPipe is developed by the
+NewPipe contributors/TeamNewPipe. Modifications in this repository adapt it for
+embedded host launching and build compatibility.
+
 ## Brand names and trademarks
 
 WhatsApp, Telegram, Facebook, YouTube, TikTok, Google, Gemini, Perplexity,

@@ -74,6 +74,9 @@ class NjApp : Application() {
         CrashLog.install()
         runCatching { app.marlboroadvance.mpvex.App.startKoinIfNeeded(this) }
             .onFailure { Log.e(TAG, "mpvEx bootstrap failed", it) }
+
+        runCatching { com.example.util.NewPipeBootstrap.ensure(this) }
+            .onFailure { Log.e(TAG, "NewPipe bootstrap failed", it) }
         if (!blackBoxInitialized) return
         runCatching { BlackBoxCore.get().doCreate() }
             .onFailure { Log.e(TAG, "BlackBox doCreate failed", it) }

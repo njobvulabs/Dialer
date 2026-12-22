@@ -6,6 +6,8 @@ Call History, Text Editor, Gallery, Downloads, browser menus, Wi-Fi Transfer, an
 Recorder. Deliberate non-Share actions remain: SMS `ACTION_SENDTO`, File Manager **Send via
 Bluetooth**, and Wi-Fi Transfer/Samba **share folder** / **Share name** wording.
 
+Vendored ports keep their own network/service behavior: mpvEx is a local/network media player, while NewPipe accesses third-party services (e.g. YouTube/SoundCloud/PeerTube/media.ccc.de) directly from the device when used. Review each port's upstream privacy/docs and license notices before redistribution.
+
 Backup & Restore writes one JSON file to `Download/NJ-Dialer`. Crash logs are written to
 `Download/NJCrash/`. VNC passwords use Android Keystore encryption and are never passed on a
 command line. yt-dlp cookie files are temporary and deleted after use. Private notes require the

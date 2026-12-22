@@ -90,6 +90,7 @@ object AppArtwork {
 
     private val logos: Map<String, Int> = mapOf(
         "mpvex" to R.drawable.ic_ported_mpvex,
+        "newpipe" to R.drawable.ic_ported_newpipe,
         "whatsapp" to R.drawable.ic_brand_whatsapp,
         "whatsapp2" to R.drawable.ic_brand_whatsapp,
         "telegram" to R.drawable.ic_brand_telegram,
@@ -105,7 +106,7 @@ object AppArtwork {
         "gmail" to R.drawable.ic_brand_gmail
     )
 
-    private val fullBleedLogos = setOf("mpvex")
+    private val fullBleedLogos = setOf("mpvex", "newpipe")
 
     private val fallbackWashes = listOf(
         listOf(c(0xFF2563EB), c(0xFF1E3A8A)),

@@ -73,7 +73,8 @@ val EMULATORS: List<AppItem> = listOf(
 
 /** Full apps ported into NJ-Dialer and launched as isolated/integrated modules. */
 val PORTED_APPS: List<AppItem> = listOf(
-    AppItem("mpvex", "mpvEx", AppIcons.PlayCircle, "mpvEx media player", "video,audio,player,mpv,mpvex,media,music,movies,anime", "Ported apps")
+    AppItem("mpvex", "mpvEx", AppIcons.PlayCircle, "mpvEx media player", "video,audio,player,mpv,mpvex,media,music,movies,anime", "Ported apps"),
+    AppItem("newpipe", "NewPipe", AppIcons.PlayCircle, "NewPipe video player", "youtube,video,player,newpipe,stream,media,music", "Ported apps")
 )
 
 /** The former "Web Apps" hub contents (launched through the Gecko activities). */

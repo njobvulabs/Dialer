@@ -28,6 +28,7 @@
 | `:compiler` | Compiler‑related module. |
 | `:terminal-emulator` / `:terminal-view` | Linux terminal via PRoot. |
 | `:mpvex` | Vendored mpvEx player module (`ports/mpv/app`), launched by NJ-Dialer. |
+| `:newpipe` | Vendored NewPipe module (`ports/NewPipe/app`), launched by NJ-Dialer. |
 
 ## Dependency management
 - **BOM (Bill of Materials)**: `libs.versions.toml` defines `composeBom = "2026.09.00"`, `kotlin = "2.2.10"`, `geckoview = "153.0.20260810162159"`, etc.

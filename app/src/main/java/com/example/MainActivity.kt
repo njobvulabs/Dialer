@@ -1414,6 +1414,17 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 android.widget.Toast.makeText(context, "mpvEx unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
+                        "newpipe" -> {
+                            runCatching {
+                                val app = context.applicationContext as android.app.Application
+                                com.example.util.NewPipeBootstrap.ensure(app)
+                                val intent = android.content.Intent(context, Class.forName("org.schabi.newpipe.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "NewPipe unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         "whatsapp" -> runCatching {
                             context.startActivity(GeckoWebActivity.whatsappIntent(context))
                         }

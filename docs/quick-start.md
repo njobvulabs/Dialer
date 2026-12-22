@@ -21,4 +21,4 @@ If system Gradle is broken:
 /home/njobvu/gradle-9.7.0-full/bin/gradle :app:assembleDebug
 ```
 
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Build notes: APK is **arm64-v8a** only and large because it includes GeckoView, yt-dlp, native emulator code, a Debian rootfs, and the vendored mpvEx player. `google-services.json` is not required; release builds need `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD`.
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Build notes: APK is **arm64-v8a** only and large because it includes GeckoView, yt-dlp, native emulator code, a Debian rootfs, and vendored mpvEx/NewPipe ports. `google-services.json` is not required; release builds need `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD`.

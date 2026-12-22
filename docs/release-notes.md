@@ -1,6 +1,12 @@
 # Release Notes
 
-## Version 2026-12-21 (this release)
+## Version 2026-12-22 (this release)
+- Vendored NewPipe integrated as an in-app launcher app in **Ported apps** category while keeping NewPipe original UI/theme.
+- NewPipe wired as library module `:newpipe` (`ports/NewPipe/app`); host bootstraps embedded NewPipe via `NewPipeBootstrap.ensure()` / `App.ensureEmbedded()` and launches `org.schabi.newpipe.MainActivity`.
+- NewPipe port fixes: AppCompat theme for MainActivity, embedded Application init (no host crash-handler takeover), core library desugaring, removed empty/broken extractor coordinate, pinned NewPipeExtractor to `v0.26.5` (v0.27.2 jar contains Java records and fails D8 on current AGP setup).
+- Added `ports/NewPipe/newpipe-port.md` with update/do-don't checklist and extractor bump guidance.
+
+## Version 2026-12-21
 - Vendored mpvEx integrated as an in-app launcher app in **Ported apps** category while keeping mpvEx original UI/theme/icon.
 - mpvEx wired as library module `:mpvex` (`ports/mpv/app`); host bootstraps Koin via `App.startKoinIfNeeded()` and launches `app.marlboroadvance.mpvex.MainActivity`.
 - Port conflicts neutralized (launcher/exported intents, crash handler ownership, FileProvider/provider conflicts handled by host manifest rules).

@@ -36,3 +36,6 @@ include(":compiler")
 
 include(":mpvex")
 project(":mpvex").projectDir = file("ports/mpv/app")
+
+include(":newpipe")
+project(":newpipe").projectDir = file("ports/NewPipe/app")

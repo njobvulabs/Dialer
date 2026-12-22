@@ -153,6 +153,8 @@ dependencies {
   implementation(project(":terminal-view"))
   implementation(project(":Bcore"))
   implementation(project(":mpvex"))
+  implementation(project(":newpipe"))
+  implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
   implementation(libs.xz)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   testImplementation(libs.androidx.core)
