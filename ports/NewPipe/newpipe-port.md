@@ -69,6 +69,7 @@ When updating from upstream NewPipe, re-check these first:
   - `com.github.TeamNewPipe.NewPipeExtractor:NewPipeExtractor:v0.24.6` (cached jar manifest-only / 2 entries)
   - `com.github.TeamNewPipe.NewPipeExtractor:NewPipeExtractor:v0.24.8` (cached jar manifest-only / 2 entries)
 - Don't switch to `com.github.TeamNewPipe:NewPipeExtractor:v0.27.2` on this current AGP/D8 setup without solving record desugaring first (build failed with: `Invalid build configuration. Attempt to create a global synthetic for 'Record desugaring' without a global-synthetics consumer.`).
+- Don't omit `android:configChanges` on NewPipe `MainActivity`; fullscreen/orientation changes can recreate the activity and break playback (black video / return to host).
 
 ## Known issues we hit (and fixes)
 
@@ -112,6 +113,17 @@ Observed runtime error (focused log): `ContentNotAvailableException: Got error: 
 Status/fix:
 - Bumped to `v0.26.5` (real jar, no Java records) and rebuilt. User confirmed NewPipe now works (Trending/search/play/download).
 - `v0.27.2` looked promising API-wise but its jar contains Java records and failed D8 in this project.
+
+### 5) Fullscreen playback went black then returned to host
+
+Observed symptom (user report): tapping fullscreen during playback played audio but showed a black screen, then after a few seconds the app closed and returned to the NJ-Dialer launcher.
+
+Likely cause:
+- NewPipe `MainActivity` had no `android:configChanges` in the port manifest. Fullscreen/rotation handling can trigger an Activity configuration change; without config-change handling Android recreates the Activity, which can tear down the player fragment/surface state.
+
+Fix:
+- Added `android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"` to `.MainActivity` in `ports/NewPipe/app/src/main/AndroidManifest.xml`.
+- Keep NewPipe's own fullscreen/orientation logic intact; no host UI/theme patching.
 
 ## NewPipeExtractor bump checklist (important)
 
