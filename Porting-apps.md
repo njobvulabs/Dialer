@@ -283,6 +283,7 @@ Port-specific lessons:
 - Keep the port's crash/exception handler from replacing the host handler.
 - Remove exported VIEW/SEND/provider entries that conflict with host behavior.
 - If playback fails with a black screen then returns, catch startup/playback exceptions and log/toast instead of exiting process.
+- `AdvancedPreferences.verboseLogging` defaults to `false` (`ports/mpv/app/src/main/java/app/marlboroadvance/mpvex/preferences/AdvancedPreferences.kt`); `MPVView.initOptions()` maps it to mpv `msg-level=all=v` (on) or `all=warn` (off).
 
 ## Reference (current port: NewPipe)
 
@@ -290,8 +291,9 @@ Key files:
 - `ports/NewPipe/newpipe-port.md` - port-specific update/do-don't checklist (read first when updating).
 - `ports/NewPipe/app/build.gradle.kts` - library-style module, Java/Kotlin 21, desugaring, extractor compileOnly.
 - `ports/NewPipe/app/src/main/AndroidManifest.xml` - launcher/exported-intent neutralization, AppCompat theme.
+- `ports/NewPipe/app/src/debug/java/org/schabi/newpipe/DebugLeakCanaryConfig.kt` - applies `allow_heap_dumping_key` (default `false`) to LeakCanary when present.
 - `ports/NewPipe/app/src/main/java/org/schabi/newpipe/App.kt` - embedded init (`ensureEmbedded`), no host crash-handler takeover.
-- `app/src/main/java/com/example/util/NewPipeBootstrap.kt` - host bootstrap.
+- `app/src/main/java/com/example/util/NewPipeBootstrap.kt` - host bootstrap + debug-only LeakCanary config hook.
 - `app/src/main/java/com/example/MainActivity.kt` / `NjApp.kt` / `AppCatalog.kt` / `AppArtwork.kt` - launch/bootstrap/catalog/icon wiring.
 
 Port-specific lessons:
@@ -300,6 +302,7 @@ Port-specific lessons:
 - Verify extractor coordinate points to a real jar (some JitPack coordinates were empty/manifest-only).
 - NewPipeExtractor `v0.27.2` contains Java records and failed D8 on current AGP setup; `v0.26.5` worked.
 - After extractor bumps, test YouTube play+download and one non-YouTube service.
+- Keep LeakCanary heap dumping off by default in debug settings: `allow_heap_dumping_key` defaults to `false`; `NewPipeBootstrap` reflectively applies `DebugLeakCanaryConfig` when present.
 
 ## Final pre-PR checklist
 

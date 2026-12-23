@@ -10,6 +10,11 @@ object NewPipeBootstrap {
     fun ensure(app: Application) {
         if (initialized) return
         org.schabi.newpipe.App.ensureEmbedded(app)
+        runCatching {
+            Class.forName("org.schabi.newpipe.DebugLeakCanaryConfig")
+                .getMethod("apply", android.content.Context::class.java)
+                .invoke(null, app)
+        }
         initialized = true
     }
 }
