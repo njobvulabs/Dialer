@@ -213,6 +213,9 @@ internal fun BrowserChrome(
                 IconButton(onClick = onOpenDownloads) {
                     Icon(AppIcons.Download, "Downloads")
                 }
+                IconButton(onClick = onExit) {
+                    Icon(AppIcons.Close, "Exit")
+                }
             }
         }
     }

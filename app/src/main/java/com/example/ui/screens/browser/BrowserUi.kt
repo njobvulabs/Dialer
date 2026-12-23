@@ -1,15 +1,19 @@
 package com.example.ui.screens.browser
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.example.util.DownloadManager as UtilDownloadManager
 import com.example.util.geckoDownloadName
+import com.example.util.humanBytes
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebResponse
@@ -90,16 +94,24 @@ internal class BrowserUi : TabEvents {
     override fun onExternalDownload(response: WebResponse) {
         val c = ctx ?: run { runCatching { response.body?.close() }; return }
 
-        // Get filename and size from response
         val (fileName, mimeType) = geckoDownloadName(response)
         val contentLength = response.headers["Content-Length"]?.toLongOrNull()
+        val url = response.uri
+        runCatching { response.body?.close() }
 
-        // Downloads are dialog-free: start the direct job immediately.
-        val job = UtilDownloadManager.createDirectDownloadJob(response.uri, fileName, mimeType, contentLength)
-        try {
-            UtilDownloadManager.startDirectDownload(c, job)
-        } finally {
-            runCatching { response.body?.close() }
+        val sizeText = if (contentLength != null && contentLength > 0) " (${humanBytes(contentLength)})" else ""
+        Handler(Looper.getMainLooper()).post {
+            runCatching {
+                AlertDialog.Builder(c)
+                    .setTitle("Download file?")
+                    .setMessage("$fileName$sizeText")
+                    .setPositiveButton("Yes") { _, _ ->
+                        val job = UtilDownloadManager.createDirectDownloadJob(url, fileName, mimeType, contentLength)
+                        UtilDownloadManager.startDirectDownload(c, job)
+                    }
+                    .setNegativeButton("No", null)
+                    .show()
+            }
         }
     }
 

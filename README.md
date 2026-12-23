@@ -152,12 +152,13 @@ top inset area.
 The New Tab page has custom tiles, top sites ranked by visits, and recent history. Search engines
 include Google, DuckDuckGo, Bing, Brave, Startpage, Ecosia, Qwant, Yahoo, Yandex, Wikipedia,
 Mojeek, SearXNG, and Custom. Bookmarks, history search, find-in-page, reader mode,
-save-page-as-PDF, screenshots, desktop mode, dark websites, and tracking protection are included.
+save-page-as-PDF, screenshots, desktop mode (off by default), dark websites, and tracking protection are included.
 Site Info shows the connection verdict, certificate, tracker count, and stored permissions.
 Per-site permissions remember geolocation, notifications, and storage by origin. Long-press links
 or text for New Tab, Incognito, Copy Link/Text, Select All, and media-aware download actions.
+The browser nav row has Back, Forward, Home, Downloads, and Exit (Exit & keep running or Close browser).
 A built-in WebRTC mic probe tests microphone capture and AudioWorklet output.
-Downloads go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
+Downloads ask for Yes/No confirmation before starting and go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
 
 Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Facebook,
 YouTube, TikTok, Gemini, Perplexity, ChatGPT, Grok, AI Studio, Classroom, Meet, and Gmail.

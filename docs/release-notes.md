@@ -1,6 +1,11 @@
 # Release Notes
 
-## Version 2026-12-22 (this release)
+## Version 2026-12-23 (this release)
+- Browser desktop mode is off by default (`desktop_mode` pref defaults to `false`; can still be toggled on and persists).
+- Restored the Exit button on the browser's navigation row (Back / Forward / Home / Downloads / Exit), wired to the existing two-choice Exit & keep running / Close browser dialog.
+- Browser external downloads show a "Download file? Yes / No" confirmation before starting; web-app downloads stay dialog-free.
+
+## Version 2026-12-22
 - Vendored NewPipe integrated as an in-app launcher app in **Ported apps** category while keeping NewPipe original UI/theme.
 - NewPipe wired as library module `:newpipe` (`ports/NewPipe/app`); host bootstraps embedded NewPipe via `NewPipeBootstrap.ensure()` / `App.ensureEmbedded()` and launches `org.schabi.newpipe.MainActivity`.
 - NewPipe port fixes: AppCompat theme for MainActivity, embedded Application init (no host crash-handler takeover), core library desugaring, removed empty/broken extractor coordinate, pinned NewPipeExtractor to `v0.26.5` (v0.27.2 jar contains Java records and fails D8 on current AGP setup).
