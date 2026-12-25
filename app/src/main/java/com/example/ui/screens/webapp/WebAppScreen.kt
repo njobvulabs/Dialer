@@ -97,16 +97,12 @@ data class WebAppModule(val id: String, val url: String, val title: String, val 
 
 val WEB_APP_MODULES = listOf(
     WebAppModule("telegram", "https://web.telegram.org/a", "Telegram Web", true),
-    WebAppModule("youtube", "https://www.youtube.com/", "YouTube", false),
-    WebAppModule("tiktok", "https://www.tiktok.com/", "TikTok", true),
     WebAppModule("gemini", "https://gemini.google.com/", "Gemini", true),
     WebAppModule("chatgpt", "https://chatgpt.com/", "ChatGPT", true),
-    WebAppModule("perplexity", "https://www.perplexity.ai/", "Perplexity", true),
     WebAppModule("aistudio", "https://aistudio.google.com/", "AI Studio", true),
     WebAppModule("classroom", "https://classroom.google.com/", "Google Classroom", true),
     WebAppModule("meet", "https://meet.google.com/", "Google Meet", true),
-    WebAppModule("gmail", "https://mail.google.com/", "Gmail", true),
-    WebAppModule("grok", "https://grok.com/", "Grok", true)
+    WebAppModule("gmail", "https://mail.google.com/", "Gmail", true)
 )
 
 fun webAppModule(id: String): WebAppModule? = WEB_APP_MODULES.firstOrNull { it.id == id }
@@ -213,7 +209,7 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
         val host = runCatching { Uri.parse(u).host }.getOrNull() ?: return false
         return listOf(
             "mail.google.com", "accounts.google.com", "www.google.com", "google.com",
-            "youtube.com", "gemini.google.com"
+            "gemini.google.com"
         ).any { host.contains(it, ignoreCase = true) }
     }
 

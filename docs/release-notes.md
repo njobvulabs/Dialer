@@ -8,6 +8,7 @@
 - NewPipe debug settings LeakCanary heap dumping defaults to off; `NewPipeBootstrap` applies debug `DebugLeakCanaryConfig` so `allow_heap_dumping_key` (default `false`) is respected.
 - WhatsGo: renamed port launcher foreground drawable to avoid host resource merge collision (fixes About screen `painterResource` crash), and clear `ViewModelStore` on post-logout recreate only after the new Activity starts (fixes NavHost `setGraph` crash/freeze).
 - Ported apps (Fork Lite, WhatsGo, FeurTok): floating exit bubbles are consistently 48dp, use `.requiredSize(48.dp)`/fixed `FrameLayout` size to prevent parent constraints from expanding them (fixes WhatsGo full-screen bubble), and remember their last x/y position in per-app SharedPreferences (`forklite_exit_bubble`, `whatsgo_exit_bubble`, `feurtok_exit_bubble`). Dragging near a left/right edge docks them half-offscreen (24dp overhang, 24dp snap margin, matching the sandbox exit bubble), while y stays clamped to the display.
+- Removed the YouTube, TikTok, Perplexity, and Grok web apps permanently (`WEB_APPS`, `WEB_APP_MODULES`, `AppArtwork` gradients/logos, and `ic_brand_youtube.xml`/`ic_brand_tiktok.xml`/`ic_brand_perplexity.xml`/`ic_brand_grok.xml`); remaining Gecko web apps are WhatsApp/WhatsApp 2/Telegram/Gemini/ChatGPT/AI Studio/Classroom/Meet/Gmail/Web App Creator.
 
 ## Version 2026-12-22
 - Vendored NewPipe integrated as an in-app launcher app in **Ported apps** category while keeping NewPipe original UI/theme.

@@ -42,8 +42,7 @@ embedded host launching and build compatibility.
 
 ## Brand names and trademarks
 
-WhatsApp, Telegram, Facebook, YouTube, TikTok, Google, Gemini, Perplexity,
-ChatGPT, Grok, X, Google Classroom, Google Meet and Gmail are trademarks of
-their respective owners. Their logos are used only to identify the associated
-web services inside this launcher. Use of these marks does not imply any
-affiliation with or endorsement by the trademark owners.
+WhatsApp, Telegram, Google, Gemini, ChatGPT, Google Classroom, Google Meet and
+Gmail are trademarks of their respective owners. Their logos are used only to
+identify the associated web services inside this launcher. Use of these marks
+does not imply any affiliation with or endorsement by the trademark owners.

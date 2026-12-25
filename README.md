@@ -160,8 +160,8 @@ The browser nav row has Back, Forward, Home, Downloads, and Exit (Exit & keep ru
 A built-in WebRTC mic probe tests microphone capture and AudioWorklet output.
 Downloads ask for Yes/No confirmation before starting and go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
 
-Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Facebook,
-YouTube, TikTok, Gemini, Perplexity, ChatGPT, Grok, AI Studio, Classroom, Meet, and Gmail.
+Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Gemini,
+ChatGPT, AI Studio, Classroom, Meet, Gmail, and Web App Creator.
 WhatsApp 1 and 2 use separate
 OS processes and profiles, so both stay logged in and browser data clears cannot sign them out.
 The other hub web apps share an isolated `:webapps` process with its own profile.
