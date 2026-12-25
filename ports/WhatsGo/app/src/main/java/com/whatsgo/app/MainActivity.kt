@@ -40,8 +40,20 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material3.Icon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -292,6 +304,7 @@ class MainActivity : ComponentActivity() {
                         if (storageBlocked) WarningBanner(R.string.storage_blocked)
                         else if (problem != null) WarningBanner(problem)
                     }
+                    ExitBubble()
                 }
             }
         }
@@ -327,3 +340,36 @@ private fun WarningBanner(message: Int) {
 
 /** Set once the first-run setup has been finished, or skipped because a phone was already linked. */
 private const val SETUP_COMPLETE_KEY = "setup_complete"
+
+@Composable
+private fun ExitBubble() {
+    val activity = LocalActivity.current
+    val density = LocalDensity.current
+    var x by remember { mutableFloatStateOf(with(density) { 16.dp.toPx() }) }
+    var y by remember { mutableFloatStateOf(with(density) { 120.dp.toPx() }) }
+    Surface(
+        modifier = Modifier
+            .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectDragGestures { change, dragAmount ->
+                    change.consume()
+                    x += dragAmount.x
+                    y += dragAmount.y
+                }
+            },
+        onClick = { activity?.finish() },
+        shape = CircleShape,
+        color = androidx.compose.ui.graphics.Color(0xE6202124),
+        shadowElevation = 8.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                contentDescription = "Exit WhatsGo",
+                tint = androidx.compose.ui.graphics.Color.White,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+    }
+}

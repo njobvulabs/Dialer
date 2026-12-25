@@ -407,13 +407,13 @@ observer.observe(document.body, { childList: true, subtree: true });
       return { container, desktopTarget };
     };
 
-    const createButton = (id, svg, onClick, right) => {
+    const createButton = () => {
       const btn = document.createElement('button');
-      btn.id = id;
+      btn.id = BUTTON_ID;
       btn.setAttribute('style', `
         position: ${findInsertionPoint().desktopTarget === null ? 'fixed' : 'block'};
         top: 8px;
-        right: ${right}px;
+        right: 100px;
         background: transparent;
         border: none;
         border-radius: 50%;
@@ -424,8 +424,8 @@ observer.observe(document.body, { childList: true, subtree: true });
         z-index: 9999;
         pointer-events: auto;
       `);
-      btn.innerHTML = svg.replace('%FILL%', getFillColor());
-      btn.onclick = onClick;
+      btn.innerHTML = ICON_SVG.replace('%FILL%', getFillColor());
+      btn.onclick = () => SettingsBridge?.onSettingsToggle?.();
       return btn;
     };
 
@@ -433,15 +433,10 @@ observer.observe(document.body, { childList: true, subtree: true });
       if (document.getElementById(BUTTON_ID)) return;
 
       const { container, desktopTarget } = findInsertionPoint();
-      const settingsButton = createButton(BUTTON_ID, ICON_SVG, () => SettingsBridge?.onSettingsToggle?.(), 100);
+      const button = createButton();
 
-      if (desktopTarget) {
-        desktopTarget.insertBefore(settingsButton, desktopTarget.firstChild);
-      } else if (container) {
-        container.insertBefore(settingsButton, container.firstChild);
-      } else {
-        document.body.appendChild(settingsButton);
-      }
+      if (desktopTarget) desktopTarget.insertBefore(button, desktopTarget.firstChild);
+      else if (container) container.insertBefore(button, container.firstChild);
     };
 
     insertButton();

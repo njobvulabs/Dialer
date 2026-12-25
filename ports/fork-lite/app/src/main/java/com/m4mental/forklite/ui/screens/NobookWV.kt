@@ -148,7 +148,6 @@ fun NobookWebView(
     val density = LocalDensity.current
     var exitBubbleX by remember { mutableFloatStateOf(with(density) { 16.dp.toPx() }) }
     var exitBubbleY by remember { mutableFloatStateOf(with(density) { 120.dp.toPx() }) }
-    var settingsToggle by rememberSaveable { mutableStateOf(false) }
 
     val viewModel: MainViewModel = viewModel {
         MainViewModel(
@@ -187,6 +186,7 @@ fun NobookWebView(
 
     val userScripts by viewModel.scripts
     val loadingState = state.loadingState
+
     LaunchedEffect(loadingState, userScripts) {
         when (loadingState) {
             is LoadingState.Loading -> {
@@ -203,10 +203,63 @@ fun NobookWebView(
                 }
                 isLoading = false
             }
-            else -> isLoading = loadingState is LoadingState.Initializing
+            else -> {}
         }
     }
 
+    // Safety fast-dismiss: Never show splash logo for more than 1000ms on startup
+    LaunchedEffect(Unit) {
+        delay(1000)
+        userScripts?.let { scripts ->
+            navigator.evaluateJavaScript(scripts) {}
+        }
+        isLoading = false
+    }
+
+    if (isError && isLoading) {
+        NetworkErrorDialog { activity?.finish() }
+        return
+    }
+
+    var settingsToggle by rememberSaveable { mutableStateOf(false) }
+    if (settingsToggle) {
+        setWindow(false)
+        SettingsDialog(
+            themeColor = themeColor,
+            onDismiss = {
+                setWindow(settingsVM.immersiveMode.value)
+                settingsToggle = false
+            },
+            onReload = {
+                isLoading = true
+                viewModel.setThemeColor(Color.Transparent)
+                setWindow(settingsVM.immersiveMode.value)
+                viewModel.refresh(
+                    resources = resources,
+                    settings = settingsVM
+                )
+                navigator.reload()
+            }
+        )
+    }
+
+    if (isLoading) {
+        SplashLoading(
+            if (loadingState is LoadingState.Loading) {
+                loadingState.progress
+            } else {
+                0.8F
+            }
+        )
+    }
+
+
+    LaunchedEffect(isDesktop) {
+        val userAgent = if (isDesktop) DESKTOP_USER_AGENT else ""
+        state.nativeWebView.settings.userAgentString = userAgent
+    }
+
+    // needed to consume extra padding when keyboard is open
     val barsInsets = WindowInsets.systemBars.asPaddingValues()
     val imeHeight = rememberImeHeight()
 
