@@ -380,9 +380,14 @@ observer.observe(document.body, { childList: true, subtree: true });
 
   onReady(() => {
     const BUTTON_ID = 'custom-settings-btn';
+    const EXIT_BUTTON_ID = 'custom-exit-btn';
     const ICON_SVG = `
       <svg width="28" height="28" fill="%FILL%" viewBox="0 0 24 24">
         <path fill-rule="evenodd" clip-rule="evenodd" d="M9.586 2.586A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.089l.473.196.063-.063a2.002 2.002 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.827l-.063.064.196.473H20a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.089l-.196.473.063.063a2.002 2.002 0 0 1 0 2.828l-1.414 1.414a2 2 0 0 1-2.828 0l-.063-.063-.473.196V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.089l-.473-.196-.063.063a2.002 2.002 0 0 1-2.828 0l-1.414-1.414a2 2 0 0 1 0-2.827l.063-.064L4.089 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09l.195-.473-.063-.063a2 2 0 0 1 0-2.828l1.414-1.414a2 2 0 0 1 2.827 0l.064.063L9 4.089V4a2 2 0 0 1 .586-1.414ZM8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"/>
+      </svg>`;
+    const EXIT_ICON_SVG = `
+      <svg width="28" height="28" fill="%FILL%" viewBox="0 0 24 24">
+        <path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
       </svg>`;
 
     const getFillColor = () => {
@@ -393,6 +398,8 @@ observer.observe(document.body, { childList: true, subtree: true });
     const updateButtonColor = () => {
       const svg = document.querySelector(`#${BUTTON_ID} svg`);
       if (svg) svg.setAttribute('fill', getFillColor());
+      const exitSvg = document.querySelector(`#${EXIT_BUTTON_ID} svg`);
+      if (exitSvg) exitSvg.setAttribute('fill', getFillColor());
     };
 
     const findInsertionPoint = () => {
@@ -407,13 +414,13 @@ observer.observe(document.body, { childList: true, subtree: true });
       return { container, desktopTarget };
     };
 
-    const createButton = () => {
+    const createButton = (id, svg, onClick, right) => {
       const btn = document.createElement('button');
-      btn.id = BUTTON_ID;
+      btn.id = id;
       btn.setAttribute('style', `
         position: ${findInsertionPoint().desktopTarget === null ? 'fixed' : 'block'};
         top: 8px;
-        right: 100px;
+        right: ${right}px;
         background: transparent;
         border: none;
         border-radius: 50%;
@@ -424,8 +431,8 @@ observer.observe(document.body, { childList: true, subtree: true });
         z-index: 9999;
         pointer-events: auto;
       `);
-      btn.innerHTML = ICON_SVG.replace('%FILL%', getFillColor());
-      btn.onclick = () => SettingsBridge?.onSettingsToggle?.();
+      btn.innerHTML = svg.replace('%FILL%', getFillColor());
+      btn.onclick = onClick;
       return btn;
     };
 
@@ -433,10 +440,19 @@ observer.observe(document.body, { childList: true, subtree: true });
       if (document.getElementById(BUTTON_ID)) return;
 
       const { container, desktopTarget } = findInsertionPoint();
-      const button = createButton();
+      const settingsButton = createButton(BUTTON_ID, ICON_SVG, () => SettingsBridge?.onSettingsToggle?.(), 100);
+      const exitButton = createButton(EXIT_BUTTON_ID, EXIT_ICON_SVG, () => ExitBridge?.onExit?.(), 56);
 
-      if (desktopTarget) desktopTarget.insertBefore(button, desktopTarget.firstChild);
-      else if (container) container.insertBefore(button, container.firstChild);
+      if (desktopTarget) {
+        desktopTarget.insertBefore(exitButton, desktopTarget.firstChild);
+        desktopTarget.insertBefore(settingsButton, exitButton);
+      } else if (container) {
+        container.insertBefore(exitButton, container.firstChild);
+        container.insertBefore(settingsButton, exitButton);
+      } else {
+        document.body.appendChild(settingsButton);
+        document.body.appendChild(exitButton);
+      }
     };
 
     insertButton();
