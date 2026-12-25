@@ -154,6 +154,8 @@ dependencies {
   implementation(project(":Bcore"))
   implementation(project(":mpvex"))
   implementation(project(":newpipe"))
+  implementation(project(":forklite"))
+  implementation(project(":whatsgo"))
   implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
   implementation(libs.xz)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

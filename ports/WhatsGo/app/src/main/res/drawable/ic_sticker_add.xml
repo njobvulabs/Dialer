@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- a sticker with a peeling corner, open where the plus sits -->
+    <path android:strokeColor="#FF000000" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M11,4h5c2.8,0 5,2.2 5,5v3l-9,9h-3c-2.8,0 -5,-2.2 -5,-5v-5M21,12c-5.5,0 -9,3.5 -9,9" />
+    <!-- plus -->
+    <path android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M5,2v6M2,5h6" />
+</vector>

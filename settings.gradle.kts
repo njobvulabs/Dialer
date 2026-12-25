@@ -39,3 +39,9 @@ project(":mpvex").projectDir = file("ports/mpv/app")
 
 include(":newpipe")
 project(":newpipe").projectDir = file("ports/NewPipe/app")
+
+include(":forklite")
+project(":forklite").projectDir = file("ports/fork-lite/app")
+
+include(":whatsgo")
+project(":whatsgo").projectDir = file("ports/WhatsGo/app")

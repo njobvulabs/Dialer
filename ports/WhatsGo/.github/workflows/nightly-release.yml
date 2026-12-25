@@ -1,0 +1,247 @@
+name: Nightly Release
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/development'
+    name: Build signed nightly APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: 'ndk;30.0.16248370'
+
+      - name: Install gomobile
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20261011034528-197770444867
+          go_bin="$(go env GOPATH)/bin"
+          echo "$go_bin" >> "$GITHUB_PATH"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          export PATH="$go_bin:$PATH"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+          GOTOOLCHAIN=local gomobile init
+
+      - name: Check Go formatting, vet, and tests
+        working-directory: go
+        run: |
+          test -z "$(gofmt -l *.go)"
+          go vet ./...
+          go test -race ./...
+
+      - name: Build Go package and Android library
+        working-directory: go
+        run: |
+          GOTOOLCHAIN=local go build ./...
+          GOTOOLCHAIN=local ../tools/build_engine.sh \
+            -v \
+            -target=android/arm64 \
+            -androidapi 24 \
+            -o ../app/libs/engine.aar
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@7ca78c16c887dc6c5f36fd6d0cb0f5c23d940e69 # v6
+
+      - name: Prepare signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 Actions secret before building a signed nightly."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/whatsgo-release.jks"
+          test -s "$RUNNER_TEMP/whatsgo-release.jks"
+
+      - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/whatsgo-release.jks
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_STORE_PASSWORD:-}" || -z "${ANDROID_KEY_ALIAS:-}" || -z "${ANDROID_KEY_PASSWORD:-}" ]]; then
+            echo "::error::Add ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD Actions secrets."
+            exit 1
+          fi
+          # versionCode is the run number plus 100, to stay above builds from the old repository.
+          ./gradlew --no-daemon --no-configuration-cache \
+            -PnightlyBuildNumber="$GITHUB_RUN_NUMBER" \
+            -PappVersionCode="$((GITHUB_RUN_NUMBER + 100))" \
+            testDebugUnitTest lintDebug assembleRelease
+          apk="app/build/outputs/apk/release/app-release.apk"
+          cp "$apk" "$RUNNER_TEMP/WhatsGo-nightly.apk"
+          sha256sum "$RUNNER_TEMP/WhatsGo-nightly.apk" | awk '{print $1 "  WhatsGo-nightly.apk"}' > "$RUNNER_TEMP/SHA256SUMS"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -n "$aapt" || { echo "Android aapt was not found" >&2; exit 1; }
+          version_name="$("$aapt" dump badging "$apk" | sed -nE "s/^package:.*versionName='([^']+)'.*/\1/p")"
+          test -n "$version_name" || { echo "Could not read the Nightly version name" >&2; exit 1; }
+          printf '%s\n' "$version_name" > "$RUNNER_TEMP/nightly-version.txt"
+
+      - name: Verify signature and Nightly signing key continuity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -n "$apksigner" || { echo "Android apksigner was not found" >&2; exit 1; }
+          "$apksigner" verify --verbose --print-certs "$RUNNER_TEMP/WhatsGo-nightly.apk"
+
+          certificate_digest() {
+            "$apksigner" verify --print-certs "$1" |
+              sed -nE 's/^(Signer #[0-9]+ |V[0-9]+ Signer: )certificate SHA-256 digest: ([[:xdigit:]:]+)$/\2/p' |
+              tr -d ':' |
+              tr '[:upper:]' '[:lower:]' |
+              sort
+          }
+          new_digest="$(certificate_digest "$RUNNER_TEMP/WhatsGo-nightly.apk")"
+          test -n "$new_digest" || { echo "The Nightly APK has no signer certificate" >&2; exit 1; }
+
+          if gh release view nightly >/dev/null 2>&1; then
+            has_previous_apk="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/nightly" \
+              --jq 'any(.assets[]; .name == "WhatsGo-nightly.apk")')"
+            if [[ "$has_previous_apk" == "true" ]]; then
+              mkdir -p "$RUNNER_TEMP/previous-nightly"
+              gh release download nightly --pattern WhatsGo-nightly.apk --dir "$RUNNER_TEMP/previous-nightly"
+              old_digest="$(certificate_digest "$RUNNER_TEMP/previous-nightly/WhatsGo-nightly.apk")"
+              if [[ -z "$old_digest" || "$new_digest" != "$old_digest" ]]; then
+                echo "The Nightly signing certificate changed; refusing to publish an incompatible update." >&2
+                exit 1
+              fi
+            fi
+          fi
+
+      - name: Upload signed APK for the publish job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-nightly-apk
+          path: |
+            ${{ runner.temp }}/WhatsGo-nightly.apk
+            ${{ runner.temp }}/SHA256SUMS
+            ${{ runner.temp }}/nightly-version.txt
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Keep the R8 mapping for crash reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: r8-mapping-nightly-${{ github.run_number }}
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove temporary signing keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/whatsgo-release.jks"
+
+  publish:
+    if: github.ref == 'refs/heads/development'
+    needs: build
+    name: Update nightly prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download signed APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: signed-nightly-apk
+          path: ${{ runner.temp }}
+
+      - name: Prepare nightly release notes
+        run: |
+          NIGHTLY_VERSION_NAME="$(cat "$RUNNER_TEMP/nightly-version.txt")"
+          test -n "$NIGHTLY_VERSION_NAME" || { echo "Nightly version metadata is missing" >&2; exit 1; }
+          cat > "$RUNNER_TEMP/nightly-notes.md" <<EOF
+          Automated WhatsGo testing build from the latest commit on development.
+
+          Nightly version: $NIGHTLY_VERSION_NAME
+
+          - Commit: $GITHUB_SHA
+          - Built: $(date -u +'%Y-%m-%d %H:%M UTC')
+          EOF
+
+      - name: Move nightly tag to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref_endpoint="repos/${GITHUB_REPOSITORY}/git/ref/tags/nightly"
+          if gh api "$ref_endpoint" >/dev/null 2>&1; then
+            gh api --method PATCH \
+              "repos/${GITHUB_REPOSITORY}/git/refs/tags/nightly" \
+              -f sha="$GITHUB_SHA" \
+              -F force=true >/dev/null
+          else
+            gh api --method POST \
+              "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/nightly" \
+              -f sha="$GITHUB_SHA" >/dev/null
+          fi
+
+      - name: Create or update the nightly prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly \
+              --title "WhatsGo Nightly" \
+              --notes-file "$RUNNER_TEMP/nightly-notes.md" \
+              --prerelease \
+              --latest=false
+          else
+            gh release create nightly \
+              --title "WhatsGo Nightly" \
+              --notes-file "$RUNNER_TEMP/nightly-notes.md" \
+              --prerelease \
+              --latest=false \
+              --verify-tag
+          fi
+
+      - name: Replace the nightly APK asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload nightly \
+            "$RUNNER_TEMP/WhatsGo-nightly.apk" \
+            "$RUNNER_TEMP/SHA256SUMS" \
+            --clobber

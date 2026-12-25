@@ -66,6 +66,8 @@ object AppArtwork {
         "sandbox" to listOf(c(0xFF34D399), c(0xFF065F46)),
         "terminal" to listOf(c(0xFF111827), c(0xFF020617)),
         "mpvex" to listOf(c(0xFF5C6BC0), c(0xFF283593)),
+        "forklite" to listOf(c(0xFF1877F2), c(0xFF0A4FB5)),
+        "whatsgo" to listOf(c(0xFF25D366), c(0xFF075E54)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),

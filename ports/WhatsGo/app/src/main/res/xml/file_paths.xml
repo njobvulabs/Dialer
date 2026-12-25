@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="updates" path="updates/" />
+    <cache-path name="share" path="share/" />
+    <files-path name="media" path="media/" />
+    <files-path name="status_media" path="status_media/" />
+    <files-path name="stickers" path="stickers/" />
+    <files-path name="avatars" path="avatars/" />
+</paths>

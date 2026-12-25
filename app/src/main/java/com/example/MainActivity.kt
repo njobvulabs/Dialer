@@ -1425,6 +1425,25 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 android.widget.Toast.makeText(context, "NewPipe unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
+                        "forklite" -> {
+                            runCatching {
+                                val intent = android.content.Intent(context, Class.forName("com.m4mental.forklite.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "Fork Lite unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        "whatsgo" -> {
+                            runCatching {
+                                com.whatsgo.app.WhatsGoBootstrap.container(context.applicationContext)
+                                val intent = android.content.Intent(context, Class.forName("com.whatsgo.app.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "WhatsGo unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         "whatsapp" -> runCatching {
                             context.startActivity(GeckoWebActivity.whatsappIntent(context))
                         }

@@ -1,0 +1,16 @@
+# R8 keep rules. AGP passes every file in src/main/keepRules to R8.
+
+# gomobile bridge: native code looks these classes and methods up by name.
+-keep class go.** { *; }
+-keep class engine.** { *; }
+
+# protobuf-javalite finds message fields by name through reflection.
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+
+# Room creates the generated *_Impl database through its no-argument constructor.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Keep line numbers so mapping.txt can retrace crash reports.
+-keepattributes SourceFile,LineNumberTable
