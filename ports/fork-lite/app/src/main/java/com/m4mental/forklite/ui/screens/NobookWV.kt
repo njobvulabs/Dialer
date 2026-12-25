@@ -148,6 +148,7 @@ fun NobookWebView(
     val density = LocalDensity.current
     var exitBubbleX by remember { mutableFloatStateOf(with(density) { 16.dp.toPx() }) }
     var exitBubbleY by remember { mutableFloatStateOf(with(density) { 120.dp.toPx() }) }
+    var settingsToggle by rememberSaveable { mutableStateOf(false) }
 
     val viewModel: MainViewModel = viewModel {
         MainViewModel(
@@ -205,6 +206,9 @@ fun NobookWebView(
             else -> isLoading = loadingState is LoadingState.Initializing
         }
     }
+
+    val barsInsets = WindowInsets.systemBars.asPaddingValues()
+    val imeHeight = rememberImeHeight()
 
     Box(
         modifier = Modifier
