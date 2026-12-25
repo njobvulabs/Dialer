@@ -258,7 +258,7 @@ private fun Hero(version: String) {
                 )
                 // The launcher foreground keeps wide safe-zone margins, so it is drawn oversized.
                 Image(
-                    painterResource(R.drawable.ic_launcher_foreground),
+                    painterResource(R.drawable.ic_whatsgo_launcher_foreground),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(cs.onPrimary),
                     modifier = Modifier.requiredSize(160.dp)

@@ -151,6 +151,10 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         splash.setKeepOnScreenCondition { !themeReady }
         super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra(EXTRA_CLEAR_VIEWMODELS, false)) {
+            intent.removeExtra(EXTRA_CLEAR_VIEWMODELS)
+            viewModelStore.clear()
+        }
         // arm32 diagnostic: markers in Downloads show how far startup got.
         CrashLog.writeMarker(this, "whatsgo-marker-3-activity.txt",
             "MainActivity onCreate, Android ${android.os.Build.VERSION.SDK_INT}, ${java.util.Date()}")
@@ -243,8 +247,9 @@ class MainActivity : ComponentActivity() {
                             setupStep = SetupStep.WELCOME
                             showAllSet = false
                             awaitingHistory = false
-                            // view models outlive recreate() and still hold the old session
-                            viewModelStore.clear()
+                            // view models outlive recreate() and still hold the old session;
+                            // clear only after the new Activity starts, before any ViewModelProvider
+                            intent.putExtra(EXTRA_CLEAR_VIEWMODELS, true)
                             recreate()
                         }
                         is LoginEvent.Connected -> {
@@ -340,6 +345,7 @@ private fun WarningBanner(message: Int) {
 
 /** Set once the first-run setup has been finished, or skipped because a phone was already linked. */
 private const val SETUP_COMPLETE_KEY = "setup_complete"
+private const val EXTRA_CLEAR_VIEWMODELS = "com.whatsgo.app.EXTRA_CLEAR_VIEWMODELS"
 
 @Composable
 private fun ExitBubble() {
