@@ -2,6 +2,7 @@ package com.feurtok.app.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -58,10 +59,24 @@ class FloatingExitBubble(
             setColor(0xE6202124.toInt())
         }
         view.elevation = MonochromeTokens.dpF(context, 8f)
+        val startMargin = MonochromeTokens.dp(context, 16f)
+        val topMargin = MonochromeTokens.dp(context, 120f)
         view.layoutParams = FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START).apply {
-            topMargin = MonochromeTokens.dp(context, 120f)
-            marginStart = MonochromeTokens.dp(context, 16f)
+            this.topMargin = topMargin
+            this.marginStart = startMargin
         }
+        val prefs = context.getSharedPreferences("feurtok_exit_bubble", MODE_PRIVATE)
+        val metrics = context.resources.displayMetrics
+        val halfOverhang = size / 2f
+        val minAbsX = -halfOverhang
+        val maxAbsX = (metrics.widthPixels - size + halfOverhang).coerceAtLeast(minAbsX)
+        val maxAbsY = (metrics.heightPixels - size).toFloat().coerceAtLeast(0f)
+        val minTransX = minAbsX - startMargin
+        val maxTransX = maxAbsX - startMargin
+        val minTransY = -topMargin.toFloat()
+        val maxTransY = maxAbsY - topMargin
+        view.translationX = prefs.getFloat("x", 0f).coerceIn(minTransX, maxTransX)
+        view.translationY = prefs.getFloat("y", 0f).coerceIn(minTransY, maxTransY)
 
         var downRawX = 0f
         var downRawY = 0f
@@ -69,6 +84,19 @@ class FloatingExitBubble(
         var startTransY = 0f
         var moved = false
         val touchSlop = MonochromeTokens.dpF(context, 8f)
+        val snapMargin = MonochromeTokens.dpF(context, 24f)
+
+        fun snapAndSave(v: View) {
+            val absX = startMargin + v.translationX
+            val snappedAbsX = when {
+                absX <= minAbsX + snapMargin -> minAbsX
+                absX >= maxAbsX - snapMargin -> maxAbsX
+                else -> absX
+            }
+            v.translationX = snappedAbsX - startMargin
+            v.translationY = v.translationY.coerceIn(minTransY, maxTransY)
+            prefs.edit().putFloat("x", v.translationX).putFloat("y", v.translationY).apply()
+        }
 
         @SuppressLint("ClickableViewAccessibility")
         view.setOnTouchListener { v, event ->
@@ -86,13 +114,21 @@ class FloatingExitBubble(
                     val dy = event.rawY - downRawY
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
                     if (moved) {
-                        v.translationX = startTransX + dx
-                        v.translationY = startTransY + dy
+                        v.translationX = (startTransX + dx).coerceIn(minTransX, maxTransX)
+                        v.translationY = (startTransY + dy).coerceIn(minTransY, maxTransY)
                     }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) onExit()
+                    if (moved) {
+                        snapAndSave(v)
+                    } else {
+                        onExit()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    snapAndSave(v)
                     true
                 }
                 else -> false

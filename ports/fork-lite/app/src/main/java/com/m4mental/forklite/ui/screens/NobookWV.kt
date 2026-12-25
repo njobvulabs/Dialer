@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
@@ -38,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
@@ -146,8 +148,31 @@ fun NobookWebView(
     var isLoading by rememberSaveable { mutableStateOf(true) }
     val isError = state.errorsForCurrentRequest.lastOrNull()?.isFromMainFrame == true
     val density = LocalDensity.current
-    var exitBubbleX by remember { mutableFloatStateOf(with(density) { 16.dp.toPx() }) }
-    var exitBubbleY by remember { mutableFloatStateOf(with(density) { 120.dp.toPx() }) }
+    val bubblePrefs = remember(context) { context.getSharedPreferences("forklite_exit_bubble", android.content.Context.MODE_PRIVATE) }
+    val windowSize = LocalWindowInfo.current.containerSize
+    val exitBubbleSizePx = with(density) { 48.dp.toPx() }
+    val exitHalfOverhang = exitBubbleSizePx / 2f
+    val exitMinX = -exitHalfOverhang
+    val exitMaxX = (windowSize.width - exitBubbleSizePx + exitHalfOverhang).coerceAtLeast(exitMinX)
+    val exitMaxY = (windowSize.height - exitBubbleSizePx).coerceAtLeast(0f)
+    val exitSnapMargin = with(density) { 24.dp.toPx() }
+    val exitDefaultX = with(density) { 16.dp.toPx() }
+    val exitDefaultY = with(density) { 120.dp.toPx() }
+    var exitBubbleX by remember { mutableFloatStateOf(bubblePrefs.getFloat("x", exitDefaultX).coerceIn(exitMinX, exitMaxX)) }
+    var exitBubbleY by remember { mutableFloatStateOf(bubblePrefs.getFloat("y", exitDefaultY).coerceIn(0f, exitMaxY)) }
+    LaunchedEffect(exitMinX, exitMaxX, exitMaxY) {
+        exitBubbleX = exitBubbleX.coerceIn(exitMinX, exitMaxX)
+        exitBubbleY = exitBubbleY.coerceIn(0f, exitMaxY)
+    }
+    fun saveExitBubblePosition() {
+        exitBubbleX = when {
+            exitBubbleX <= exitMinX + exitSnapMargin -> exitMinX
+            exitBubbleX >= exitMaxX - exitSnapMargin -> exitMaxX
+            else -> exitBubbleX
+        }
+        exitBubbleY = exitBubbleY.coerceIn(0f, exitMaxY)
+        bubblePrefs.edit().putFloat("x", exitBubbleX).putFloat("y", exitBubbleY).apply()
+    }
 
     val viewModel: MainViewModel = viewModel {
         MainViewModel(
@@ -353,12 +378,15 @@ fun NobookWebView(
         Surface(
             modifier = Modifier
                 .offset { IntOffset(exitBubbleX.roundToInt(), exitBubbleY.roundToInt()) }
-                .size(48.dp)
+                .requiredSize(48.dp)
                 .pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
+                    detectDragGestures(
+                        onDragEnd = { saveExitBubblePosition() },
+                        onDragCancel = { saveExitBubblePosition() }
+                    ) { change, dragAmount ->
                         change.consume()
-                        exitBubbleX += dragAmount.x
-                        exitBubbleY += dragAmount.y
+                        exitBubbleX = (exitBubbleX + dragAmount.x).coerceIn(exitMinX, exitMaxX)
+                        exitBubbleY = (exitBubbleY + dragAmount.y).coerceIn(0f, exitMaxY)
                     }
                 },
             onClick = { activity?.finish() },
