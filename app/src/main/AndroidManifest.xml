@@ -64,7 +64,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication"
-        tools:replace="android:allowBackup,android:theme">
+        tools:replace="android:allowBackup,android:theme,android:usesCleartextTraffic">
 
         <activity
             android:name=".MainActivity"

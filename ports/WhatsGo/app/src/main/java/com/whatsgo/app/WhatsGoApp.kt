@@ -18,7 +18,6 @@ object WhatsGoBootstrap {
             val again = container
             if (again != null) return@synchronized again
             val app = context.applicationContext
-            runCatching { CrashLog.install(app) }
             val created = AppContainer(app)
             container = created
             created

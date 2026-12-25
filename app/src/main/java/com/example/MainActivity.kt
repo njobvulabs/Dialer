@@ -1444,6 +1444,15 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 android.widget.Toast.makeText(context, "WhatsGo unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
+                        "feurtok" -> {
+                            runCatching {
+                                val intent = android.content.Intent(context, Class.forName("com.feurtok.app.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "FeurTok unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         "whatsapp" -> runCatching {
                             context.startActivity(GeckoWebActivity.whatsappIntent(context))
                         }

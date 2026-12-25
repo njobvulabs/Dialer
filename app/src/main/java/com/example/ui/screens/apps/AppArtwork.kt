@@ -68,6 +68,8 @@ object AppArtwork {
         "mpvex" to listOf(c(0xFF5C6BC0), c(0xFF283593)),
         "forklite" to listOf(c(0xFF1877F2), c(0xFF0A4FB5)),
         "whatsgo" to listOf(c(0xFF25D366), c(0xFF075E54)),
+        "whatsgo" to listOf(c(0xFF25D366), c(0xFF075E54)),
+        "feurtok" to listOf(c(0xFF0F172A), c(0xFF334155), c(0xFFE5E7EB)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),

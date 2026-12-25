@@ -76,7 +76,8 @@ val PORTED_APPS: List<AppItem> = listOf(
     AppItem("mpvex", "mpvEx", AppIcons.PlayCircle, "mpvEx media player", "video,audio,player,mpv,mpvex,media,music,movies,anime", "Ported apps"),
     AppItem("newpipe", "NewPipe", AppIcons.PlayCircle, "NewPipe video player", "youtube,video,player,newpipe,stream,media,music", "Ported apps"),
     AppItem("forklite", "Fork Lite", AppIcons.Groups, "Facebook web client", "facebook,web,social,forklite", "Ported apps"),
-    AppItem("whatsgo", "WhatsGo", AppIcons.Chat, "WhatsApp bridge client", "whatsapp,chat,bridge,whatsgo", "Ported apps")
+    AppItem("whatsgo", "WhatsGo", AppIcons.Chat, "WhatsApp bridge client", "whatsapp,chat,bridge,whatsgo", "Ported apps"),
+    AppItem("feurtok", "FeurTok", AppIcons.MusicVideo, "TikTok web client", "tiktok,feurtok,video,short,web", "Ported apps")
 )
 
 /** The former "Web Apps" hub contents (launched through the Gecko activities). */
