@@ -3,6 +3,9 @@ package com.example.ui.screens.apps
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 import com.example.R
+import com.feurtok.app.R as FeurtokR
+import com.m4mental.forklite.R as ForkliteR
+import com.whatsgo.app.R as WhatsgoR
 
 /**
  * Brand artwork used by the launcher and other app surfaces.
@@ -68,8 +71,7 @@ object AppArtwork {
         "mpvex" to listOf(c(0xFF5C6BC0), c(0xFF283593)),
         "forklite" to listOf(c(0xFF1877F2), c(0xFF0A4FB5)),
         "whatsgo" to listOf(c(0xFF25D366), c(0xFF075E54)),
-        "whatsgo" to listOf(c(0xFF25D366), c(0xFF075E54)),
-        "feurtok" to listOf(c(0xFF0F172A), c(0xFF334155), c(0xFFE5E7EB)),
+        "feurtok" to listOf(c(0xFF111111), c(0xFF2B2B2B)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),
@@ -95,6 +97,9 @@ object AppArtwork {
     private val logos: Map<String, Int> = mapOf(
         "mpvex" to R.drawable.ic_ported_mpvex,
         "newpipe" to R.drawable.ic_ported_newpipe,
+        "forklite" to ForkliteR.mipmap.ic_launcher_foreground,
+        "whatsgo" to WhatsgoR.drawable.ic_launcher_foreground,
+        "feurtok" to FeurtokR.drawable.ic_launcher_foreground,
         "whatsapp" to R.drawable.ic_brand_whatsapp,
         "whatsapp2" to R.drawable.ic_brand_whatsapp,
         "telegram" to R.drawable.ic_brand_telegram,
@@ -110,7 +115,7 @@ object AppArtwork {
         "gmail" to R.drawable.ic_brand_gmail
     )
 
-    private val fullBleedLogos = setOf("mpvex", "newpipe")
+    private val fullBleedLogos = setOf("mpvex", "newpipe", "forklite", "whatsgo", "feurtok")
 
     private val fallbackWashes = listOf(
         listOf(c(0xFF2563EB), c(0xFF1E3A8A)),

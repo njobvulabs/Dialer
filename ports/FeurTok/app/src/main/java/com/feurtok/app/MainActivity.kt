@@ -87,6 +87,7 @@ class MainActivity : AppCompatActivity() {
     private var lastHandledWebUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_FeurTok)
         super.onCreate(savedInstanceState)
 
         prefs = getSharedPreferences(FeurConfig.PREFS_NAME, MODE_PRIVATE)
@@ -679,11 +680,13 @@ class MainActivity : AppCompatActivity() {
         // Install fetch/XHR capture hook & viewport lock at document-start BEFORE any TikTok JS executes.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             documentStartHookHandler?.remove()
-            documentStartHookHandler = WebViewCompat.addDocumentStartJavaScript(
-                webView,
-                TikTokScriptBuilder.buildDocumentStartHookScript(),
-                setOf("https://www.tiktok.com", "https://m.tiktok.com", "https://tiktok.com"),
-            )
+            documentStartHookHandler = runCatching {
+                WebViewCompat.addDocumentStartJavaScript(
+                    webView,
+                    TikTokScriptBuilder.buildDocumentStartHookScript(),
+                    setOf("https://www.tiktok.com", "https://m.tiktok.com", "https://tiktok.com"),
+                )
+            }.getOrNull()
         }
 
         webView.addJavascriptInterface(
@@ -739,14 +742,14 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest?,
             ): Boolean {
                 val url = request?.url?.toString() ?: return false
-                val uri = Uri.parse(url)
+                val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
                 val scheme = uri.scheme?.lowercase() ?: return false
                 if (scheme != "http" && scheme != "https") {
                     return true
                 }
                 val host = uri.host?.lowercase() ?: return false
                 if (!RequestFilter.isTikTokHost(host) && !RequestFilter.isAuthHost(host)) {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                     return true
                 }
                 return evaluateAndApplyNavigation(url)
@@ -763,6 +766,29 @@ class MainActivity : AppCompatActivity() {
                 if (url != null) {
                     handleSoftUrlChange(url)
                 }
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: android.webkit.RenderProcessGoneDetail?,
+            ): Boolean {
+                val crashedView = view ?: return true
+                runCatching {
+                    (crashedView.parent as? ViewGroup)?.removeView(crashedView)
+                    crashedView.destroy()
+                }
+                if (isFinishing || isDestroyed) return true
+                webView = FeurWebView(this@MainActivity).apply {
+                    setBackgroundColor(MonochromeTokens.SURFACE)
+                    layoutParams = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    )
+                }
+                contentFrame.addView(webView, 0)
+                configureWebView()
+                navigateToTab(config.snapshot().effectiveLandingTab())
+                return true
             }
         }
 
