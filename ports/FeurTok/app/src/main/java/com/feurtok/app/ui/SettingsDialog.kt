@@ -138,7 +138,7 @@ class SettingsDialog(
 
         if (currentSection != Section.OVERVIEW) {
             val backRow = TextView(context).apply {
-                text = "← Back"
+                text = "< Back"
                 setTextColor(MonochromeTokens.ON_SURFACE_VARIANT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -206,8 +206,8 @@ class SettingsDialog(
             MonochromeTokens.makeNavRow(
                 context = context,
                 title = "FYP & pagination",
-                summary = "$layoutShort · ${snap.pageBatchSize} videos/page",
-                leadingGlyph = "⊞",
+                summary = "$layoutShort - ${snap.pageBatchSize} videos/page",
+                leadingGlyph = "L",
             ) { navigateTo(Section.FYP_PAGINATION) }
         )
         fypGroup.addView(
@@ -215,20 +215,20 @@ class SettingsDialog(
                 context = context,
                 title = "Blocked surfaces",
                 summary = "${snap.blockedSurfaces.size} of ${Surface.entries.size} blocked",
-                leadingGlyph = "⊘",
+                leadingGlyph = "X",
             ) { navigateTo(Section.BLOCKED_SURFACES) }
         )
         val timerSummary = when {
             !timer.enabled -> "Off"
-            timer.sessionRunning -> "Active · ${UnlockTimerManager.formatDuration(timer.effectiveRemainingMs(System.currentTimeMillis()))} left"
-            else -> "${timer.period.label} · ${timer.allowanceMinutes}m allowance"
+            timer.sessionRunning -> "Active - ${UnlockTimerManager.formatDuration(timer.effectiveRemainingMs(System.currentTimeMillis()))} left"
+            else -> "${timer.period.label} - ${timer.allowanceMinutes}m allowance"
         }
         fypGroup.addView(
             MonochromeTokens.makeNavRow(
                 context = context,
                 title = "Unlock timer",
                 summary = timerSummary,
-                leadingGlyph = "◔",
+                leadingGlyph = "T",
             ) { navigateTo(Section.UNLOCK_TIMER) }
         )
         MonochromeTokens.sealGroup(context, fypGroup)
@@ -241,7 +241,7 @@ class SettingsDialog(
                 context = context,
                 title = "Navigation bar",
                 summary = "${snap.visibleTabs().size} of ${NavTab.entries.size} visible",
-                leadingGlyph = "▤",
+                leadingGlyph = "S",
             ) { navigateTo(Section.NAVIGATION_BAR) }
         )
         navGroup.addView(
@@ -249,7 +249,7 @@ class SettingsDialog(
                 context = context,
                 title = "Landing page",
                 summary = snap.effectiveLandingTab().label,
-                leadingGlyph = "→",
+                leadingGlyph = "R",
             ) { navigateTo(Section.LANDING_PAGE) }
         )
         MonochromeTokens.sealGroup(context, navGroup)
@@ -261,13 +261,13 @@ class SettingsDialog(
             if (snap.forcePureDark) add("Pure dark")
             if (snap.grayscale) add("Grayscale")
             if (snap.backgroundPlayback) add("Background audio")
-        }.ifEmpty { listOf("Default") }.joinToString(" · ")
+        }.ifEmpty { listOf("Default") }.joinToString(" - ")
         expGroup.addView(
             MonochromeTokens.makeNavRow(
                 context = context,
                 title = "Display and playback",
                 summary = displaySummary,
-                leadingGlyph = "◐",
+                leadingGlyph = "P",
             ) { navigateTo(Section.DISPLAY_PLAYBACK) }
         )
         val privacySummary = if (snap.blockTelemetry) "Telemetry blocked" else "Telemetry allowed"
@@ -275,8 +275,8 @@ class SettingsDialog(
             MonochromeTokens.makeNavRow(
                 context = context,
                 title = "Privacy and updates",
-                summary = "$privacySummary · v${BuildConfig.VERSION_NAME}",
-                leadingGlyph = "◇",
+                summary = "$privacySummary - v${BuildConfig.VERSION_NAME}",
+                leadingGlyph = "i",
             ) { navigateTo(Section.PRIVACY_UPDATES) }
         )
         MonochromeTokens.sealGroup(context, expGroup)
@@ -312,7 +312,7 @@ class SettingsDialog(
                 MonochromeTokens.makeRadioRow(
                     context = context,
                     title = "$size videos per page",
-                    summary = "Stops after $size thumbnails until you tap 'Muat Berikutnya'",
+                    summary = "Stops after $size thumbnails until you tap 'Load next'",
                     selected = snap.pageBatchSize == size,
                 ) {
                     config.setPageBatchSize(size)
@@ -720,7 +720,7 @@ class SettingsDialog(
                 context = context,
                 title = "Check for updates now",
                 summary = "Installed version ${BuildConfig.VERSION_NAME}",
-                leadingGlyph = "↻",
+                leadingGlyph = "U",
             ) { onCheckUpdatesNow() }
         )
         MonochromeTokens.sealGroup(context, updGroup)

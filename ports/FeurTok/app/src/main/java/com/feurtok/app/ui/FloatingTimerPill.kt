@@ -40,7 +40,7 @@ class FloatingTimerPill(
                 return
             }
             val remaining = state.effectiveRemainingMs(now)
-            view.text = "◔ ${UnlockTimerManager.formatDuration(remaining)}"
+            view.text = "Time ${UnlockTimerManager.formatDuration(remaining)}"
             handler.postDelayed(this, 1000L)
         }
     }
@@ -128,7 +128,7 @@ class FloatingTimerPill(
         handler.removeCallbacks(tickRunnable)
         if (state.isActivelyUnlocking(now)) {
             view.visibility = View.VISIBLE
-            view.text = "◔ ${UnlockTimerManager.formatDuration(state.effectiveRemainingMs(now))}"
+            view.text = "Time ${UnlockTimerManager.formatDuration(state.effectiveRemainingMs(now))}"
             tickScheduled = true
             handler.postDelayed(tickRunnable, 1000L)
         } else {

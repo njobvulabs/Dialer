@@ -10,7 +10,7 @@ package com.feurtok.app.core
  *     `window.__feurtokEarlyBuffer` and enforcing the anti-infinite-scroll gate per feed.
  *  2. [buildInjectionScript] injects monochrome CSS (covering FYP grid, Watch View,
  *     Search, and Profile pages) and mounts the YouTube-style paginated FYP/Following grid
- *     plus non-swipe Watch View with finite "Rekomendasi Selanjutnya" recommendations.
+ *     plus non-swipe Watch View with finite "Recommended next" recommendations.
  */
 object TikTokScriptBuilder {
 
@@ -610,7 +610,7 @@ object TikTokScriptBuilder {
                       if (shell) shell.scrollTop = 0;
                     }
                   } else if (filteredCount >= activeFeed.page * pageSize) {
-                    // Exact batch for current page is full — lock fetch gate immediately!
+                    // Exact batch for current page is full - lock fetch gate immediately!
                     activeFeed.loadingNext = false;
                     activeFeed.allowFetchUntil = 0;
                   }
@@ -788,7 +788,7 @@ object TikTokScriptBuilder {
                 const bodyText = (document.body ? document.body.innerText : '').toLowerCase();
                 if (
                   bodyText.includes('log in to follow') ||
-                  bodyText.includes('masuk untuk mengikuti') ||
+                  bodyText.includes('log in to follow') ||
                   bodyText.includes('login to view') ||
                   (bodyText.includes('following') && bodyText.includes('log in') && document.querySelectorAll('video').length === 0)
                 ) {
@@ -1033,14 +1033,14 @@ object TikTokScriptBuilder {
                 const statsLine = cfg.hideVanityCounts
                   ? ('@' + escHtml(item.uniqueId))
                   : ('@' + escHtml(item.uniqueId) +
-                      (item.views ? ' · ' + formatCount(item.views) + ' views' : '') +
-                      (item.likes ? ' · ' + formatCount(item.likes) + ' likes' : ''));
+                      (item.views ? ' - ' + formatCount(item.views) + ' views' : '') +
+                      (item.likes ? ' - ' + formatCount(item.likes) + ' likes' : ''));
 
                 const upNextHtml = cfg.blockRelated ? '' : (
                   '<aside class="ft-watch-aside">' +
                     '<div class="ft-aside-head">' +
-                      '<span class="ft-aside-title">Rekomendasi Selanjutnya</span>' +
-                      '<span class="ft-aside-sub">' + upNext.length + ' videos · tap to play</span>' +
+                      '<span class="ft-aside-title">Recommended next</span>' +
+                      '<span class="ft-aside-sub">' + upNext.length + ' videos - tap to play</span>' +
                     '</div>' +
                     (upNext.length === 0
                       ? '<div class="ft-empty-note">Browse more FYP batches to populate Up Next recommendations.</div>'
@@ -1048,10 +1048,10 @@ object TikTokScriptBuilder {
                           const dur = formatDuration(u.duration);
                           const meta = cfg.hideVanityCounts
                             ? '@' + escHtml(u.uniqueId)
-                            : '@' + escHtml(u.uniqueId) + (u.views ? ' · ' + formatCount(u.views) + ' views' : '');
+                            : '@' + escHtml(u.uniqueId) + (u.views ? ' - ' + formatCount(u.views) + ' views' : '');
                           return '<button type="button" class="ft-upnext-row" data-vid="' + escHtml(u.id) + '">' +
                             '<div class="ft-upnext-thumb">' +
-                              (u.cover ? '<img src="' + escHtml(u.cover) + '" alt="" loading="lazy" />' : '<div class="ft-thumb-ph">◇</div>') +
+                              (u.cover ? '<img src="' + escHtml(u.cover) + '" alt="" loading="lazy" />' : '<div class="ft-thumb-ph">FT</div>') +
                               (dur ? '<span class="ft-dur">' + dur + '</span>' : '') +
                             '</div>' +
                             '<div class="ft-upnext-meta">' +
@@ -1065,7 +1065,7 @@ object TikTokScriptBuilder {
 
                 shell.innerHTML =
                   '<div class="ft-watch-topbar">' +
-                    '<button type="button" class="ft-pill-btn" id="ft-watch-back">← Back to grid</button>' +
+                    '<button type="button" class="ft-pill-btn" id="ft-watch-back">&lt; Back to grid</button>' +
                     '<div class="ft-watch-badges">' +
                       '<button type="button" class="ft-pill-btn" id="ft-speed-btn">' + state.watchSpeed + 'x</button>' +
                       '<button type="button" class="ft-pill-btn" id="ft-loop-btn">' + (state.watchLoop ? 'Loop: On' : 'Loop: Off') + '</button>' +
@@ -1078,7 +1078,7 @@ object TikTokScriptBuilder {
                           ? '<video id="ft-watch-video" src="' + escHtml(item.playAddr) + '" poster="' + escHtml(item.cover) + '" controls playsinline autoplay ' + (state.watchLoop ? 'loop' : '') + '></video>'
                           : '<div class="ft-player-fallback"><p>Direct stream unavailable for this card.</p><button type="button" class="ft-pill-btn ft-pill-primary" id="ft-open-native">Open clean TikTok player</button></div>') +
                         '<div class="ft-ended-banner" id="ft-ended-banner" style="display:none;">' +
-                          '<span>Video finished · Auto-advance blocked</span>' +
+                          '<span>Video finished - Auto-advance blocked</span>' +
                           '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-replay-btn">Replay</button>' +
                         '</div>' +
                       '</div>' +
@@ -1086,7 +1086,7 @@ object TikTokScriptBuilder {
                         '<h1 class="ft-video-title">' + escHtml(item.desc) + '</h1>' +
                         '<div class="ft-creator-row">' +
                           '<div class="ft-creator-left">' +
-                            (item.avatar ? '<img class="ft-avatar" src="' + escHtml(item.avatar) + '" alt="" />' : '<div class="ft-avatar ft-avatar-ph">◇</div>') +
+                            (item.avatar ? '<img class="ft-avatar" src="' + escHtml(item.avatar) + '" alt="" />' : '<div class="ft-avatar ft-avatar-ph">FT</div>') +
                             '<div>' +
                               '<div class="ft-creator-name">' + escHtml(item.nickname) + '</div>' +
                               '<div class="ft-creator-sub">' + statsLine + '</div>' +
@@ -1094,7 +1094,7 @@ object TikTokScriptBuilder {
                           '</div>' +
                           '<a class="ft-pill-btn" href="https://www.tiktok.com/@' + encodeURIComponent(item.uniqueId) + '">Channel</a>' +
                         '</div>' +
-                        (item.musicTitle ? '<div class="ft-music-line">♪ ' + escHtml(item.musicTitle) + '</div>' : '') +
+                        (item.musicTitle ? '<div class="ft-music-line">Music: ' + escHtml(item.musicTitle) + '</div>' : '') +
                         '<div class="ft-action-row">' +
                           '<button type="button" class="ft-pill-btn" id="ft-open-tiktok-page">Interact on TikTok</button>' +
                           '<button type="button" class="ft-pill-btn" id="ft-copy-link">Copy link</button>' +
@@ -1225,7 +1225,7 @@ object TikTokScriptBuilder {
                 const chips = [
                   { id: 'all', label: 'All' },
                   { id: 'short', label: '< 30s' },
-                  { id: 'medium', label: '30s–2m' },
+                  { id: 'medium', label: '30s-2m' },
                   { id: 'long', label: '> 2m' }
                 ];
 
@@ -1233,11 +1233,11 @@ object TikTokScriptBuilder {
                 if (pageItems.length === 0) {
                   if (needsLogin) {
                     cardsHtml = '<div class="ft-empty-box">' +
-                      '<div class="ft-empty-title">Login untuk melihat Following</div>' +
-                      '<div class="ft-empty-sub">Gunakan login Email / Username / No. HP (bisa pakai kode verifikasi ke Gmail). Tombol Google OAuth diblokir oleh Google di dalam WebView.</div>' +
+                      '<div class="ft-empty-title">Log in to view Following</div>' +
+                      '<div class="ft-empty-sub">Use Email / Username / Phone login (you can use a verification code sent to Gmail). Google OAuth buttons are blocked by Google inside WebView.</div>' +
                       '<div class="ft-empty-actions">' +
-                        '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-signin-btn">Login Email / HP</button>' +
-                        '<button type="button" class="ft-pill-btn" id="ft-retry-batch">Coba lagi</button>' +
+                        '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-signin-btn">Log in with email / phone</button>' +
+                        '<button type="button" class="ft-pill-btn" id="ft-retry-batch">Try again</button>' +
                       '</div>' +
                     '</div>';
                   } else if (feed.items.length === 0) {
@@ -1246,11 +1246,11 @@ object TikTokScriptBuilder {
                       '<div class="ft-skel-card"></div><div class="ft-skel-card"></div>' +
                     '</div>' +
                     '<div class="ft-empty-box">' +
-                      '<div class="ft-empty-title">Loading ' + heading + ' batch…</div>' +
+                      '<div class="ft-empty-title">Loading ' + heading + ' batch...</div>' +
                       '<div class="ft-empty-sub">FeurTok collects TikTok videos into a calm, paginated YouTube-style grid. If TikTok asks you to verify or sign in, use the button below.</div>' +
                       '<div class="ft-empty-actions">' +
-                        '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-retry-batch">Muat ulang batch</button>' +
-                        '<button type="button" class="ft-pill-btn" id="ft-native-toggle">Tampilkan TikTok asli / Login</button>' +
+                        '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-retry-batch">Reload batch</button>' +
+                        '<button type="button" class="ft-pill-btn" id="ft-native-toggle">Show original TikTok / Login</button>' +
                       '</div>' +
                     '</div>';
                   } else {
@@ -1266,14 +1266,14 @@ object TikTokScriptBuilder {
                       const dur = formatDuration(item.duration);
                       const sub = cfg.hideVanityCounts
                         ? '@' + escHtml(item.uniqueId)
-                        : '@' + escHtml(item.uniqueId) + (item.views ? ' · ' + formatCount(item.views) + ' views' : '');
+                        : '@' + escHtml(item.uniqueId) + (item.views ? ' - ' + formatCount(item.views) + ' views' : '');
                       return '<button type="button" class="ft-card" data-vid="' + escHtml(item.id) + '">' +
                         '<div class="ft-thumb-wrap">' +
-                          (item.cover ? '<img class="ft-thumb" src="' + escHtml(item.cover) + '" alt="" loading="lazy" />' : '<div class="ft-thumb-ph">◇</div>') +
+                          (item.cover ? '<img class="ft-thumb" src="' + escHtml(item.cover) + '" alt="" loading="lazy" />' : '<div class="ft-thumb-ph">FT</div>') +
                           (dur ? '<span class="ft-dur">' + dur + '</span>' : '') +
                         '</div>' +
                         '<div class="ft-card-body">' +
-                          (item.avatar ? '<img class="ft-card-avatar" src="' + escHtml(item.avatar) + '" alt="" loading="lazy" />' : '<div class="ft-card-avatar ft-avatar-ph">◇</div>') +
+                          (item.avatar ? '<img class="ft-card-avatar" src="' + escHtml(item.avatar) + '" alt="" loading="lazy" />' : '<div class="ft-card-avatar ft-avatar-ph">FT</div>') +
                           '<div class="ft-card-text">' +
                             '<div class="ft-card-title">' + escHtml(item.desc) + '</div>' +
                             '<div class="ft-card-sub">' + sub + '</div>' +
@@ -1286,18 +1286,18 @@ object TikTokScriptBuilder {
 
                 const hasFullNextPage = items.length >= ((feed.page + 1) * pageSize);
                 const nextLabel = feed.loadingNext
-                  ? ('Memuat +' + pageSize + '…')
-                  : (hasFullNextPage ? ('Halaman ' + (feed.page + 1) + ' →') : ('Muat Berikutnya (+' + pageSize + ')'));
+                  ? ('Loading +' + pageSize + '...')
+                  : (hasFullNextPage ? ('Page ' + (feed.page + 1) + ' >') : ('Load next (+' + pageSize + ')'));
 
                 shell.innerHTML =
                   '<div class="ft-shell-inner">' +
                     '<div class="ft-feed-header">' +
                       '<div>' +
                         '<div class="ft-feed-title">' + heading + '</div>' +
-                        '<div class="ft-feed-subtitle">Hal ' + feed.page + ' · ' + pageItems.length + '/' + pageSize + ' video · Tanpa infinite scroll</div>' +
+                        '<div class="ft-feed-subtitle">Page ' + feed.page + ' - ' + pageItems.length + '/' + pageSize + ' videos - No infinite scroll</div>' +
                       '</div>' +
                       '<div class="ft-header-actions">' +
-                        '<button type="button" class="ft-pill-btn" id="ft-batch-btn">' + pageSize + '/hal ▾</button>' +
+                        '<button type="button" class="ft-pill-btn" id="ft-batch-btn">' + pageSize + '/page</button>' +
                         '<button type="button" class="ft-pill-btn" id="ft-refresh-btn">Refresh</button>' +
                       '</div>' +
                     '</div>' +
@@ -1309,12 +1309,12 @@ object TikTokScriptBuilder {
                     '</div>' +
                     cardsHtml +
                     '<div class="ft-pagination">' +
-                      '<button type="button" class="ft-pill-btn" id="ft-prev-btn"' + (feed.page <= 1 ? ' disabled' : '') + '>← Sebelumnya</button>' +
-                      '<span class="ft-page-indicator">Hal ' + feed.page + '</span>' +
+                      '<button type="button" class="ft-pill-btn" id="ft-prev-btn"' + (feed.page <= 1 ? ' disabled' : '') + '>&lt; Previous</button>' +
+                      '<span class="ft-page-indicator">Page ' + feed.page + '</span>' +
                       '<button type="button" class="ft-pill-btn ft-pill-primary" id="ft-next-btn"' + (feed.loadingNext ? ' disabled' : '') + '>' + nextLabel + '</button>' +
                     '</div>' +
                     '<div class="ft-footer-note">' +
-                      '<button type="button" class="ft-text-link" id="ft-native-footer-btn">Perlu login atau verifikasi? Lihat TikTok asli sementara</button>' +
+                      '<button type="button" class="ft-text-link" id="ft-native-footer-btn">Need login or verification? Show original TikTok temporarily</button>' +
                     '</div>' +
                   '</div>';
 

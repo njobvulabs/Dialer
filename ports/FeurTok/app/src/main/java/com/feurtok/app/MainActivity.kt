@@ -192,7 +192,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val brand = TextView(this).apply {
-            text = "◇ FeurTok"
+            text = "FeurTok"
             setTextColor(MonochromeTokens.ON_SURFACE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -373,7 +373,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         searchInput = EditText(this).apply {
-            hint = "Cari video atau @username…"
+            hint = "Search videos or @username..."
             setHintTextColor(MonochromeTokens.ON_SURFACE_VARIANT)
             setTextColor(MonochromeTokens.ON_SURFACE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -404,7 +404,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val submitBtn = TextView(this).apply {
-            text = "Cari"
+            text = "Search"
             setTextColor(MonochromeTokens.ON_PRIMARY)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -478,13 +478,13 @@ class MainActivity : AppCompatActivity() {
         card.addView(
             MonochromeTokens.makeBody(
                 this,
-                "Ketik kata kunci di kotak pencarian di atas untuk mencari video, atau ketik @username untuk langsung membuka profil kreator dalam tampilan monokrom.",
+                "Type a keyword in the search box above to find videos, or type @username to open a creator profile in the monochrome view.",
             ).apply {
                 setPadding(0, MonochromeTokens.dp(this@MainActivity, 10f), 0, MonochromeTokens.dp(this@MainActivity, 18f))
             }
         )
         card.addView(
-            MonochromeTokens.makePillButton(this, "Mulai mengetik", MonochromeTokens.ButtonStyle.FILLED) {
+            MonochromeTokens.makePillButton(this, "Start typing", MonochromeTokens.ButtonStyle.FILLED) {
                 focusSearchInput()
             }
         )
@@ -535,7 +535,7 @@ class MainActivity : AppCompatActivity() {
         card.addView(MonochromeTokens.makeTitleLarge(this, "Profile"))
         profileOverlaySubtitle = MonochromeTokens.makeBody(
             this,
-            "Login ke akun TikTok Anda menggunakan Email, Username, atau No. HP (bisa pakai kode verifikasi ke Gmail).\n\nCatatan: Tombol 'Lanjutkan dengan Google' diblokir oleh kebijakan keamanan Google di dalam WebView.",
+            "Log in to your TikTok account with Email, Username, or Phone number (you can use a verification code sent to Gmail).\n\nNote: The 'Continue with Google' button is blocked by Google's security policy inside WebView.",
         ).apply {
             setPadding(0, MonochromeTokens.dp(this@MainActivity, 10f), 0, MonochromeTokens.dp(this@MainActivity, 20f))
         }
@@ -545,7 +545,7 @@ class MainActivity : AppCompatActivity() {
         val gap = MonochromeTokens.dp(this, 8f)
         val loginBtn = MonochromeTokens.makePillButton(
             this,
-            "Login Email / HP",
+            "Email / Phone login",
             MonochromeTokens.ButtonStyle.FILLED,
         ) {
             hideAllOverlays()
@@ -553,7 +553,7 @@ class MainActivity : AppCompatActivity() {
         }
         val openHandleBtn = MonochromeTokens.makePillButton(
             this,
-            "Cari @user",
+            "Find @user",
             MonochromeTokens.ButtonStyle.OUTLINED,
         ) {
             openSearchTab(focusInput = true, prefill = "@")
@@ -1131,7 +1131,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateSettingsBadge() {
-        settingsButton.text = if (hasUpdateAvailable) "Settings •" else "Settings"
+        settingsButton.text = if (hasUpdateAvailable) "Settings *" else "Settings"
     }
 
     private fun exitFullscreenVideo() {
@@ -1162,7 +1162,7 @@ class MainActivity : AppCompatActivity() {
         MonochromeTokens.showMonochromeCard(
             context = this,
             title = "Welcome to FeurTok",
-            body = "Your TikTok FYP is transformed into a YouTube-style thumbnail grid with explicit pagination — zero infinite scrolling, zero auto-advance, and an intentional Watch view with Up Next recommendations.\n\nTap Settings in the top bar (or long-press the first bottom tab) to adjust batch size, layout, Unlock timer, or Permanent lock.",
+            body = "Your TikTok FYP is transformed into a YouTube-style thumbnail grid with explicit pagination - zero infinite scrolling, zero auto-advance, and an intentional Watch view with Up Next recommendations.\n\nTap Settings in the top bar (or long-press the first bottom tab) to adjust batch size, layout, Unlock timer, or Permanent lock.",
             primaryLabel = "Start browsing",
             secondaryLabel = "Open settings",
             onPrimary = {},

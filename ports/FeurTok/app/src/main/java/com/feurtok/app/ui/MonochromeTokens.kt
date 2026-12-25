@@ -208,7 +208,7 @@ object MonochromeTokens {
         }
         val textCol = createLabelColumn(context, title, summary)
         val chevron = TextView(context).apply {
-            text = "›"
+            text = ">"
             setTextColor(ON_SURFACE_VARIANT)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             setPadding(dp(context, 12f), 0, 0, 0)
