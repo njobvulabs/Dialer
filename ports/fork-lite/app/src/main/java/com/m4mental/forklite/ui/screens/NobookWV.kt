@@ -60,7 +60,6 @@ import com.m4mental.forklite.utils.ExternalRequestInterceptor
 import com.m4mental.forklite.utils.fileChooserWebViewParams
 import com.m4mental.forklite.utils.jsBridge.ClipboardBridge
 import com.m4mental.forklite.utils.jsBridge.DownloadBridge
-import com.m4mental.forklite.utils.jsBridge.ExitBridge
 import com.m4mental.forklite.utils.jsBridge.NobookSettings
 import com.m4mental.forklite.utils.jsBridge.ThemeChange
 import com.m4mental.forklite.utils.rememberAutoDesktop
@@ -187,53 +186,12 @@ fun NobookWebView(
 
     val userScripts by viewModel.scripts
     val loadingState = state.loadingState
-    val exitButtonScript = remember {
-        """
-        (() => {
-          const EXIT_BUTTON_ID = 'custom-exit-btn';
-          const BUTTON_ID = 'custom-settings-btn';
-          if (document.getElementById(EXIT_BUTTON_ID)) return;
-          const getFillColor = () => {
-            const color = document.querySelector('meta[name="theme-color"]')?.content?.toLowerCase();
-            return color === '#ffffff' ? '#242526' : '#d0d0d0';
-          };
-          const createExitButton = () => {
-            const desktopTarget = document.querySelector('.x6s0dn4.x78zum5.x1s65kcs.x1n2onr6.x1ja2u2z');
-            const btn = document.createElement('button');
-            btn.id = EXIT_BUTTON_ID;
-            btn.setAttribute('style', 'position:' + (desktopTarget ? 'block' : 'fixed') + ';top:8px;right:56px;background:transparent;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:auto;');
-            btn.innerHTML = '<svg width="28" height="28" fill="' + getFillColor() + '" viewBox="0 0 24 24"><path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>';
-            btn.onclick = () => ExitBridge?.onExit?.();
-            return btn;
-          };
-          const place = () => {
-            if (document.getElementById(EXIT_BUTTON_ID)) return;
-            const settings = document.getElementById(BUTTON_ID);
-            const desktopTarget = document.querySelector('.x6s0dn4.x78zum5.x1s65kcs.x1n2onr6.x1ja2u2z');
-            const exitBtn = createExitButton();
-            if (settings && settings.parentNode) {
-              settings.parentNode.insertBefore(exitBtn, settings.nextSibling);
-              return;
-            }
-            if (desktopTarget) desktopTarget.insertBefore(exitBtn, desktopTarget.firstChild);
-            else document.body.appendChild(exitBtn);
-          };
-          place();
-          if (!window.__njForkliteExitObserver) {
-            window.__njForkliteExitObserver = new MutationObserver(() => place());
-            window.__njForkliteExitObserver.observe(document.body, { childList: true, subtree: true });
-          }
-        })();
-        """.trimIndent()
-    }
-
     LaunchedEffect(loadingState, userScripts) {
         when (loadingState) {
             is LoadingState.Loading -> {
                 if (loadingState.progress >= 0.35f) {
                     userScripts?.let { scripts ->
                         navigator.evaluateJavaScript(scripts) {}
-                        navigator.evaluateJavaScript(exitButtonScript) {}
                     }
                     isLoading = false
                 }
@@ -241,70 +199,12 @@ fun NobookWebView(
             is LoadingState.Finished -> {
                 userScripts?.let { scripts ->
                     navigator.evaluateJavaScript(scripts) {}
-                    navigator.evaluateJavaScript(exitButtonScript) {}
                 }
                 isLoading = false
             }
-            else -> {}
+            else -> isLoading = loadingState is LoadingState.Initializing
         }
     }
-
-    // Safety fast-dismiss: Never show splash logo for more than 1000ms on startup
-    LaunchedEffect(Unit) {
-        delay(1000)
-        userScripts?.let { scripts ->
-            navigator.evaluateJavaScript(scripts) {}
-            navigator.evaluateJavaScript(exitButtonScript) {}
-        }
-        isLoading = false
-    }
-
-    if (isError && isLoading) {
-        NetworkErrorDialog { activity?.finish() }
-        return
-    }
-
-    var settingsToggle by rememberSaveable { mutableStateOf(false) }
-    if (settingsToggle) {
-        setWindow(false)
-        SettingsDialog(
-            themeColor = themeColor,
-            onDismiss = {
-                setWindow(settingsVM.immersiveMode.value)
-                settingsToggle = false
-            },
-            onReload = {
-                isLoading = true
-                viewModel.setThemeColor(Color.Transparent)
-                setWindow(settingsVM.immersiveMode.value)
-                viewModel.refresh(
-                    resources = resources,
-                    settings = settingsVM
-                )
-                navigator.reload()
-            }
-        )
-    }
-
-    if (isLoading) {
-        SplashLoading(
-            if (loadingState is LoadingState.Loading) {
-                loadingState.progress
-            } else {
-                0.8F
-            }
-        )
-    }
-
-
-    LaunchedEffect(isDesktop) {
-        val userAgent = if (isDesktop) DESKTOP_USER_AGENT else ""
-        state.nativeWebView.settings.userAgentString = userAgent
-    }
-
-    // needed to consume extra padding when keyboard is open
-    val barsInsets = WindowInsets.systemBars.asPaddingValues()
-    val imeHeight = rememberImeHeight()
 
     Box(
         modifier = Modifier
@@ -347,12 +247,6 @@ fun NobookWebView(
                 addJavascriptInterface(
                     NobookSettings { settingsToggle = true },
                     "SettingsBridge"
-                )
-                addJavascriptInterface(
-                    ExitBridge {
-                        webView.post { activity?.finish() }
-                    },
-                    "ExitBridge"
                 )
                 addJavascriptInterface(
                     ThemeChange { 

@@ -97,7 +97,6 @@ data class WebAppModule(val id: String, val url: String, val title: String, val 
 
 val WEB_APP_MODULES = listOf(
     WebAppModule("telegram", "https://web.telegram.org/a", "Telegram Web", true),
-    WebAppModule("facebook", "https://www.facebook.com/", "Facebook", true),
     WebAppModule("youtube", "https://www.youtube.com/", "YouTube", false),
     WebAppModule("tiktok", "https://www.tiktok.com/", "TikTok", true),
     WebAppModule("gemini", "https://gemini.google.com/", "Gemini", true),

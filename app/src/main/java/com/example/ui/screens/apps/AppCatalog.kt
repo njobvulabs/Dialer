@@ -85,7 +85,6 @@ val WEB_APPS: List<AppItem> = listOf(
     AppItem("whatsapp", "WhatsApp", AppIcons.Chat, "Messages on the web", "chat,messenger", "Web apps"),
     AppItem("whatsapp2", "WhatsApp 2", AppIcons.Forum, "Second account", "chat,messenger", "Web apps"),
     AppItem("telegram", "Telegram", AppIcons.Send, "Telegram messages", "chat,messenger", "Web apps"),
-    AppItem("facebook", "Facebook", AppIcons.Groups, "Facebook web", "social,meta", "Web apps"),
     AppItem("youtube", "YouTube", AppIcons.PlayCircle, "Watch videos", "video,stream", "Web apps"),
     AppItem("tiktok", "TikTok", AppIcons.MusicVideo, "Short videos", "video,social", "Web apps"),
     AppItem("gemini", "Gemini", AppIcons.SmartToy, "Google AI assistant", "ai,google", "Web apps"),
