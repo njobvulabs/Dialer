@@ -40,27 +40,27 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[REMOVE_ADS] = removeAds }
     }
 
-    val enableDownloadContent = context.dataStore.data.map { it[ENABLE_DOWNLOAD_CONTENT] ?: false }
+    val enableDownloadContent = context.dataStore.data.map { it[ENABLE_DOWNLOAD_CONTENT] ?: true }
     suspend fun setEnableDownloadContent(enableDownloadContent: Boolean) {
         context.dataStore.edit { it[ENABLE_DOWNLOAD_CONTENT] = enableDownloadContent }
     }
 
-    val enableCopyToClipboard = context.dataStore.data.map { it[ENABLE_COPY_TO_CLIPBOARD] ?: false }
+    val enableCopyToClipboard = context.dataStore.data.map { it[ENABLE_COPY_TO_CLIPBOARD] ?: true }
     suspend fun setEnableCopyToClipboard(enableCopyToClipboard: Boolean) {
         context.dataStore.edit { it[ENABLE_COPY_TO_CLIPBOARD] = enableCopyToClipboard }
     }
 
-    val desktopLayout = context.dataStore.data.map { it[DESKTOP_LAYOUT] ?: false }
+    val desktopLayout = context.dataStore.data.map { it[DESKTOP_LAYOUT] ?: true }
     suspend fun setDesktopLayout(desktopLayout: Boolean) {
         context.dataStore.edit { it[DESKTOP_LAYOUT] = desktopLayout }
     }
 
-    val immersiveMode = context.dataStore.data.map { it[IMMERSIVE_MODE] ?: false}
+    val immersiveMode = context.dataStore.data.map { it[IMMERSIVE_MODE] ?: true}
     suspend fun setImmersiveMode(immersiveMode: Boolean) {
         context.dataStore.edit { it[IMMERSIVE_MODE] = immersiveMode }
     }
 
-    val stickyNavbar = context.dataStore.data.map { it[STICKY_NAVBAR] ?: true }
+    val stickyNavbar = context.dataStore.data.map { it[STICKY_NAVBAR] ?: false }
     suspend fun setStickyNavbar(stickyNavbar: Boolean) {
         context.dataStore.edit { it[STICKY_NAVBAR] = stickyNavbar }
     }
@@ -70,7 +70,7 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[PINCH_TO_ZOOM] = pinchToZoom }
     }
 
-    val amoledBlack = context.dataStore.data.map { it[AMOLED_BLACK] ?: true }
+    val amoledBlack = context.dataStore.data.map { it[AMOLED_BLACK] ?: false }
     suspend fun setAmoledBlack(amoledBlack: Boolean) {
         context.dataStore.edit { it[AMOLED_BLACK] = amoledBlack }
     }
