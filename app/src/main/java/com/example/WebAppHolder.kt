@@ -5,7 +5,7 @@ import android.webkit.WebView
 
 /**
  * Process-wide singleton holding the live WebViews used by the in-app web apps
- * (Telegram, FB, YouTube, etc.), keyed by app id. Because the web apps are
+ * (Telegram, Gemini, ChatGPT, etc.), keyed by app id. Because the web apps are
  * Compose screens embedded inside MainActivity (always-foreground main process),
  * both the app process and the WebView renderer stay alive, so reopening a web
  * app reuses its already-loaded page instead of reconstructing it and reloading.

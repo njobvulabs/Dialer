@@ -72,9 +72,8 @@ import java.io.File
  * not be secure") no matter how the UA/client hints are spoofed or the
  * `X-Requested-With` header is stripped. But Google accepts real Firefox, and
  * the app's in-app GeckoView browser works. So ALL hub web apps (Telegram,
- * Facebook, YouTube, TikTok, Gemini, ChatGPT, Perplexity, AI Studio, Classroom,
- * Meet, Gmail, Grok) are hosted on a GeckoView in
- * [GeckoWebAppActivity], which runs in its OWN OS process (`:webapps`) with its
+ * Gemini, ChatGPT, AI Studio, Classroom, Meet, Gmail) are hosted on a GeckoView
+ * in [GeckoWebAppActivity], which runs in its OWN OS process (`:webapps`) with its
  * own Gecko profile via [WebAppEngine]. The in-app browser keeps its own
  * default profile, so the browser's "Clear Browsing Data" (a global profile
  * wipe) can never log the web apps out.

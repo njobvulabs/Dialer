@@ -88,7 +88,7 @@ import com.example.util.WhatsAppCallEnabler
 import com.example.util.WhatsAppTapShim
 
 /**
- * Web app module registry: the in-app web apps (Telegram, FB, YouTube, ...).
+ * Web app module registry: the in-app web apps (Telegram, Gemini, ChatGPT, ...).
  * These render as Compose screens inside MainActivity so they live in the
  * always-foreground main process — like the in-app browser — and never reload
  * when the user exits to the hub and reopens them.
