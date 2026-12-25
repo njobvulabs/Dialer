@@ -3,9 +3,6 @@ package com.example.ui.screens.apps
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 import com.example.R
-import com.feurtok.app.R as FeurtokR
-import com.m4mental.forklite.R as ForkliteR
-import com.whatsgo.app.R as WhatsgoR
 
 /**
  * Brand artwork used by the launcher and other app surfaces.
@@ -97,9 +94,9 @@ object AppArtwork {
     private val logos: Map<String, Int> = mapOf(
         "mpvex" to R.drawable.ic_ported_mpvex,
         "newpipe" to R.drawable.ic_ported_newpipe,
-        "forklite" to ForkliteR.mipmap.ic_launcher_foreground,
-        "whatsgo" to WhatsgoR.drawable.ic_launcher_foreground,
-        "feurtok" to FeurtokR.drawable.ic_launcher_foreground,
+        "forklite" to R.drawable.ic_ported_forklite,
+        "whatsgo" to R.drawable.ic_ported_whatsgo,
+        "feurtok" to R.drawable.ic_ported_feurtok,
         "whatsapp" to R.drawable.ic_brand_whatsapp,
         "whatsapp2" to R.drawable.ic_brand_whatsapp,
         "telegram" to R.drawable.ic_brand_telegram,
