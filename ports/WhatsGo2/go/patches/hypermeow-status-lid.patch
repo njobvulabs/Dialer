@@ -1,0 +1,89 @@
+--- a/broadcast.go
++++ b/broadcast.go
+@@ -31,6 +31,23 @@
+ 		return nil, ErrNotLoggedIn
+ 	}
+ 
++	// WhatsApp refuses (error 400) a status addressed by phone number, so everyone is addressed
++	// by LID. A recipient with no known LID is left out: the audience may shrink, never grow.
++	if ownLID := cli.getOwnLID().ToNonAD(); !ownLID.IsEmpty() {
++		byLID := make([]types.JID, 0, len(list))
++		for _, participant := range list {
++			participant, err = cli.statusLID(ctx, participant)
++			if err != nil {
++				return nil, err
++			}
++			if participant.IsEmpty() {
++				continue
++			}
++			byLID = append(byLID, participant)
++		}
++		list, ownID = byLID, ownLID
++	}
++
+ 	selfIndex := -1
+ 	for i, participant := range list {
+ 		if participant.User == ownID.User {
+@@ -44,6 +61,18 @@
+ 	return list, nil
+ }
+ 
++// statusLID returns the LID of a status recipient, or an empty JID when none is known.
++func (cli *Client) statusLID(ctx context.Context, jid types.JID) (types.JID, error) {
++	if jid.Server != types.DefaultUserServer {
++		return jid, nil
++	}
++	lid, err := cli.Store.LIDs.GetLIDForPN(ctx, jid)
++	if err != nil {
++		return types.EmptyJID, fmt.Errorf("failed to get LID of status recipient: %w", err)
++	}
++	return lid, nil
++}
++
+ func (cli *Client) getStatusBroadcastRecipients(ctx context.Context) ([]types.JID, error) {
+ 	statusPrivacyOptions, err := cli.GetStatusPrivacy(ctx)
+ 	if err != nil {
+@@ -64,20 +93,37 @@
+ 	blacklist := make(map[types.JID]struct{})
+ 	if statusPrivacy.Type == types.StatusPrivacyTypeBlacklist {
+ 		for _, jid := range statusPrivacy.List {
+-			blacklist[jid] = struct{}{}
++			// compared by LID, as the list and the contacts may use different addresses
++			lid, err := cli.statusLID(ctx, jid)
++			if err != nil {
++				return nil, err
++			}
++			if lid.IsEmpty() {
++				return nil, errors.New("cannot post status: an excluded contact has no known LID")
++			}
++			blacklist[lid] = struct{}{}
+ 		}
+ 	}
+ 
+ 	var contactsArray []types.JID
++	// one person may be saved under both addresses; excluded and added people are skipped
++	seen := make(map[types.JID]struct{})
+ 	for jid, contact := range contacts {
+-		_, isBlacklisted := blacklist[jid]
+-		if isBlacklisted {
++		// TODO should there be a better way to separate contacts and found push names in the db?
++		if len(contact.FullName) == 0 {
+ 			continue
+ 		}
+-		// TODO should there be a better way to separate contacts and found push names in the db?
+-		if len(contact.FullName) > 0 {
+-			contactsArray = append(contactsArray, jid)
++		lid, err := cli.statusLID(ctx, jid)
++		if err != nil {
++			return nil, err
++		}
++		_, isBlacklisted := blacklist[lid]
++		_, isAdded := seen[lid]
++		if lid.IsEmpty() || isBlacklisted || isAdded {
++			continue
+ 		}
++		seen[lid] = struct{}{}
++		contactsArray = append(contactsArray, lid)
+ 	}
+ 	return contactsArray, nil
+ }

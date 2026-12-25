@@ -13,7 +13,7 @@ fun shareCrashLog(context: Context) {
     runCatching {
         val copy = File(context.cacheDir, "share/whatsgo-crash-log.txt").apply { parentFile?.mkdirs() }
         CrashLog.file(context).copyTo(copy, overwrite = true)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.whatsgo.fileprovider", copy)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", copy)
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_STREAM, uri)

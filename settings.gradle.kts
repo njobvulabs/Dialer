@@ -46,5 +46,8 @@ project(":forklite").projectDir = file("ports/fork-lite/app")
 include(":whatsgo")
 project(":whatsgo").projectDir = file("ports/WhatsGo/app")
 
+include(":whatsgo2")
+project(":whatsgo2").projectDir = file("ports/WhatsGo2/app")
+
 include(":feurtok")
 project(":feurtok").projectDir = file("ports/FeurTok/app")

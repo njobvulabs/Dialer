@@ -186,7 +186,7 @@ object Updater {
             )
             return false
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.whatsgo.fileprovider", apk)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")

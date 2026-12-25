@@ -768,7 +768,7 @@ private fun OpenDocument(filePath: String, onBack: () -> Unit) {
     // Side effect: launch once per file, never on recomposition.
     LaunchedEffect(filePath) {
         runCatching {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.whatsgo.fileprovider", File(filePath))
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(filePath))
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, context.contentResolver.getType(uri) ?: "application/octet-stream")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -787,7 +787,7 @@ private fun guessMime(path: String, isVideo: Boolean): String {
 
 /** Needs a FileProvider path that covers the file (see file_paths.xml). */
 private fun shareFile(context: Context, path: String, mime: String): Boolean = runCatching {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.whatsgo.fileprovider", File(path))
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(path))
     val send = Intent(Intent.ACTION_SEND).apply {
         type = mime
         putExtra(Intent.EXTRA_STREAM, uri)

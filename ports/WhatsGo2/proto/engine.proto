@@ -1,0 +1,492 @@
+syntax = "proto3";
+package whatsgo.engine;
+option go_package = "github.com/adithyanlabs/whatsgo/engine/enginepb";
+option java_package = "com.whatsgo.app.proto";
+option java_multiple_files = true;
+option optimize_for = LITE_RUNTIME;
+
+enum EventKind {
+  EVENT_KIND_UNSPECIFIED = 0;
+  QR_CODE = 1;
+  PAIRING_CODE = 2;
+  CONNECTED = 3;
+  OWN_NAME = 4;
+  OWN_ABOUT = 5;
+  LOGGED_OUT = 6;
+  ERROR = 7;
+  MESSAGE_STATUS = 8;
+  MESSAGE = 9;
+  MEDIA_MESSAGE = 10;
+  DOCUMENT_MESSAGE = 11;
+  AUDIO_MESSAGE = 12;
+  STICKER_MESSAGE = 13;
+  FAVORITE_STICKER = 14;
+  STATUS_MESSAGE = 15;
+  STATUS_VIEWED = 16;
+  HISTORY_CONTACT = 17;
+  HISTORY_CHAT = 18;
+  HISTORY_SYNC = 19;
+  OFFLINE_SYNC_PREVIEW = 20;
+  OFFLINE_SYNC_COMPLETED = 21;
+  CONTACT_NAME = 22;
+  CHAT_READ = 23;
+  CHAT_PRESENCE = 24;
+  PRESENCE = 25;
+  CHANNEL_EVENT = 26;
+  UPLOAD_PROGRESS = 27;
+  MESSAGE_REVOKED = 28;
+  MESSAGE_PINNED = 29;
+  MESSAGE_FORWARDED = 30;
+  RECEIPT_INFO = 31;
+  CHAT_STATE = 32;
+  INCOMING_CALL = 33;
+  CALL_STATE_CHANGED = 34;
+  CALL_ENDED = 36;
+  OWN_AVATAR_CHANGED = 37;
+  PICTURE_CHANGED = 38;
+  CALL_VIDEO_STATE = 40;
+  CALL_KEYFRAME_REQUEST = 41;
+  CALL_PEER_MUTED = 42;
+  CALL_REACTION = 43;
+  CALL_PARTICIPANTS = 44;
+  CONNECTION_STATE = 45;
+  DOWNLOAD_PROGRESS = 46;
+  GROUP_CHANGE = 47;
+  MESSAGE_EDITED = 48;
+  MESSAGE_REACTION = 49;
+  STICKER_REACTION = 50;
+  CHAT_ACTION = 51;
+  STICKER_REUPLOAD = 52;
+  POLL_MESSAGE = 53;
+  POLL_VOTE = 54;
+}
+
+message MediaRef {
+  string media_type = 1;
+  string url = 2;
+  string direct_path = 3;
+  bytes media_key = 4;
+  bytes file_enc_sha256 = 5;
+  bytes file_sha256 = 6;
+  int64 file_length = 7;
+}
+
+message SendResult {
+  string message_id = 1;
+  int64 timestamp = 2;
+}
+
+message QrCodeEvent {
+  string payload = 1;
+}
+
+message PairingCodeEvent {
+  string code = 1;
+}
+
+message ConnectedEvent {
+}
+
+message OwnNameEvent {
+  string name = 1;
+}
+
+message OwnAboutEvent {
+  string about = 1;
+}
+
+message LoggedOutEvent {
+  string reason = 1;
+}
+
+message ErrorEvent {
+  string msg = 1;
+}
+
+message MessageStatusEvent {
+  string message_id = 1;
+  string status = 2;
+}
+
+message MessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string text = 4;
+  int64 timestamp = 5;
+  bool from_me = 6;
+  string quoted_id = 7;
+  string quoted_text = 8;
+  string sender_push_name = 9;
+  string quoted_sender_jid = 10;
+}
+
+message MediaMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string media_type = 4;
+  string caption = 5;
+  int64 timestamp = 6;
+  bool from_me = 7;
+  string url = 8;
+  string direct_path = 9;
+  bytes media_key = 10;
+  bytes file_enc_sha256 = 11;
+  bytes file_sha256 = 12;
+  int64 file_length = 13;
+  string mimetype = 14;
+  bytes thumbnail = 15;
+  string quoted_id = 16;
+  string quoted_text = 17;
+  string quoted_sender_jid = 18;
+  string sender_push_name = 19;
+  int64 seconds = 20;
+}
+
+message DocumentMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string caption = 4;
+  string file_name = 5;
+  int64 timestamp = 6;
+  bool from_me = 7;
+  string url = 8;
+  string direct_path = 9;
+  bytes media_key = 10;
+  bytes file_enc_sha256 = 11;
+  bytes file_sha256 = 12;
+  int64 file_length = 13;
+  string mimetype = 14;
+  string quoted_id = 15;
+  string quoted_text = 16;
+  string quoted_sender_jid = 17;
+  string sender_push_name = 18;
+}
+
+message AudioMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  int64 timestamp = 4;
+  bool from_me = 5;
+  string url = 6;
+  string direct_path = 7;
+  bytes media_key = 8;
+  bytes file_enc_sha256 = 9;
+  bytes file_sha256 = 10;
+  int64 file_length = 11;
+  string mimetype = 12;
+  int64 seconds = 13;
+  bool ptt = 14;
+  bytes waveform = 15;
+  string quoted_id = 16;
+  string quoted_text = 17;
+  string quoted_sender_jid = 18;
+  string sender_push_name = 19;
+}
+
+message StickerMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  int64 timestamp = 4;
+  bool from_me = 5;
+  string url = 6;
+  string direct_path = 7;
+  bytes media_key = 8;
+  bytes file_enc_sha256 = 9;
+  bytes file_sha256 = 10;
+  int64 file_length = 11;
+  string mimetype = 12;
+  bool animated = 13;
+  int64 width = 14;
+  int64 height = 15;
+  string quoted_id = 16;
+  string quoted_text = 17;
+  string quoted_sender_jid = 18;
+  string sender_push_name = 19;
+}
+
+message FavoriteStickerEvent {
+  string url = 1;
+  string direct_path = 2;
+  bytes media_key = 3;
+  bytes file_enc_sha256 = 4;
+  int64 file_length = 5;
+  string mimetype = 6;
+  bool animated = 7;
+  int64 width = 8;
+  int64 height = 9;
+  bytes file_sha256 = 10;
+}
+
+message StatusMessageEvent {
+  string status_id = 1;
+  string sender_jid = 2;
+  string sender_name = 3;
+  int64 timestamp = 4;
+  bool from_me = 5;
+  string media_type = 6;
+  string text = 7;
+  int64 background_color = 8;
+  string url = 9;
+  string direct_path = 10;
+  bytes media_key = 11;
+  bytes file_enc_sha256 = 12;
+  bytes file_sha256 = 13;
+  int64 file_length = 14;
+  string mimetype = 15;
+  bytes thumbnail = 16;
+}
+
+message StatusViewedEvent {
+  string status_id = 1;
+  string viewer_jid = 2;
+}
+
+message HistoryContactEvent {
+  string jid = 1;
+  string name = 2;
+}
+
+message HistoryChatEvent {
+  string chat_jid = 1;
+  string name = 2;
+  int64 unread_count = 3;
+}
+
+message HistorySyncEvent {
+  string sync_type = 1;
+  int64 progress = 2;
+}
+
+message OfflineSyncPreviewEvent {
+  int64 total = 1;
+  int64 messages = 2;
+  int64 notifications = 3;
+  int64 receipts = 4;
+}
+
+message OfflineSyncCompletedEvent {
+  int64 count = 1;
+}
+
+message ContactNameEvent {
+  string jid = 1;
+  string name = 2;
+}
+
+message ChatReadEvent {
+  string chat_jid = 1;
+  int64 timestamp = 2;
+}
+
+message ChatPresenceEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string state = 3;
+  string media = 4;
+}
+
+message PresenceEvent {
+  string sender_jid = 1;
+  bool online = 2;
+  int64 last_seen = 3;
+}
+
+message ChannelEventEvent {
+  string kind = 1;
+  string jid = 2;
+}
+
+message UploadProgressEvent {
+  string local_id = 1;
+  int64 percent = 2;
+}
+
+message MessageRevokedEvent {
+  string chat_jid = 1;
+  string message_id = 2;
+  string by_jid = 3;
+}
+
+message MessagePinnedEvent {
+  string chat_jid = 1;
+  string message_id = 2;
+  bool pinned = 3;
+  int64 pinned_at = 4;
+  int64 expires_at = 5;
+}
+
+message MessageForwardedEvent {
+  string message_id = 1;
+}
+
+message ReceiptInfoEvent {
+  string message_id = 1;
+  string jid = 2;
+  string kind = 3;
+  int64 timestamp = 4;
+}
+
+message ChatStateEvent {
+  string chat_jid = 1;
+  string kind = 2;
+  bool value = 3;
+  int64 timestamp = 4;
+}
+
+message IncomingCallEvent {
+  string call_id = 1;
+  string peer_jid = 2;
+  bool is_video = 3;
+  string group_jid = 4;
+  bool is_group = 5;
+  int64 timestamp = 6;
+  bool ring = 7;
+}
+
+message CallStateChangedEvent {
+  string call_id = 1;
+  string phase = 2;
+}
+
+message CallEndedEvent {
+  string call_id = 1;
+  string reason = 2;
+}
+
+message OwnAvatarChangedEvent {
+  string picture_id = 1;
+  bool removed = 2;
+}
+
+message PictureChangedEvent {
+  string jid = 1;
+  string picture_id = 2;
+  bool removed = 3;
+}
+
+message CallVideoStateEvent {
+  string call_id = 1;
+  bool active = 2;
+  bool upgrade = 3;
+  int64 orientation = 4;
+  int64 raw = 5;
+}
+
+message CallKeyframeRequestEvent {
+  string call_id = 1;
+}
+
+message CallPeerMutedEvent {
+  string call_id = 1;
+  bool muted = 2;
+}
+
+message CallReactionEvent {
+  string call_id = 1;
+  string emoji = 2;
+  string sender_jid = 3;
+  bool removed = 4;
+}
+
+message CallParticipantsEvent {
+  string call_id = 1;
+  string participants_json = 2;
+}
+
+message ConnectionStateEvent {
+  string state = 1;
+  string reason = 2;
+}
+
+message DownloadProgressEvent {
+  string name = 1;
+  int64 percent = 2;
+}
+
+message GroupChangeEvent {
+  string group_jid = 1;
+  string change_json = 2;
+  int64 timestamp = 3;
+}
+
+message MessageEditedEvent {
+  string chat_jid = 1;
+  string message_id = 2;
+  string sender_jid = 3;
+  bool from_me = 4;
+  string text = 5;
+  int64 timestamp = 6;
+}
+
+message MessageReactionEvent {
+  string chat_jid = 1;
+  string message_id = 2;
+  string reactor_jid = 3;
+  bool from_me = 4;
+  string emoji = 5;
+  int64 timestamp = 6;
+}
+
+message StickerReactionEvent {
+  string chat_jid = 1;
+  string target_id = 2;
+  string reaction_id = 3;
+  string reactor_jid = 4;
+  int64 timestamp = 5;
+  bool from_me = 6;
+  string url = 7;
+  string direct_path = 8;
+  bytes media_key = 9;
+  bytes file_enc_sha256 = 10;
+  bytes file_sha256 = 11;
+  int64 file_length = 12;
+  string mimetype = 13;
+  bool animated = 14;
+  int64 width = 15;
+  int64 height = 16;
+}
+
+message ChatActionEvent {
+  string chat_jid = 1;
+  string message_id = 2;
+  string kind = 3;
+  int64 timestamp = 4;
+}
+
+message StickerReuploadEvent {
+  string url = 1;
+  string direct_path = 2;
+  bytes media_key = 3;
+  bytes file_enc_sha256 = 4;
+  bytes file_sha256 = 5;
+  int64 file_length = 6;
+}
+
+message PollMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string question = 4;
+  string options = 5;
+  int64 selectable_count = 6;
+  int64 timestamp = 7;
+  bool from_me = 8;
+  string quoted_id = 9;
+  string quoted_text = 10;
+  string quoted_sender_jid = 11;
+  string sender_push_name = 12;
+}
+
+message PollVoteEvent {
+  string chat_jid = 1;
+  string poll_id = 2;
+  string voter_jid = 3;
+  bool from_me = 4;
+  string selected_hashes = 5;
+  int64 timestamp = 6;
+}

@@ -80,7 +80,7 @@ internal fun shareIntent(context: Context, messages: List<ChatMessage>, text: St
         val name = safeFileName(item.fileName) ?: "${item.type.name.lowercase()}_${index + 1}.$extension"
         // a folder each, so two files with the same name don't collide
         val copy = source.copyTo(File(outgoing, "$now/$index/$name"), overwrite = true)
-        FileProvider.getUriForFile(context, "${context.packageName}.whatsgo.fileprovider", copy)
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", copy)
     }
     val send = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND)
         .setType(commonMimeType(media.map { it.shareMimeType() }))

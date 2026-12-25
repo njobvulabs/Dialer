@@ -77,6 +77,7 @@ val PORTED_APPS: List<AppItem> = listOf(
     AppItem("newpipe", "NewPipe", AppIcons.PlayCircle, "NewPipe video player", "youtube,video,player,newpipe,stream,media,music", "Ported apps"),
     AppItem("forklite", "Fork Lite", AppIcons.Groups, "Facebook web client", "facebook,web,social,forklite", "Ported apps"),
     AppItem("whatsgo", "WhatsGo", AppIcons.Chat, "WhatsApp bridge client", "whatsapp,chat,bridge,whatsgo", "Ported apps"),
+    AppItem("whatsgo2", "WhatsGo2", AppIcons.Chat, "WhatsApp bridge client (clone)", "whatsapp,chat,bridge,whatsgo2,clone", "Ported apps"),
     AppItem("feurtok", "FeurTok", AppIcons.MusicVideo, "TikTok web client", "tiktok,feurtok,video,short,web", "Ported apps")
 )
 

@@ -823,8 +823,11 @@ private fun VideoStatusContent(
     val readyPath = localPath ?: return
     val exoPlayer = remember(readyPath) {
         val ctx = context
+        val file = File(readyPath)
+        val uri = runCatching {
+            androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
+        }.getOrElse { Uri.fromFile(file) }
         ExoPlayer.Builder(ctx).build().apply {
-            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.whatsgo.fileprovider", File(readyPath))
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
             playWhenReady = true

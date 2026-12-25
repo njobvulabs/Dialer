@@ -1,0 +1,414 @@
+package com.whatsgo2.app
+
+import com.whatsgo2.app.core.problemMessage
+import kotlinx.coroutines.withContext
+import com.whatsgo2.app.core.crash.shareCrashLog
+import com.whatsgo2.app.core.crash.CrashLog
+import com.whatsgo2.app.core.ChatSession
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.whatsgo2.app.di.appContainer
+import androidx.compose.runtime.setValue
+
+import androidx.compose.runtime.getValue
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import androidx.compose.runtime.saveable.rememberSaveable
+
+import androidx.compose.runtime.produceState
+
+import com.whatsgo2.app.ui.setup.SetupCompleteScreen
+
+import com.whatsgo2.app.ui.setup.HistorySyncScreen
+import com.whatsgo2.app.ui.setup.SetupStep
+import com.whatsgo2.app.ui.setup.SetupWizard
+
+import com.whatsgo2.app.di.appViewModel
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material3.Icon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.whatsgo2.app.core.LoginEvent
+import com.whatsgo2.app.session.getSession
+import com.whatsgo2.app.core.call.CallManager
+import com.whatsgo2.app.core.call.CallNotifications
+import com.whatsgo2.app.core.call.CallStage
+import com.whatsgo2.app.ui.navigation.AppNavGraph
+import com.whatsgo2.app.ui.login.LoginScreen
+import com.whatsgo2.app.ui.theme.ChatAppTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.whatsgo2.app.core.HistorySyncService
+import android.content.Intent
+import com.whatsgo2.app.core.update.UpdateDownloadService
+import com.whatsgo2.app.core.update.Updater
+import java.io.File
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.ViewModelProvider
+import kotlinx.coroutines.flow.first
+import com.whatsgo2.app.core.PhoneFormatter
+import com.whatsgo2.app.ui.updates.UpdateDialogs
+import com.whatsgo2.app.ui.updates.UpdateViewModel
+import com.whatsgo2.app.ui.theme.ThemeViewModel
+class MainActivity : ComponentActivity() {
+    private var presenceJob: kotlinx.coroutines.Job? = null
+    @Volatile private var themeReady = false
+
+    override fun onStart() {
+        super.onStart()
+        updatePresence(available = true)
+        lifecycleScope.launch { com.whatsgo2.app.core.background.ConnectionService.startIfEnabled(applicationContext) }
+    }
+
+    override fun onStop() {
+        updatePresence(available = false)
+        // nothing plays on once the app is hidden; turning the phone doesn't count
+        if (!isChangingConfigurations) appContainer(this).voicePlayer.stop()
+        super.onStop()
+    }
+
+    private fun updatePresence(available: Boolean) {
+        presenceJob?.cancel()
+        presenceJob = lifecycleScope.launch(Dispatchers.IO) {
+            // a failure to open the engine is reported by openSession
+            runCatching { getSession(applicationContext) }.getOrNull()?.setAppForeground(available)
+        }
+    }
+
+    /** Opens the engine off the main thread, then shows the app, or what went wrong. */
+    private fun openSession(themeViewModel: ThemeViewModel) {
+        val open = appContainer(this).sessionManager.opened()
+        // already open, as after a rotation: show at once so saved state is restored
+        if (open != null) return showApp(themeViewModel, open)
+        lifecycleScope.launch {
+            CrashLog.writeMarker(applicationContext, "whatsgo2-marker-4-engine-start.txt",
+                "opening Go engine, ${java.util.Date()}")
+            val result = withContext(Dispatchers.IO) { runCatching { getSession(applicationContext) } }
+            result.fold(
+                onSuccess = {
+                    CrashLog.writeMarker(applicationContext, "whatsgo2-marker-5-engine-ok.txt",
+                        "engine opened, ${java.util.Date()}")
+                    showApp(themeViewModel, it)
+                },
+                onFailure = { error ->
+                    CrashLog.writeMarker(applicationContext, "whatsgo2-marker-6-engine-failed.txt",
+                        "engine failed: ${error.message}, ${java.util.Date()}")
+                    CrashLog.logUncaught(applicationContext, "startup", error)
+                    setContent {
+                        ChatAppTheme(themeViewModel = themeViewModel) {
+                            Surface(Modifier.fillMaxSize()) {
+                                StartupFailedScreen(
+                                    onRetry = { openSession(themeViewModel) },
+                                    onShareLog = { shareCrashLog(this@MainActivity) }
+                                )
+                            }
+                        }
+                    }
+                }
+            )
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        splash.setKeepOnScreenCondition { !themeReady }
+        super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra(EXTRA_CLEAR_VIEWMODELS, false)) {
+            intent.removeExtra(EXTRA_CLEAR_VIEWMODELS)
+            viewModelStore.clear()
+        }
+        // arm32 diagnostic: markers in Downloads show how far startup got.
+        CrashLog.writeMarker(this, "whatsgo2-marker-3-activity.txt",
+            "MainActivity onCreate, Android ${android.os.Build.VERSION.SDK_INT}, ${java.util.Date()}")
+        val themeViewModel = ViewModelProvider(this, com.whatsgo2.app.di.AppViewModelFactory)[ThemeViewModel::class.java]
+        lifecycleScope.launch {
+            themeViewModel.ready.first { it }
+            themeReady = true
+        }
+        enableEdgeToEdge()
+        lifecycleScope.launch {
+            CallManager.state.collect { call ->
+                // a call has the speaker to itself
+                if (call != null && !call.isTerminal) appContainer(applicationContext).voicePlayer.pause()
+                val incoming = call?.stage == CallStage.INCOMING
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    setShowWhenLocked(incoming)
+                    setTurnScreenOn(incoming)
+                } else {
+                    val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    if (incoming) window.addFlags(flags) else window.clearFlags(flags)
+                }
+            }
+        }
+        handleCallIntent(intent)
+        handleInstallIntent(intent)
+        lifecycleScope.launch(Dispatchers.Default) { PhoneFormatter.warmUp(applicationContext) }
+        openSession(themeViewModel)
+    }
+
+    private fun showApp(themeViewModel: ThemeViewModel, session: ChatSession) {
+        CallManager.attach(applicationContext, session)
+        setContent {
+            val context = LocalContext.current
+            val updateViewModel: UpdateViewModel = appViewModel()
+            var loggedIn by remember { mutableStateOf(session.isLoggedIn()) }
+            val scope = rememberCoroutineScope()
+            val settings = remember { com.whatsgo2.app.data.SettingsRepository(context.applicationContext) }
+            // null until read; someone already linked never sees the setup
+            val setupDone by produceState<Boolean?>(null) {
+                value = loggedIn || settings.getBoolean(SETUP_COMPLETE_KEY)
+                if (loggedIn) settings.setBoolean(SETUP_COMPLETE_KEY, true)
+            }
+            var wizardFinished by rememberSaveable { mutableStateOf(false) }
+            // kept here, so that Back from linking returns to the step it was reached from
+            var setupStep by rememberSaveable { mutableStateOf(SetupStep.WELCOME) }
+            var showAllSet by rememberSaveable { mutableStateOf(false) }
+            var awaitingHistory by rememberSaveable { mutableStateOf(false) }
+            // linking can be reported twice, by the login screen and by the session
+            fun onLinked() {
+                if (loggedIn) return
+                if (setupDone == false) {
+                    showAllSet = true
+                    scope.launch { settings.setBoolean(SETUP_COMPLETE_KEY, true) }
+                }
+                awaitingHistory = true
+                loggedIn = true
+            }
+            var historyRange by remember { mutableStateOf(session.historyRange) }
+
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { /* Result ignored: service still runs if denied, notification just hidden. */ }
+
+            // the setup asks for notifications itself
+            LaunchedEffect(setupDone) {
+                if (setupDone == true && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+
+            LaunchedEffect(loggedIn) {
+                if (loggedIn) {
+                    scope.launch(Dispatchers.IO) { session.reconnectIfNeeded() }
+                }
+            }
+
+            LaunchedEffect(session) {
+                session.authState.collect { event ->
+                    when (event) {
+                        is LoginEvent.LoggedOut -> {
+                            appContainer(context).voicePlayer.stop()
+                            // setup starts again from its first page; saved state would skip it
+                            wizardFinished = false
+                            setupStep = SetupStep.WELCOME
+                            showAllSet = false
+                            awaitingHistory = false
+                            // view models outlive recreate() and still hold the old session;
+                            // clear only after the new Activity starts, before any ViewModelProvider
+                            intent.putExtra(EXTRA_CLEAR_VIEWMODELS, true)
+                            recreate()
+                        }
+                        is LoginEvent.Connected -> {
+                            onLinked()
+                        }
+                        else -> {}
+                    }
+                }
+            }
+
+            ChatAppTheme(themeViewModel = themeViewModel) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize()) {
+                        // a floating window draws its buttons in a caption bar over the top of the app
+                        Box(Modifier.windowInsetsPadding(WindowInsets.captionBar), propagateMinConstraints = true) {
+                            val themeSettings by themeViewModel.settings.collectAsStateWithLifecycle()
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.whatsgo2.app.ui.theme.LocalAvatarStyle provides themeSettings.avatarStyle
+                            ) {
+                            when {
+                                loggedIn && awaitingHistory -> {
+                                    val percent by session.historyProgress.collectAsStateWithLifecycle()
+                                    val saved by session.historyImport.collectAsStateWithLifecycle()
+                                    val connection by session.connectionState.collectAsStateWithLifecycle()
+                                    HistorySyncScreen(
+                                        percent = percent,
+                                        saved = saved,
+                                        connected = connection.state == "connected",
+                                        onReady = { awaitingHistory = false }
+                                    )
+                                }
+                                loggedIn && showAllSet -> SetupCompleteScreen(onStart = { showAllSet = false })
+                                loggedIn -> AppNavGraph(themeViewModel)
+                                setupDone == null -> Unit
+                                setupDone == false && !wizardFinished -> SetupWizard(
+                                    step = setupStep,
+                                    onStepChange = { setupStep = it },
+                                    theme = themeSettings,
+                                    onDarkModeChange = themeViewModel::setDarkModeOption,
+                                    onPaletteChange = themeViewModel::setPalette,
+                                    onPureBlackChange = themeViewModel::setPureBlack,
+                                    historyRange = historyRange,
+                                    onHistoryRangeChange = { historyRange = it; session.historyRange = it },
+                                    onFinish = { wizardFinished = true }
+                                )
+                                else -> {
+                                    LoginScreen(
+                                        onLoginSuccess = ::onLinked,
+                                        onBack = if (setupDone == false) ({ wizardFinished = false }) else null
+                                    )
+                                    UpdateDialogs(updateViewModel)
+                                }
+                            }
+                            }
+                            val storageBlocked by session.storageBlocked.collectAsStateWithLifecycle()
+                            val link by session.connectionState.collectAsStateWithLifecycle()
+                            val problem = if (loggedIn) link.problemMessage() else null
+                            if (storageBlocked) WarningBanner(R.string.storage_blocked)
+                            else if (problem != null) WarningBanner(problem)
+                        }
+                        ExitBubble()
+                    }
+                }
+            }
+        }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleInstallIntent(intent)
+        handleCallIntent(intent)
+    }
+
+    /** Tapping the call notification brings the full call UI back. */
+    private fun handleCallIntent(i: Intent?) {
+        if (i?.action == CallNotifications.ACTION_OPEN_CALL) CallManager.expand()
+    }
+
+    private fun handleInstallIntent(i: Intent?) {
+        if (i?.action != UpdateDownloadService.ACTION_INSTALL) return
+        val path = i.getStringExtra(UpdateDownloadService.EXTRA_PATH) ?: return
+        i.action = null   // don't re-trigger on rotation
+        val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return
+        if (file.parentFile == File(cacheDir, "updates").canonicalFile) Updater.install(this, file)
+    }
+}
+
+@Composable
+private fun WarningBanner(message: Int) {
+    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(message), Modifier.padding(16.dp))
+        }
+    }
+}
+
+/** Set once the first-run setup has been finished, or skipped because a phone was already linked. */
+private const val SETUP_COMPLETE_KEY = "setup_complete"
+private const val EXTRA_CLEAR_VIEWMODELS = "com.whatsgo2.app.EXTRA_CLEAR_VIEWMODELS"
+
+@Composable
+private fun ExitBubble() {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val prefs = remember(context) { context.getSharedPreferences("whatsgo2_exit_bubble", android.content.Context.MODE_PRIVATE) }
+    val windowSize = LocalWindowInfo.current.containerSize
+    val bubbleSizePx = with(density) { 48.dp.toPx() }
+    val halfOverhang = bubbleSizePx / 2f
+    val minX = -halfOverhang
+    val maxX = (windowSize.width - bubbleSizePx + halfOverhang).coerceAtLeast(minX)
+    val maxY = (windowSize.height - bubbleSizePx).coerceAtLeast(0f)
+    val snapMargin = with(density) { 24.dp.toPx() }
+    val defaultX = with(density) { 16.dp.toPx() }
+    val defaultY = with(density) { 120.dp.toPx() }
+    var x by remember { mutableFloatStateOf(prefs.getFloat("x", defaultX).coerceIn(minX, maxX)) }
+    var y by remember { mutableFloatStateOf(prefs.getFloat("y", defaultY).coerceIn(0f, maxY)) }
+    LaunchedEffect(minX, maxX, maxY) {
+        x = x.coerceIn(minX, maxX)
+        y = y.coerceIn(0f, maxY)
+    }
+    fun saveExitBubblePosition() {
+        x = when {
+            x <= minX + snapMargin -> minX
+            x >= maxX - snapMargin -> maxX
+            else -> x
+        }
+        y = y.coerceIn(0f, maxY)
+        prefs.edit().putFloat("x", x).putFloat("y", y).apply()
+    }
+    Box(Modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier
+                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                .requiredSize(48.dp)
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragEnd = { saveExitBubblePosition() },
+                        onDragCancel = { saveExitBubblePosition() }
+                    ) { change, dragAmount ->
+                        change.consume()
+                        x = (x + dragAmount.x).coerceIn(minX, maxX)
+                        y = (y + dragAmount.y).coerceIn(0f, maxY)
+                    }
+                },
+            onClick = { activity?.finish() },
+            shape = CircleShape,
+            color = androidx.compose.ui.graphics.Color(0xE6202124),
+            shadowElevation = 8.dp
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                    contentDescription = "Exit WhatsGo",
+                    tint = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    }
+}
