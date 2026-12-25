@@ -45,6 +45,7 @@ import com.feurtok.app.core.SharedPreferencesStore
 import com.feurtok.app.core.Surface
 import com.feurtok.app.core.TikTokScriptBuilder
 import com.feurtok.app.core.UnlockTimerManager
+import com.feurtok.app.ui.FloatingExitBubble
 import com.feurtok.app.ui.FloatingTimerPill
 import com.feurtok.app.ui.MonochromeTokens
 import com.feurtok.app.ui.SettingsDialog
@@ -325,6 +326,7 @@ class MainActivity : AppCompatActivity() {
 
         rootContainer.addView(chromeContainer)
         rootContainer.addView(fullscreenContainer)
+        rootContainer.addView(FloatingExitBubble(this) { finish() }.createView())
         setContentView(rootContainer)
 
         ViewCompat.setOnApplyWindowInsetsListener(chromeContainer) { _, insets ->
