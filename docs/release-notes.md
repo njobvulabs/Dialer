@@ -1,6 +1,9 @@
 # Release Notes
 
-## Version 2026-12-23 (this release)
+## Version 2026-12-26 (this release)
+- Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.
+
+## Version 2026-12-23
 - Browser desktop mode is off by default (`desktop_mode` pref defaults to `false`; can still be toggled on and persists).
 - Restored the Exit button on the browser's navigation row (Back / Forward / Home / Downloads / Exit), wired to the existing two-choice Exit & keep running / Close browser dialog.
 - Browser external downloads show a "Download file? Yes / No" confirmation before starting; web-app downloads stay dialog-free.

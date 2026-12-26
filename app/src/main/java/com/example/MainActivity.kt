@@ -97,7 +97,11 @@ import top.niunaijun.blackbox.BlackBoxCore
 
 private val externalOpenVnc = androidx.compose.runtime.mutableStateOf(false)
 
+private fun isRemovedGeckoWebAppId(appId: String): Boolean =
+    appId == "whatsapp" || appId == "whatsapp2"
+
 private fun isKnownWebAppTarget(context: Context, appId: String): Boolean {
+    if (isRemovedGeckoWebAppId(appId)) return false
     if (com.example.ui.screens.webapp.webAppModule(appId) != null) return true
     return com.example.ui.screens.webapp.CustomWebApps.isSlotId(appId) &&
         com.example.ui.screens.webapp.CustomWebApps.forId(context, appId) != null
@@ -326,7 +330,9 @@ fun MainAppContent(viewModel: MainViewModel) {
     fun restorableAppId(id: String?): String? {
         if (id == null) return null
         if (id.startsWith("sandbox:")) return null
-        if (!id.startsWith("webapp:")) return id
+        if (!id.startsWith("webapp:")) {
+            return id.takeIf { !isRemovedGeckoWebAppId(it) }
+        }
         val appId = id.removePrefix("webapp:")
         return id.takeIf { isKnownWebAppTarget(context, appId) }
     }
@@ -1387,6 +1393,7 @@ fun MainAppContent(viewModel: MainViewModel) {
                 // main surface / open a known screen; everything else is a plain
                 // immersive route (the same ids the old hubs handed to immersiveAppId).
                 fun launchById(id: String) {
+                    if (isRemovedGeckoWebAppId(id)) return
                     viewModel.recordRecentApp(id)
                     when (id) {
                         "phone" -> showPhone(0)
@@ -1462,12 +1469,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             }.onFailure {
                                 android.widget.Toast.makeText(context, "FeurTok unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
-                        }
-                        "whatsapp" -> runCatching {
-                            context.startActivity(GeckoWebActivity.whatsappIntent(context))
-                        }
-                        "whatsapp2" -> runCatching {
-                            context.startActivity(GeckoWebActivity2.intent(context))
                         }
                         else -> {
                             val sandboxTarget = SandboxLaunchRoute.parse(id)

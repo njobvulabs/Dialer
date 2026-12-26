@@ -42,7 +42,7 @@ embedded host launching and build compatibility.
 
 ## Brand names and trademarks
 
-WhatsApp, Telegram, Google, Gemini, ChatGPT, Google Classroom, Google Meet and
+Telegram, Google, Gemini, ChatGPT, Google Classroom, Google Meet and
 Gmail are trademarks of their respective owners. Their logos are used only to
 identify the associated web services inside this launcher. Use of these marks
 does not imply any affiliation with or endorsement by the trademark owners.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "nj-browser-controls",
-  "version": "1.7",
+  "version": "1.8",
   "description": "Page controls for the nj-dialer web apps (video detect, FB fit)",
   "applications": {
     "gecko": {

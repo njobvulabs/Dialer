@@ -198,7 +198,6 @@ val QUICK_LINKS = listOf(
     QuickLink("Google", "https://www.google.com", Color(0xFF4285F4)),
     QuickLink("YouTube", "https://www.youtube.com", Color(0xFFFF0000)),
     QuickLink("Facebook", "https://www.facebook.com", Color(0xFF1877F2)),
-    QuickLink("WhatsApp", "https://web.whatsapp.com", Color(0xFF25D366)),
     QuickLink("Instagram", "https://www.instagram.com", Color(0xFFE1306C)),
     QuickLink("X", "https://x.com", Color(0xFF000000)),
     QuickLink("Gmail", "https://mail.google.com", Color(0xFFEA4335)),

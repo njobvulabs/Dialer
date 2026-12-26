@@ -31,7 +31,7 @@ import com.example.ui.theme.MyApplicationTheme
  * main-process default profile) can never log the web apps out. The process is
  * pinned by the per-process keep-alive foreground service when the screen is
  * backgrounded via "Exit & keep running", which also makes sign-ins durable on
- * aggressive OEM ROMs (the WhatsApp 1/2 pattern).
+ * aggressive OEM ROMs.
  *
  * Reentry (both via the hub and via this activity's "Exit & keep running")
  * reaches the still-alive `:webapps` process, whose [com.example.ui.screens.webapp.GeckoWebAppHolder]

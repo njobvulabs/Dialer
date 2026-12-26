@@ -6,7 +6,7 @@ import android.content.Intent
 /**
  * Custom Web App Creator slots. Each subclass is declared in its own OS process
  * (`:webapp1`..`:webapp4`) so it can host its own Gecko runtime + Gecko profile
- * directory — the same isolation pattern as the WhatsApp 1/2 Gecko activities.
+ * directory.
  * The hosted app id (e.g. `customweb2`) travels in the intent extra and selects
  * both the URL/title (via the custom web app store) and the profile dir (via the
  * slot index).

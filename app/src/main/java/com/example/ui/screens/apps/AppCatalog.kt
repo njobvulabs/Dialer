@@ -83,8 +83,6 @@ val PORTED_APPS: List<AppItem> = listOf(
 
 /** The former "Web Apps" hub contents (launched through the Gecko activities). */
 val WEB_APPS: List<AppItem> = listOf(
-    AppItem("whatsapp", "WhatsApp", AppIcons.Chat, "Messages on the web", "chat,messenger", "Web apps"),
-    AppItem("whatsapp2", "WhatsApp 2", AppIcons.Forum, "Second account", "chat,messenger", "Web apps"),
     AppItem("telegram", "Telegram", AppIcons.Send, "Telegram messages", "chat,messenger", "Web apps"),
     AppItem("gemini", "Gemini", AppIcons.SmartToy, "Google AI assistant", "ai,google", "Web apps"),
     AppItem("chatgpt", "ChatGPT", AppIcons.AutoAwesome, "OpenAI chatbot", "ai,openai", "Web apps"),

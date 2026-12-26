@@ -76,8 +76,6 @@ object AppArtwork {
         "settings" to listOf(c(0xFF475569), c(0xFF0F172A)),
         "webappcreator" to listOf(c(0xFF6366F1), c(0xFF312E81)),
         // Web apps
-        "whatsapp" to listOf(c(0xFF25D366), c(0xFF128C7E)),
-        "whatsapp2" to listOf(c(0xFF25D366), c(0xFF128C7E)),
         "telegram" to listOf(c(0xFF2AABEE), c(0xFF1E7FB8)),
         "gemini" to listOf(c(0xFF4285F4), c(0xFF9B72CB), c(0xFFD96570)),
         "chatgpt" to listOf(c(0xFF10A37F), c(0xFF0A6B54)),
@@ -94,8 +92,6 @@ object AppArtwork {
         "whatsgo" to R.drawable.ic_ported_whatsgo,
         "whatsgo2" to R.drawable.ic_ported_whatsgo2,
         "feurtok" to R.drawable.ic_ported_feurtok,
-        "whatsapp" to R.drawable.ic_brand_whatsapp,
-        "whatsapp2" to R.drawable.ic_brand_whatsapp,
         "telegram" to R.drawable.ic_brand_telegram,
         "gemini" to R.drawable.ic_brand_gemini,
         "chatgpt" to R.drawable.ic_brand_chatgpt,

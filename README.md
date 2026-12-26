@@ -32,7 +32,7 @@ page (clock, At-a-glance cards, and Apps & Stores shortcuts). Back returns to Ho
 Pull down from the top edge on native NJ-Dialer screens. Pull from the **left half** for
 Notifications, or the **right half** for Quick settings. Swipe up from the bottom handle or press
 Back to close. Quick settings includes flashlight, auto-rotate, brightness, Wi-Fi/Bluetooth
-status, and editable shortcuts. Separate Gecko/WhatsApp windows are not covered.
+status, and editable shortcuts. Separate Gecko web-app windows are not covered.
 
 At the app root, Back asks whether to **Exit & stop everything** or **Keep running in background**.
 The first stops keep-alive services and audio playback. The second just backgrounds the app. If
@@ -160,11 +160,9 @@ The browser nav row has Back, Forward, Home, Downloads, and Exit (Exit & keep ru
 A built-in WebRTC mic probe tests microphone capture and AudioWorklet output.
 Downloads ask for Yes/No confirmation before starting and go to `Download/NJ-Dialer`, with a full-screen Downloads manager.
 
-Web apps also run through GeckoView. The hub includes WhatsApp 1, WhatsApp 2, Telegram, Gemini,
+Web apps also run through GeckoView. The hub includes Telegram, Gemini,
 ChatGPT, AI Studio, Classroom, Meet, Gmail, and Web App Creator.
-WhatsApp 1 and 2 use separate
-OS processes and profiles, so both stay logged in and browser data clears cannot sign them out.
-The other hub web apps share an isolated `:webapps` process with its own profile.
+The hub web apps share an isolated `:webapps` process with its own profile.
 
 Web-app top bars follow the app theme and show Back, Download, Fit (Facebook only), Reload, and
 Exit. Exit offers **Exit & keep running** or **Close web app**; the first resumes the same live

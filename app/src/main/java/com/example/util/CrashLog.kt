@@ -7,7 +7,7 @@ import java.io.File
  * Writes uncaught exceptions to `Download/NJCrash/crash_<ts>.txt`.
  *
  * Installed once per process from [com.example.NjApp]. The app runs several OS
- * processes (main, :webapps, :whatsapp, :whatsapp2) and a crash in a private
+ * processes (main, :webapps, :webapp1..4) and a crash in a private
  * process is otherwise completely invisible: the Activity is destroyed, the
  * process is restarted, and the user just sees the app "close itself". The crash
  * file is the only on-device evidence available here — this device has no USB
@@ -58,9 +58,9 @@ object CrashLog {
     )
 
     /**
-     * Runtime process name (":whatsapp", ":webapps", …), or the package name in the
+     * Runtime process name (":webapps", ":webapp1", …), or the package name in the
      * main process. Recorded with every crash because the symptom is
-     * process-specific — a crash in `:whatsapp` is what makes a web app appear to
+     * process-specific — a crash in a private process is what makes a web app appear to
      * close itself, and the process is what tells the two apart.
      */
     private fun currentProcessName(): String =

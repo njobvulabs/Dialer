@@ -160,12 +160,11 @@
     send({ type: 'fitResult', value: ok });
   };
 
-  // Auto-scroll the focused input into view when it gains focus, mirroring the
-  // WhatsApp extension (whatsapp/content.js). The host Activity pads the web
-  // content down by the soft-keyboard height (imePadding); this makes sure the
-  // focused field also scrolls into the shrunken visible viewport so the user
-  // can see what they type — like in any native app. Runs in content-script
-  // world, so it bypasses page CSP.
+  // Auto-scroll the focused input into view when it gains focus. The host
+  // Activity pads the web content down by the soft-keyboard height (imePadding);
+  // this makes sure the focused field also scrolls into the shrunken visible
+  // viewport so the user can see what they type — like in any native app. Runs in
+  // content-script world, so it bypasses page CSP.
   document.addEventListener('focusin', function (ev) {
     const el = ev.target;
     if (!el || typeof el.scrollIntoView !== 'function') return;

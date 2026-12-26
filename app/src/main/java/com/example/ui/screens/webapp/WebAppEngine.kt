@@ -21,7 +21,7 @@ import java.io.File
  * browser's "Clear Browsing Data" — which globally wipes the main-process
  * default profile — can never log the web apps out, and an unclean HiOS kill
  * can't drop this profile's sign-ins because the keep-alive foreground service
- * pins the `:webapps` process (the same pattern that makes WhatsApp 1/2 durable).
+ * pins the `:webapps` process.
  *
  * GeckoView allows only ONE GeckoRuntime per process; this object must only be
  * touched from the `:webapps` process.

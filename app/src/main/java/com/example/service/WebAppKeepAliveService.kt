@@ -177,16 +177,16 @@ abstract class WebAppKeepAliveService : Service() {
         }
 
         /**
-         * The RUNTIME process name of the calling process, e.g. "com.example:whatsapp".
+         * The RUNTIME process name of the calling process, e.g. "com.example:webapps".
          *
          * `context.applicationInfo.processName` is a static manifest field and is
          * therefore always the main process ("com.example"), even when called from
-         * inside :whatsapp / :whatsapp2 / :webapps. That made every caller fall
-         * through to [serviceClassForProcess]'s `else` branch and start
-         * KeepAliveMainService in the MAIN process, so the isolated web-app
-         * processes were never actually pinned, and the stored KEY_CURRENT /
-         * EXTRA_PROCESS value was the same string for every web app (so
-         * releaseOwn/releaseOthers could not tell them apart).
+         * inside :webapps / :webapp1..4. That made every caller fall through to
+         * [serviceClassForProcess]'s `else` branch and start KeepAliveMainService
+         * in the MAIN process, so the isolated web-app processes were never
+         * actually pinned, and the stored KEY_CURRENT / EXTRA_PROCESS value was
+         * the same string for every web app (so releaseOwn/releaseOthers could
+         * not tell them apart).
          *
          * Application.getProcessName() (API 28+) returns the real one; minSdk is 26,
          * so 26/27 fall back to the old (main-process) value.
@@ -199,10 +199,8 @@ abstract class WebAppKeepAliveService : Service() {
                 context.applicationInfo.processName
             }
 
-        /** Matches the SUFFIX of a full process name ("com.example:whatsapp"). */
+        /** Matches the SUFFIX of a full process name ("com.example:webapps"). */
         private fun serviceClassForProcess(process: String): Class<out Service> = when {
-            process.endsWith(":whatsapp2") -> KeepAliveWhatsapp2Service::class.java
-            process.endsWith(":whatsapp") -> KeepAliveWhatsapp1Service::class.java
             process.endsWith(":webapps") -> KeepAliveWebappsService::class.java
             process.endsWith(":webapp4") -> KeepAliveWebapp4Service::class.java
             process.endsWith(":webapp3") -> KeepAliveWebapp3Service::class.java
@@ -213,14 +211,8 @@ abstract class WebAppKeepAliveService : Service() {
     }
 }
 
-/** Keeps the :webapps process alive (the 14 GeckoView web apps' runtime + profile). */
+/** Keeps the :webapps process alive (the built-in GeckoView web apps' runtime + profile). */
 class KeepAliveWebappsService : WebAppKeepAliveService()
-
-/** Keeps the :whatsapp process (WhatsApp 1) alive. */
-class KeepAliveWhatsapp1Service : WebAppKeepAliveService()
-
-/** Keeps the :whatsapp2 process (WhatsApp 2) alive. */
-class KeepAliveWhatsapp2Service : WebAppKeepAliveService()
 
 /** Keeps the default/main process alive (legacy WebView web-app fallback). */
 class KeepAliveMainService : WebAppKeepAliveService()

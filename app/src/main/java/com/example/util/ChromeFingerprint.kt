@@ -8,9 +8,12 @@ package com.example.util
  * Google's "This browser or app may not be secure" block on OAuth. This shim is
  * injected on every WebView web-app page (see WebAppScreen.onPageFinished) so
  * Google Identity Services sees the same desktop-Chrome fingerprint the UA
- * string claims. Keep the version tokens in line with WhatsAppCallEnabler.DESKTOP_UA.
+ * string claims. Keep the version tokens in line with DESKTOP_UA.
  */
 object ChromeFingerprint {
+    const val DESKTOP_UA =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36"
     private const val CHROME_VERSION = "160.0.0.0"
     private const val CHROME_MAJOR = "160"
     private const val NOT_A_BRAND = "99.0.0.0"

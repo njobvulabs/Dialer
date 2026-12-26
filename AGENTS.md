@@ -3,6 +3,15 @@
 Multi-module Android app (**Jetpack Compose**, Kotlin) tracking `main` with git remote
 `origin https://github.com/njobvulabs/dialer`.
 
+**Current state (2026-12-26) — GeckoView WhatsApp removed:** the GeckoView
+WhatsApp / WhatsApp 2 web apps (`GeckoWebActivity`, `GeckoWebActivity2`,
+`:whatsapp`, `:whatsapp2`, `ic_brand_whatsapp.xml`, WhatsApp WebExtension,
+WhatsApp-specific WebView bridges/diagnostics) are permanently removed. Historical
+WhatsApp Gecko notes below are superseded; do not restore those activities,
+processes, profiles, bridges, or keep-alive services. Native ported apps
+`ports/WhatsGo` and `ports/WhatsGo2` remain intact, and the in-app browser can still
+open arbitrary URLs such as `https://web.whatsapp.com` dynamically.
+
 ## Build / run
 - There is **no `gradlew` wrapper**. Use the system gradle. On this machine:
   - `gradle :app:assembleDebug --offline` (system gradle), or if that is broken (Arch ships a known-bad `/usr/share/java/gradle`), use the full distribution:

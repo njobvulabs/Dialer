@@ -12,12 +12,10 @@ import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
@@ -61,7 +59,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -77,15 +74,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.WebAppHolder
 import com.example.ui.components.AppIcons
-import com.example.util.CaptureDiagnostics
 import com.example.util.ChromeFingerprint
 import com.example.util.FacebookChatShim
 import com.example.util.QuickDownloadDialog
-import com.example.util.ViewportDiagnostics
 import com.example.util.WebViewHeaders
 import com.example.util.WebViewPerms
-import com.example.util.WhatsAppCallEnabler
-import com.example.util.WhatsAppTapShim
 
 /**
  * Web app module registry: the in-app web apps (Telegram, Gemini, ChatGPT, ...).
@@ -132,7 +125,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
     val statusBarTop = with(density) { WindowInsets.statusBars.getTop(density).dp }
 
     var currentUrl by remember { mutableStateOf(module.url) }
-    var webUserAgent by remember { mutableStateOf<String?>(null) }
     var captureEnabled by remember {
         mutableStateOf(
             context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
@@ -142,8 +134,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
     var chromeVisible by remember { mutableStateOf(true) }
     var showExitDialog by remember { mutableStateOf(false) }
     var googleCacheCleared by remember { mutableStateOf(false) }
-    var lastConsoleToastTime by remember { mutableLongStateOf(0L) }
-    var waEnforcerReloaded by remember { mutableStateOf(false) }
 
     // File chooser + web-permission plumbing (bound to the long-lived host).
     var pendingUpload by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
@@ -195,10 +185,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
             req?.deny()
         }
     }
-
-    fun isWhatsAppHost(): Boolean =
-        currentUrl.startsWith("https://", ignoreCase = true) &&
-            Uri.parse(currentUrl).host?.contains("whatsapp.com", ignoreCase = true) == true
 
     fun isFacebookHost(): Boolean =
         currentUrl.startsWith("https://", ignoreCase = true) &&
@@ -260,18 +246,17 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
         wv.settings.javaScriptCanOpenWindowsAutomatically = true
         wv.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         wv.settings.mediaPlaybackRequiresUserGesture = false
-        wv.settings.useWideViewPort = !isWhatsAppHost()
-        wv.settings.loadWithOverviewMode = !isWhatsAppHost()
+        wv.settings.useWideViewPort = true
+        wv.settings.loadWithOverviewMode = true
         wv.settings.setSupportZoom(false)
         wv.settings.builtInZoomControls = false
         wv.settings.displayZoomControls = false
         wv.settings.allowFileAccess = true
         wv.settings.allowContentAccess = true
         wv.settings.userAgentString =
-            WhatsAppCallEnabler.DESKTOP_UA
-                .takeIf { module.desktop || isWhatsAppHost() }
+            ChromeFingerprint.DESKTOP_UA
+                .takeIf { module.desktop }
                 .let { it ?: wv.settings.userAgentString }
-                .also { webUserAgent = it }
 
         runCatching {
             CookieManager.getInstance().setAcceptCookie(true)
@@ -285,11 +270,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
         // "This browser or app may not be secure". Drop it so the app presents
         // exactly like a real browser (reflection: the API is @hide).
         WebViewHeaders.stripXRequestedWith(wv)
-        runCatching { wv.removeJavascriptInterface("__igAndroid") }
-        wv.addJavascriptInterface(
-            com.example.util.WebAppJsBridge(context).also { it.webView = wv },
-            "__igAndroid"
-        )
         wv.setDownloadListener { url, _, contentDisposition, mimetype, _ ->
             val (name, _) = resolveDownloadFilename(url, contentDisposition, mimetype)
             try {
@@ -357,22 +337,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
                 return true
             }
 
-            override fun onConsoleMessage(message: ConsoleMessage?): Boolean {
-                val msg = message?.message().orEmpty()
-                val low = msg.lowercase()
-                val interesting = listOf(
-                    "voip", "wasm", "relay", "rtc", "ice", "webrtc", "error", "fail"
-                ).any { low.contains(it) }
-                if (interesting) {
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastConsoleToastTime > 2500) {
-                        lastConsoleToastTime = now
-                        Toast.makeText(context, "console: ${msg.take(140)}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                return false
-            }
-
             override fun onShowCustomView(view: View?, callback: WebChromeClient.CustomViewCallback?) {
                 val act = activity ?: return
                 if (customView != null) {
@@ -434,10 +398,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
             ): WebResourceResponse? {
                 val url = request?.url?.toString() ?: return null
                 if (QuickDownloadDialog.isMediaUrl(url)) QuickDownloadDialog.logMediaUrl(url)
-                if (url.contains("whatsapp.com", ignoreCase = true)) {
-                    WhatsAppCallEnabler.maybeInject(url, request.isForMainFrame, webUserAgent)
-                        ?.let { return it }
-                }
                 return null
             }
 
@@ -456,29 +416,11 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
                 super.onPageStarted(view, url, favicon)
                 applyGoogleCachePolicy(view, url)
                 url?.let { currentUrl = it }
-                if (url != null && url.contains("whatsapp.com", ignoreCase = true)) {
-                    view?.settings?.useWideViewPort = false
-                    view?.settings?.loadWithOverviewMode = false
-                }
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                runCatching { view?.evaluateJavascript(CaptureDiagnostics.JS, null) }
                 runCatching { view?.evaluateJavascript(ChromeFingerprint.JS, null) }
-                if (url?.contains("whatsapp.com", ignoreCase = true) == true) {
-                    runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.INJECT_JS, null) }
-                    if (!waEnforcerReloaded) {
-                        waEnforcerReloaded = true
-                        runCatching {
-                            view?.evaluateJavascript(WhatsAppCallEnabler.RELOAD_IF_NOT_INJECTED_JS, null)
-                        }
-                    }
-                    runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.RTC_DIAG_JS, null) }
-                    runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.ICE_WARM_JS, null) }
-                    runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.DIAG_JS, null) }
-                    runCatching { view?.evaluateJavascript(ViewportDiagnostics.JS, null) }
-                }
                 if (isGoogleHost(url)) {
                     runCatching {
                         view?.evaluateJavascript(
@@ -487,11 +429,6 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
                             null
                         )
                     }
-                }
-                if (WhatsAppTapShim.ENABLED &&
-                    url?.contains(WhatsAppTapShim.HOST_MARKER, ignoreCase = true) == true
-                ) {
-                    runCatching { view?.evaluateJavascript(WhatsAppTapShim.JS, null) }
                 }
                 if (FacebookChatShim.ENABLED &&
                     url?.contains(FacebookChatShim.HOST_MARKER, ignoreCase = true) == true
@@ -597,7 +534,7 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // WebView and the optional top bar live in a vertical flow so the page
         // resizes with the bar (fullscreen when it's hidden, fitting just below
-        // it when shown) — matching how the WhatsApp web apps behave.
+        // it when shown).
         Column(modifier = Modifier.fillMaxSize()) {
             if (chromeVisible) {
                 Surface(
@@ -716,7 +653,7 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
     }
 
         // Chrome-toggle handle: a FIXED overlay pill pinned just below the bottom
-        // edge of the top bar, so it stays in one place (like WhatsApp) whether
+        // edge of the top bar, so it stays in one place whether
         // the top bar is shown or hidden, and never sits over the camera or bar.
         // Large transparent touch target wrapping a small visual pill, so it is
         // easy to tap while looking unobtrusive.
@@ -746,7 +683,7 @@ fun WebAppScreen(appId: String, onExit: () -> Unit) {
                 text = {
                     Text(
                         when {
-                            !isFacebookHost() && !isWhatsAppHost() && module.id != "telegram" ->
+                            !isFacebookHost() && module.id != "telegram" ->
                                 "Nothing to interrupt: reopening this app resumes the current page."
                             else -> "Reopening this app resumes the current page without reloading."
                         }

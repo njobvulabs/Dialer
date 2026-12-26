@@ -117,7 +117,7 @@ object GeckoWebAppHolder {
     // state: launching the system picker backgrounds the Activity and aggressive
     // OEM ROMs (Tecno HiOS) recreate it on return, which would drop local state
     // and turn prompt.confirm() into a silent no-op (Gecko receives nothing and
-    // the attachment looks dead). Exact mirror of GeckoWebActivity's holder.
+    // the attachment looks dead).
     private var pendingPrompt: GeckoSession.PromptDelegate.FilePrompt? = null
     private var pendingPromptResult: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? = null
 
@@ -184,7 +184,7 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
     val appPrefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
     val useGlassmorphism by remember { mutableStateOf(appPrefs.getBoolean("ui_glassmorphism", false)) }
 
-    // Cached status-bar height (mirrors GeckoWebActivity.statusBarHeight()).
+    // Cached status-bar height.
     // Used to pin the chrome-toggle pill just below the camera at a constant
     // position — unlike live WindowInsets it doesn't collapse to 0 when
     // immersive mode hides the system bars.
@@ -303,7 +303,7 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
 
     // The web app is visible again, so this foreground screen pins the main
     // process by itself: release any keep-alive started by "Exit & keep
-    // running" (mirrors GeckoWebActivity.onResume → releaseOwn).
+    // running".
     LaunchedEffect(Unit) {
         WebAppKeepAliveService.releaseOwn(context)
     }
@@ -330,7 +330,7 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
     // URIs — even FileProvider ones — and the pick is SILENTLY dropped). So
     // every picked file is copied into cache under its original display name +
     // extension and the prompt is confirmed with Uri.fromFile(file) file://
-    // URIs — the same rule as WhatsApp's GeckoWebActivity.
+    // URIs.
     val filePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -592,8 +592,8 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
                 val deferred = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
                 // Holder is process-wide so an Activity recreation while the
-                // picker is open can't null the pending prompt (mirror of
-                // GeckoWebActivity; see GeckoWebAppHolder.capturePendingFilePrompt).
+                // picker is open can't null the pending prompt (see
+                // GeckoWebAppHolder.capturePendingFilePrompt).
                 GeckoWebAppHolder.capturePendingFilePrompt(prompt, deferred)
                 android.util.Log.i(
                     "GeckoWebApp",
@@ -844,7 +844,7 @@ fun GeckoWebAppScreen(appId: String, onExit: () -> Unit) {
         }
 
         // Chrome-toggle handle pill: pinned relative to the cached status-bar
-        // height (exactly like WhatsApp's handle). When the floating chrome bar
+        // height. When the floating chrome bar
         // is shown the pill floats below the card so it doesn't straddle the
         // card's top edge; when immersive it sits at the top of the page.
         Box(

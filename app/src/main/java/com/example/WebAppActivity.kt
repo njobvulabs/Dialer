@@ -16,12 +16,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
-import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
@@ -49,20 +47,15 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.service.WebAppKeepAliveService
 import com.example.ui.components.AppIcons
-import com.example.util.CaptureDiagnostics
 import com.example.util.ChromeFingerprint
 import com.example.util.FacebookChatShim
-import com.example.util.ViewportDiagnostics
-import com.example.util.WebAppJsBridge
 import com.example.util.WebViewHeaders
 import com.example.util.WebViewPerms
-import com.example.util.WhatsAppCallEnabler
-import com.example.util.WhatsAppTapShim
 import java.io.File
 
 /**
- * Lightweight, app-style WebView host for the Apps Hub web apps (WhatsApp Web,
- * Telegram Web, Facebook). Runs in the main process (like the in-app browser)
+ * Lightweight, app-style WebView host for the Apps Hub web apps.
+ * Runs in the main process (like the in-app browser)
  * so it stays alive as long as NJ-Dialer is foreground and "Exit & keep
  * running" resumes without reload; it uses its own WebView data directory
  * suffix so web-app sessions stay independent of other browser data.
@@ -103,10 +96,7 @@ class WebAppActivity : ComponentActivity() {
     private var restoreStateBundle: Bundle? = null
     private var appTitle: String = "Web"
     private var desktopUa: Boolean = false
-    private var webUserAgent: String? = null
     private var chromeVisible = false
-    private var waEnforcerReloaded = false
-    private var lastConsoleToastTime = 0L
 
     // HTML5 video fullscreen support (YouTube etc.)
     private var customView: View? = null
@@ -120,7 +110,6 @@ class WebAppActivity : ComponentActivity() {
     private var askedPermissions = false
     private var captureEnabled = true
     private var toggleTurningOn = false
-    private var diagnosticShown = false
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
@@ -229,21 +218,6 @@ class WebAppActivity : ComponentActivity() {
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED &&
             checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
-    private fun showDiagnosticOnce() {
-        if (diagnosticShown) return
-        diagnosticShown = true
-        val webViewVer = if (Build.VERSION.SDK_INT >= 26) {
-            runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: "?"
-        } else {
-            "?"
-        }
-        Toast.makeText(
-            this,
-            "Android ${Build.VERSION.SDK_INT} • WebView $webViewVer • mic/cam=${if (hasCapturePermissions()) "granted" else "MISSING"}",
-            Toast.LENGTH_LONG
-        ).show()
-    }
-
     private fun setCaptureEnabled(on: Boolean) {
         captureEnabled = on
         getSharedPreferences("app_settings", Context.MODE_PRIVATE)
@@ -278,10 +252,6 @@ class WebAppActivity : ComponentActivity() {
         val id = resources.getIdentifier("status_bar_height", "dimen", "android")
         return if (id > 0) resources.getDimensionPixelSize(id) else 0
     }
-
-    private fun isWhatsAppHost(): Boolean =
-        currentUrl.startsWith("https://", ignoreCase = true) &&
-            Uri.parse(currentUrl).host?.contains("whatsapp.com", ignoreCase = true) == true
 
     private fun isFacebookHost(): Boolean =
         currentUrl.startsWith("https://", ignoreCase = true) &&
@@ -340,7 +310,6 @@ class WebAppActivity : ComponentActivity() {
 
         setupUi(extras.getStringExtra(EXTRA_TITLE) ?: "Web")
         refreshMicToggle()
-        showDiagnosticOnce()
         requestWebPermissionsIfNeeded()
 
         onBackPressedDispatcher.addCallback(this) {
@@ -686,18 +655,17 @@ class WebAppActivity : ComponentActivity() {
             settings.javaScriptCanOpenWindowsAutomatically = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             settings.mediaPlaybackRequiresUserGesture = false
-            settings.useWideViewPort = !isWhatsAppHost()
-            settings.loadWithOverviewMode = !isWhatsAppHost()
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
             settings.allowFileAccess = true
             settings.allowContentAccess = true
             settings.userAgentString =
-                WhatsAppCallEnabler.DESKTOP_UA
-                    .takeIf { desktopUa || isWhatsAppHost() }
+                ChromeFingerprint.DESKTOP_UA
+                    .takeIf { desktopUa }
                     .let { it ?: settings.userAgentString }
-                    .also { webUserAgent = it }
 
             runCatching {
                 CookieManager.getInstance().setAcceptCookie(true)
@@ -710,12 +678,6 @@ class WebAppActivity : ComponentActivity() {
             // Drop the `X-Requested-With: <package>` header Google uses to detect
             // (and block sign-in on) embedded WebViews.
             WebViewHeaders.stripXRequestedWith(this)
-            // Re-bound on every attach: these callbacks capture this activity
-            // instance, so a reused (holder) WebView must not keep pointing at
-            // the previous, possibly-destroyed activity. remove-first avoids the
-            // addJavascriptInterface double-add throw.
-            runCatching { removeJavascriptInterface("__igAndroid") }
-            addJavascriptInterface(WebAppJsBridge(this@WebAppActivity).also { it.webView = this }, "__igAndroid")
             setDownloadListener { url, _, contentDisposition, mimetype, _ ->
                 val (name, _) = resolveDownloadFilename(url, contentDisposition, mimetype)
                 try {
@@ -792,29 +754,6 @@ class WebAppActivity : ComponentActivity() {
                     hideFullscreenVideo()
                 }
 
-                // Surface the call engine's console output (voip/wasm/relay/ICE
-                // errors) as toasts so a failed WhatsApp call can be diagnosed
-                // without a desktop browser.
-                override fun onConsoleMessage(message: ConsoleMessage?): Boolean {
-                    val msg = message?.message().orEmpty()
-                    val low = msg.lowercase()
-                    val interesting = listOf(
-                        "voip", "wasm", "relay", "rtc", "ice", "webrtc", "error", "fail"
-                    ).any { low.contains(it) }
-                    if (interesting) {
-                        val now = SystemClock.elapsedRealtime()
-                        if (now - lastConsoleToastTime > 2500) {
-                            lastConsoleToastTime = now
-                            Toast.makeText(
-                                this@WebAppActivity,
-                                "console: ${msg.take(140)}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                    return false
-                }
-
                 // Some flows (e.g. call/meeting links) open a new window via
                 // window.open; without this the navigation silently dies.
                 override fun onCreateWindow(
@@ -838,10 +777,6 @@ class WebAppActivity : ComponentActivity() {
                     val url = request?.url?.toString() ?: return null
                     if (com.example.util.QuickDownloadDialog.isMediaUrl(url)) {
                         com.example.util.QuickDownloadDialog.logMediaUrl(url)
-                    }
-                    if (url.contains("whatsapp.com", ignoreCase = true)) {
-                        WhatsAppCallEnabler.maybeInject(url, request.isForMainFrame, webUserAgent)
-                            ?.let { return it }
                     }
                     return null
                 }
@@ -869,32 +804,11 @@ class WebAppActivity : ComponentActivity() {
                     applyGoogleCachePolicy(view, url)
                     url?.let { currentUrl = it }
                     refreshFbShiftToggle()
-                    if (url != null && url.contains("whatsapp.com", ignoreCase = true)) {
-                        view?.settings?.useWideViewPort = false
-                        view?.settings?.loadWithOverviewMode = false
-                    }
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    runCatching { view?.evaluateJavascript(CaptureDiagnostics.JS, null) }
                     runCatching { view?.evaluateJavascript(ChromeFingerprint.JS, null) }
-                    if (url?.contains("whatsapp.com", ignoreCase = true) == true) {
-                        runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.INJECT_JS, null) }
-                        if (!waEnforcerReloaded) {
-                            waEnforcerReloaded = true
-                            runCatching {
-                                view?.evaluateJavascript(
-                                    WhatsAppCallEnabler.RELOAD_IF_NOT_INJECTED_JS,
-                                    null
-                                )
-                            }
-                        }
-                        runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.RTC_DIAG_JS, null) }
-                        runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.ICE_WARM_JS, null) }
-                        runCatching { view?.evaluateJavascript(WhatsAppCallEnabler.DIAG_JS, null) }
-                        runCatching { view?.evaluateJavascript(ViewportDiagnostics.JS, null) }
-                    }
                     // Stale service workers are a documented cause of Chromium
                     // redirect loops on Google login flows; unregister them.
                     if (isGoogleHost(url)) {
@@ -905,11 +819,6 @@ class WebAppActivity : ComponentActivity() {
                                 null
                             )
                         }
-                    }
-                    if (WhatsAppTapShim.ENABLED &&
-                        url?.contains(WhatsAppTapShim.HOST_MARKER, ignoreCase = true) == true
-                    ) {
-                        runCatching { view?.evaluateJavascript(WhatsAppTapShim.JS, null) }
                     }
                     if (FacebookChatShim.ENABLED &&
                         url?.contains(FacebookChatShim.HOST_MARKER, ignoreCase = true) == true

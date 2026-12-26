@@ -116,23 +116,6 @@
         </activity>
 
         <activity
-            android:name=".GeckoWebActivity"
-            android:process=":whatsapp"
-            android:launchMode="singleTask"
-            android:exported="false"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.MyApplication" />
-
-        <activity
-            android:name=".GeckoWebActivity2"
-            android:process=":whatsapp2"
-            android:launchMode="singleTask"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.MyApplication" />
-
-        <activity
             android:name=".GeckoWebAppActivity"
             android:process=":webapps"
             android:launchMode="singleTop"
@@ -278,18 +261,6 @@
         <service
             android:name=".service.KeepAliveWebapp4Service"
             android:process=":webapp4"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <service
-            android:name=".service.KeepAliveWhatsapp1Service"
-            android:process=":whatsapp"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <service
-            android:name=".service.KeepAliveWhatsapp2Service"
-            android:process=":whatsapp2"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

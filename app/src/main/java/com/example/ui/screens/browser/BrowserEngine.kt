@@ -14,9 +14,9 @@ import org.mozilla.geckoview.WebExtensionController
 /**
  * Process-wide GeckoRuntime holder for the main browser.
  *
- * GeckoView allows only ONE GeckoRuntime per process; the :whatsapp/:whatsapp2
- * processes hold their own copies inside GeckoWebActivity, and this object owns
- * the one used by GeckoBrowserScreen in the main process.
+ * GeckoView allows only ONE GeckoRuntime per process; the :webapps and
+ * :webapp1..4 processes hold their own copies inside GeckoWebAppActivity, and
+ * this object owns the one used by GeckoBrowserScreen in the main process.
  */
 object BrowserEngine {
     private const val TAG = "BrowserEngine"
@@ -27,7 +27,6 @@ object BrowserEngine {
 
     const val NJBROWSER_LOCATION = "resource://android/assets/webExtensions/njbrowser/"
     const val NJBROWSER_ID = "njbrowser@njdialer"
-    // WhatsApp pane extension removed
     const val COOKIEJAR_LOCATION = "resource://android/assets/webExtensions/cookiejar/"
     const val COOKIEJAR_ID = "cookiejar@njdialer"
 
