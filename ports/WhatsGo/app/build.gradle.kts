@@ -57,7 +57,6 @@ android {
 }
 
 dependencies {
-    compileOnly(files("libs/engine.aar"))
     implementation(files("libs/engine.aar"))
 
     implementation("androidx.room:room-runtime:2.7.2")

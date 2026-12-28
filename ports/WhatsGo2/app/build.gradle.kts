@@ -57,8 +57,7 @@ android {
 }
 
 dependencies {
-    compileOnly(files("libs/engine.aar"))
-    implementation(files("libs/engine.aar"))
+    compileOnly(files("../../WhatsGo/app/libs/engine.aar"))
 
     implementation("androidx.room:room-runtime:2.7.2")
     implementation("androidx.room:room-ktx:2.7.2")
