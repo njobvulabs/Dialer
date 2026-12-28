@@ -39,9 +39,7 @@ private val ASSISTANT_ACTIONS = listOf(
     AssistantAction("assistant_camera", "Inline camera", AppIcons.PhotoCamera),
     AssistantAction("screenrecorder", "Screen recorder", AppIcons.FiberManualRecord),
     AssistantAction("data_connection", "Data connection", AppIcons.SignalCellularAlt),
-    AssistantAction("sms", "SMS", AppIcons.Sms),
-    AssistantAction("contacts", "Contacts", AppIcons.Person),
-    AssistantAction("clipboard", "Clipboard snippets", AppIcons.ContentCopy)
+    AssistantAction("sms", "SMS", AppIcons.Sms)
 )
 
 @Composable
@@ -65,8 +63,6 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
     var snapToEdge by remember { mutableStateOf(AssistantPrefs.snapToEdge(context)) }
     var collapseOnCall by remember { mutableStateOf(AssistantPrefs.collapseOnCall(context)) }
     var collapseOnScreenOff by remember { mutableStateOf(AssistantPrefs.collapseOnScreenOff(context)) }
-    var showFavourites by remember { mutableStateOf(AssistantPrefs.showFavourites(context)) }
-    var showRecent by remember { mutableStateOf(AssistantPrefs.showRecent(context)) }
     var expandedAction by remember { mutableStateOf<String?>(null) }
     var actionModes by remember {
         mutableStateOf(ASSISTANT_ACTIONS.associate { it.id to AssistantPrefs.actionMode(context, it.id) })
@@ -90,8 +86,6 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
         snapToEdge = AssistantPrefs.snapToEdge(context)
         collapseOnCall = AssistantPrefs.collapseOnCall(context)
         collapseOnScreenOff = AssistantPrefs.collapseOnScreenOff(context)
-        showFavourites = AssistantPrefs.showFavourites(context)
-        showRecent = AssistantPrefs.showRecent(context)
         actionModes = ASSISTANT_ACTIONS.associate {
             it.id to AssistantPrefs.actionMode(context, it.id)
         }
@@ -277,16 +271,6 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
                         collapseOnScreenOff = it
                         AssistantPrefs.setCollapseOnScreenOff(context, it)
                     }
-                    SwitchRow("Show favourite contacts", showFavourites) {
-                        showFavourites = it
-                        AssistantPrefs.setShowFavourites(context, it)
-                        refreshLayout()
-                    }
-                    SwitchRow("Show recent contacts", showRecent) {
-                        showRecent = it
-                        AssistantPrefs.setShowRecent(context, it)
-                        refreshLayout()
-                    }
                 }
             }
 
@@ -369,7 +353,7 @@ fun AssistantSettingsScreen(viewModel: MainViewModel? = null) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Clears saved position, bubble/panel sizes, opacity, idle fade and action modes. Notes and snippets are kept.",
+                        "Clears saved position, bubble/panel sizes, opacity, idle fade and action modes. Notes are kept.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

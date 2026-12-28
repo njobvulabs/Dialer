@@ -44,7 +44,6 @@ import app.opendocument.droid.background.PersistedUriPermissions
 import app.opendocument.droid.background.PrintingManager
 import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
-import app.opendocument.droid.background.WhatsNew
 import app.opendocument.droid.nonfree.AdManager
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
@@ -205,11 +204,6 @@ class MainActivity : AppCompatActivity() {
     /** A dialog the trial's screens wait for, such as why a document failed to open. */
     private var heldBy: android.app.Dialog? = null
 
-    /**
-     * What's new is due and the app came from its icon. It waits for the home screen and for the
-     * trial, and a trial screen at this launch puts it off to the next one.
-     */
-    private var whatsNewWaiting = false
 
     // set by "Support us with ads", and thanked for once the consent flow has settled
     private var thankForAds = false
@@ -351,12 +345,6 @@ class MainActivity : AppCompatActivity() {
                 analyticsManager.setCurrentScreen(this, "screen_main")
             }
 
-            // asked even when opened with a file, so a new install is told apart from an update
-            whatsNewWaiting =
-                WhatsNew.isDue(this) &&
-                    savedInstanceState == null &&
-                    data == null &&
-                    intent.action == Intent.ACTION_MAIN
         } else {
             crashManager.log("onCreate empty")
 
@@ -960,74 +948,10 @@ class MainActivity : AppCompatActivity() {
         when {
             billingManager.isTrialIntroDue() -> showTrialIntro()
             billingManager.isTrialEndDue() -> showTrialEnd()
-            else -> showWhatsNewIfDue()
         }
-    }
-
-    /**
-     * One screen opens by itself per launch: the consent form, else the trial's, else this one. The
-     * consent flow calls back here once it has settled, and a form it showed was the screen.
-     */
-    private fun showWhatsNewIfDue() {
-        if (
-            !whatsNewWaiting ||
-                billingManager.isTrialScreenPending() ||
-                (::adManager.isInitialized && adManager.isConsentPending)
-        ) {
-            return
-        }
-
-        // a document opened first, or the consent form: the next launch from the icon
-        whatsNewWaiting = false
-        if (documentFragment != null || (::adManager.isInitialized && adManager.askedThisLaunch)) {
-            return
-        }
-
-        showWhatsNew(onRequest = false)
-    }
-
-    /**
-     * Most documents arrive from other apps, and the pages wait for a launch from the icon that may
-     * never come. A bar over the document points at them instead, once per release.
-     */
-    private fun hintWhatsNewIfDue() {
-        if (
-            !documentOpenedExternally ||
-                documentFragment?.isEditing() == true ||
-                trialScreenPending() ||
-                consentBlocksPrompts() ||
-                // the document's own bar, such as a sheet cut short or the offer to reopen it,
-                // came first and matters more; the hint waits for the next document
-                SnackbarHelper.isShowing() ||
-                !WhatsNew.isHintDue(this)
-        ) {
-            return
-        }
-
-        WhatsNew.markHinted(this)
-        analyticsManager.report("whats_new_hint")
-        SnackbarHelper.show(
-            this,
-            R.string.whats_new_hint,
-            R.string.whats_new_hint_see,
-            {
-                analyticsManager.report("whats_new_hint_open")
-                showWhatsNew(onRequest = true)
-            },
-            false,
-            false,
-        )
-    }
-
-    /** Coming back from the pages is not the user opening the app, see [askForReviewIfEarned]. */
-    fun showWhatsNew(onRequest: Boolean) {
-        // over a document onStart does not read the flag, and it would skip a later ask
-        leftForOwnActivity = documentFragment == null
-        startActivity(WhatsNewActivity.intent(this, onRequest))
     }
 
     private fun showTrialIntro() {
-        whatsNewWaiting = false
         val message =
             listOf(
                     R.string.trial_start_body,
@@ -1056,7 +980,6 @@ class MainActivity : AppCompatActivity() {
      * choose, and closes it instead.
      */
     private fun showTrialEnd() {
-        whatsNewWaiting = false
         if (!trialEndReported) {
             trialEndReported = true
 
@@ -1438,7 +1361,6 @@ class MainActivity : AppCompatActivity() {
         // a launch straight into a document gets the trial's screens once it is up
         showTrialScreenIfDue()
 
-        hintWhatsNewIfDue()
 
         if (
             !documentOpenedExternally ||
@@ -1551,7 +1473,6 @@ class MainActivity : AppCompatActivity() {
     private fun askForReviewIfEarned() {
         if (
             reviewRequested ||
-                whatsNewWaiting ||
                 trialScreenPending() ||
                 !ReviewInvitation.isEarned(this)
         ) {

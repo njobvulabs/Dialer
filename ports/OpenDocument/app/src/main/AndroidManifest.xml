@@ -54,11 +54,6 @@
              colours until the next launch.
         -->
         <activity
-            android:name="app.opendocument.droid.ui.activity.WhatsNewActivity"
-            android:exported="false"
-            android:theme="@style/MainTheme" />
-
-        <activity
             android:name="app.opendocument.droid.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"

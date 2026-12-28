@@ -25,7 +25,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,7 +44,6 @@ import com.example.service.AudioPlaybackService
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.SearchIconButton
-import com.example.ui.screens.hid.clipboardText
 import com.example.ui.theme.AppCornerRadius
 import com.example.util.AssistantActions
 import com.example.util.AssistantConversation
@@ -75,9 +76,7 @@ private val QUICK_TILES = listOf(
     AssistantTile("assistant_camera", "Camera", AppIcons.PhotoCamera),
     AssistantTile("screenrecorder", "Screen Rec", AppIcons.FiberManualRecord),
     AssistantTile("data_connection", "Data", AppIcons.SignalCellularAlt),
-    AssistantTile("sms", "SMS", AppIcons.Sms),
-    AssistantTile("contacts", "Contacts", AppIcons.Person),
-    AssistantTile("clipboard", "Snippets", AppIcons.ContentCopy)
+    AssistantTile("sms", "SMS", AppIcons.Sms)
 )
 
 @Composable
@@ -157,25 +156,30 @@ fun AssistantOverlayContent(
     }
 
     var tab by remember { mutableIntStateOf(AssistantPrefs.defaultTab(context)) }
-    var snippets by remember { mutableStateOf(AssistantPrefs.snippets(context)) }
-    LaunchedEffect(tab) {
-        snippets = AssistantPrefs.snippets(context)
+
+    val panelAlpha = AssistantPrefs.panelOpacity(context)
+    val contentColor = if (panelAlpha < 0.85f) {
+        androidx.compose.ui.graphics.Color.White
+    } else {
+        MaterialTheme.colorScheme.onSurface
     }
-    Surface(
-        shape = AppCornerRadius.xl,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
-            alpha = AssistantPrefs.panelOpacity(context)
-        ),
-        tonalElevation = 6.dp,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(2.dp)
+    CompositionLocalProvider(
+        LocalContentColor provides contentColor
     ) {
-        Column(
-            Modifier
+        Surface(
+            shape = AppCornerRadius.xl,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = panelAlpha),
+            contentColor = contentColor,
+            tonalElevation = 6.dp,
+            modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
+                .padding(2.dp)
         ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .imePadding()
+            ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -247,28 +251,24 @@ fun AssistantOverlayContent(
 
             when (tab) {
                 0 -> AssistantQuickTab(
-                    snippets = snippets,
                     onOpenTab = { tab = it }
                 )
                 1 -> AssistantMediaTab()
                 3 -> AssistantSmsTab()
                 else -> AssistantNotesTab(
-                    snippets = snippets,
-                    onSnippetsChanged = { snippets = it },
                     onCollapse = { onExpandedChange(false) }
                 )
             }
         }
     }
+    }
 }
 
 @Composable
 private fun AssistantQuickTab(
-    snippets: List<String>,
     onOpenTab: (Int) -> Unit
 ) {
     val context = LocalContext.current
-    var contacts by remember { mutableStateOf<List<AssistantActions.Contact>>(emptyList()) }
     var showCalculator by remember { mutableStateOf(false) }
     var showCamera by remember { mutableStateOf(false) }
     var showScreenRecorder by remember { mutableStateOf(false) }
@@ -277,7 +277,6 @@ private fun AssistantQuickTab(
 
     LaunchedEffect(Unit) {
         AssistantTorchController.refresh(context)
-        contacts = AssistantActions.contacts(context)
     }
 
     val visibleTiles = QUICK_TILES.filter {
@@ -333,41 +332,6 @@ private fun AssistantQuickTab(
             item { AssistantDataCard() }
         }
 
-        if (AssistantPrefs.actionMode(context, "clipboard") != AssistantPrefs.ACTION_MODE_HIDDEN) {
-            item { SectionLabel("Saved snippets") }
-            item {
-                if (snippets.isEmpty()) {
-                    Text(
-                        "Save clipboard text from the Notes tab to reuse it here.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    AssistantSnippetList(context, snippets.take(5), Modifier.heightIn(max = 180.dp))
-                }
-            }
-        }
-
-        if (AssistantPrefs.actionMode(context, "contacts") != AssistantPrefs.ACTION_MODE_HIDDEN) {
-            item { SectionLabel("Contacts") }
-            val visibleContacts = contacts.filter {
-                (AssistantPrefs.showFavourites(context) && it.favorite) ||
-                    (AssistantPrefs.showRecent(context) && !it.favorite)
-            }
-            if (visibleContacts.isEmpty()) {
-                item {
-                    Text(
-                        "No favourites or recent contacts yet.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else {
-                items(visibleContacts) { contact ->
-                    AssistantContactRow(context, contact)
-                }
-            }
-        }
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
@@ -668,7 +632,7 @@ private fun AssistantSmsTab() {
                                     status.ifBlank { null }
                                 ).joinToString(" · "),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = LocalContentColor.current.copy(alpha = 0.82f)
                             )
                         }
                     }
@@ -686,7 +650,7 @@ private fun AssistantSmsTab() {
                 Text(
                     "$segmentCount segment${if (segmentCount == 1) "" else "s"}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = LocalContentColor.current.copy(alpha = 0.82f)
                 )
             }
             if (templates.isNotEmpty()) {
@@ -702,7 +666,7 @@ private fun AssistantSmsTab() {
                 Text(
                     text = AssistantSms.displayName(contactNames, address),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalContentColor.current.copy(alpha = 0.82f),
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
@@ -761,7 +725,7 @@ private fun AssistantSmsTab() {
                             Text(
                                 conversation.body.ifBlank { "(no text)" },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = LocalContentColor.current.copy(alpha = 0.82f),
                                 maxLines = 1
                             )
                         }
@@ -769,7 +733,7 @@ private fun AssistantSmsTab() {
                             Text(
                                 AssistantSms.formatDate(conversation.date),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = LocalContentColor.current.copy(alpha = 0.82f)
                             )
                             if (conversation.unreadCount > 0) {
                                 Text(
@@ -786,7 +750,7 @@ private fun AssistantSmsTab() {
                         Text(
                             if (refreshing) "Loading messages…" else "No conversations yet.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = LocalContentColor.current.copy(alpha = 0.82f),
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -897,7 +861,7 @@ private fun AssistantMiniRecorderCard() {
                     Text(
                         file.name,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = LocalContentColor.current.copy(alpha = 0.82f),
                         maxLines = 1,
                         modifier = Modifier.weight(1f)
                     )
@@ -990,7 +954,7 @@ private fun AssistantDataCard() {
                 Text(
                     status.detail,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalContentColor.current.copy(alpha = 0.82f),
                     maxLines = 2
                 )
             }
@@ -1028,40 +992,6 @@ private fun readAssistantDataStatus(context: android.content.Context): Assistant
         network = network,
         detail = detail
     )
-}
-
-@Composable
-private fun AssistantSnippetList(
-    context: android.content.Context,
-    snippets: List<String>,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        items(snippets) { snippet ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(AppCornerRadius.md)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .clickable { AssistantActions.copyText(context, snippet) }
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = snippet,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { AssistantActions.copyText(context, snippet) }) {
-                    Icon(AppIcons.ContentCopy, contentDescription = "Copy snippet", modifier = Modifier.size(18.dp))
-                }
-            }
-        }
-    }
 }
 
 private fun formatRecorderTime(ms: Long): String {
@@ -1148,7 +1078,6 @@ private fun AssistantMiniCalculator() {
         }
     }
 }
-
 @Composable
 private fun AssistantAudioCard() {
     val title by AudioEngine.title
@@ -1217,7 +1146,7 @@ private fun AssistantAudioCard() {
                     Text(
                         text = if (active) artist else "Start music from the audio player",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = LocalContentColor.current.copy(alpha = 0.82f),
                         maxLines = 1
                     )
                 }
@@ -1261,7 +1190,7 @@ private fun AssistantAudioCard() {
                     Text(
                         assistantSleepLabel(sleepDeadline, sleepAtEnd, sleepTick),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = LocalContentColor.current.copy(alpha = 0.82f),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1352,7 +1281,7 @@ private fun AssistantAudioCard() {
                         Text(
                             "Up next: no queued tracks",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = LocalContentColor.current.copy(alpha = 0.82f)
                         )
                     } else {
                         Column(modifier = Modifier.weight(1f)) {
@@ -1361,7 +1290,7 @@ private fun AssistantAudioCard() {
                                 Text(
                                     "• $name",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = LocalContentColor.current.copy(alpha = 0.82f),
                                     maxLines = 1
                                 )
                             }
@@ -1407,7 +1336,7 @@ private fun AssistantContactRow(
             Text(
                 contact.number,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalContentColor.current.copy(alpha = 0.82f),
                 maxLines = 1
             )
         }
@@ -1422,8 +1351,6 @@ private fun AssistantContactRow(
 
 @Composable
 private fun AssistantNotesTab(
-    snippets: List<String>,
-    onSnippetsChanged: (List<String>) -> Unit,
     onCollapse: () -> Unit
 ) {
     val context = LocalContext.current
@@ -1478,37 +1405,7 @@ private fun AssistantNotesTab(
             }
         }
 
-        SectionLabel("Clipboard snippets")
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            OutlinedButton(
-                onClick = {
-                    val text = clipboardText(context)
-                    if (text.isNullOrBlank()) {
-                        Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
-                    } else {
-                        AssistantPrefs.addSnippet(context, text)
-                        onSnippetsChanged(AssistantPrefs.snippets(context))
-                    }
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Save clipboard", style = MaterialTheme.typography.labelMedium)
-            }
-            OutlinedButton(
-                onClick = {
-                    AssistantPrefs.clearSnippets(context)
-                    onSnippetsChanged(emptyList())
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Clear", style = MaterialTheme.typography.labelMedium)
-            }
-        }
-        AssistantSnippetList(
-            context = context,
-            snippets = snippets,
-            modifier = Modifier.weight(1f)
-        )
+
     }
 }
 
@@ -1554,7 +1451,7 @@ private fun AssistantActionTile(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalContentColor.current.copy(alpha = 0.82f),
                 maxLines = 1
             )
         }

@@ -91,19 +91,6 @@ class SettingsFragment : Fragment() {
         }
 
         addHeader(R.string.settings_about)
-        addRow(getString(R.string.whats_new)) {
-            report("settings_whats_new")
-            mainActivity.showWhatsNew(onRequest = true)
-        }
-        addRow(getString(R.string.settings_help)) {
-            report("settings_help")
-            open(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE)))
-        }
-        val contact = getString(R.string.support_email)
-        addRow(getString(R.string.action_contact), value = contact) {
-            report("settings_contact")
-            open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contact")))
-        }
         addRow(getString(R.string.settings_version, versionName()), onClick = null)
     }
 
@@ -331,6 +318,5 @@ class SettingsFragment : Fragment() {
     companion object {
         const val FRAGMENT_TAG: String = "settings_fragment"
 
-        private const val WEBSITE = "https://opendocument.app"
     }
 }
