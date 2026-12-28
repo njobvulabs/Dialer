@@ -209,7 +209,6 @@
     <string name="title_activity_about">Tentang NewPipe</string>
     <string name="title_licenses">Lesen Pihak Ketiga</string>
     <string name="copyright" formatted="true">© %1$s oleh %2$s di bawah %3$s</string>
-    <string name="tab_about">Tentang</string>
     <string name="tab_licenses">Lesen</string>
     <string name="app_description">Aplikasi strim yang percuma dan ringan untuk Android.</string>
     <string name="contribution_title">Sumbang</string>

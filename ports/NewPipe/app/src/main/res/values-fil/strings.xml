@@ -121,7 +121,6 @@
     <string name="msg_running">Nagda-dawnload ang NewPipe</string>
     <string name="on">Naka-bukas</string>
     <string name="app_language_title">Wika ng App</string>
-    <string name="tab_about">Tungkol dito</string>
     <string name="restricted_video_no_stream">Ang video na ito ay may paghihigpit sa edad. \nDahil sa mga bagong polisiya ng Youtube, hindi maaring ma-access ng NewPipe ang mga video streams nito, kaya hindi ito maipapalabas.</string>
     <string name="notification_channel_name">Notipikasyon sa NewPipe</string>
     <plurals name="listening">

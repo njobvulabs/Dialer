@@ -18,7 +18,6 @@ import com.whatsgo2.app.ui.home.ProfileInfoViewModel
 import com.whatsgo2.app.ui.home.ProfilePhotoViewModel
 import com.whatsgo2.app.ui.login.LoginViewModel
 import com.whatsgo2.app.ui.settings.SettingsViewModel
-import com.whatsgo2.app.ui.settings.SupportPromptViewModel
 import com.whatsgo2.app.ui.theme.ThemeViewModel
 import com.whatsgo2.app.ui.updates.UpdateViewModel
 import com.whatsgo2.app.ui.updates.UpdatesViewModel
@@ -39,7 +38,6 @@ object AppViewModelFactory : ViewModelProvider.Factory {
             ProfilePhotoViewModel::class.java -> ProfilePhotoViewModel(c.session())
             SettingsViewModel::class.java -> SettingsViewModel(c.settingsRepository, c::session)
             UpdatesViewModel::class.java -> UpdatesViewModel(c.session())
-            SupportPromptViewModel::class.java -> SupportPromptViewModel(app)
             UpdateViewModel::class.java -> UpdateViewModel(app, c.settingsRepository)
             ThemeViewModel::class.java -> ThemeViewModel(c.themePreferences)
             CallViewModel::class.java -> CallViewModel()

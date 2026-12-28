@@ -11,6 +11,8 @@
 - OpenDocument Reader settings: removed **What's new** and **Help and contact** rows/flow (`WhatsNewActivity`/`WhatsNew` wiring removed).
 - mpvEx About: removed **Libraries** and **GitHub** buttons/screen.
 - Floating Assistant: removed **Contacts** and **Clipboard snippets** actions/sections; low panel opacity now forces readable white content text.
+- WhatsGo/WhatsGo2 About: removed website, Telegram, star, support-the-developer, creator/collaborators, and share-crash-log actions; removed support prompt flow.
+- NewPipe: removed **About & FAQ** drawer entry.
 
 ## Version 2026-12-26
 - Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.

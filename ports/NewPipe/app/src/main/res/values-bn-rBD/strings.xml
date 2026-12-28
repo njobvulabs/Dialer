@@ -149,7 +149,6 @@
     <string name="show_search_suggestions_summary">অনুসন্ধানকালীন কী পরামর্শ দেওয়া হবে তা বাছুন</string>
     <string name="show_search_suggestions_title">অনুসন্ধানের পরামর্শ</string>
     <string name="search_showing_result_for">ফলাফল দেখাচ্ছে: %s এর জন্যে</string>
-    <string name="tab_about">পরিচিতি ও প্রশ্নসমূহ</string>
     <string name="title_activity_about">নিউপাইপ ব্যাপারে</string>
     <string name="trending">ট্রেন্ডিং</string>
     <string name="feed_create_new_group_button_title">নতুন</string>

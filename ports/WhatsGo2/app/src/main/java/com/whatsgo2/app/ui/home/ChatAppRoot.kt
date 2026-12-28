@@ -67,7 +67,6 @@ import com.whatsgo2.app.ui.updates.UpdatesScreen
 import com.whatsgo2.app.ui.updates.UpdatesViewModel
 import kotlinx.coroutines.launch
 import com.whatsgo2.app.ui.settings.components.LogoutDialog
-import com.whatsgo2.app.ui.settings.SupportPromptHost
 import com.whatsgo2.app.ui.updates.UpdateDialogs
 import com.whatsgo2.app.ui.updates.UpdateState
 import com.whatsgo2.app.ui.updates.UpdateViewModel
@@ -724,15 +723,6 @@ fun ChatAppRoot(
 
             UpdateDialogs(updateViewModel)
 
-            // The support dialog only counts the time spent with the home screen completely clear.
-            val updateState by updateViewModel.state.collectAsStateWithLifecycle()
-            SupportPromptHost(
-                calm = updateState == UpdateState.Idle && callState == null && historyProgress == null &&
-                    settingsCategory == null && !selectionMode && !searchActive && !menuExpanded &&
-                    !showProfileSettings && !showStatusComposer && !showNewChat && !showChannelActions &&
-                    !showArchived && !showDeleteDialog && !showLogoutDialog && !isLoggingOut &&
-                    profileCardChatId == null && infoChatId == null && photoViewerChatId == null
-            )
 
             ProfileCardOverlay(
                 chat = profileCardChat,

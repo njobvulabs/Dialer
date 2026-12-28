@@ -148,7 +148,6 @@
     <string name="title_activity_about">Despre NewPipe</string>
     <string name="title_licenses">Licențe terță-parte</string>
     <string name="copyright" formatted="true">© %1$s de %2$s sub %3$s</string>
-    <string name="tab_about">Despre și întrebări frecvente</string>
     <string name="tab_licenses">Licențe</string>
     <string name="app_description">Streaming liber și ușor pe Android.</string>
     <string name="view_on_github">Vezi pe GitHub</string>

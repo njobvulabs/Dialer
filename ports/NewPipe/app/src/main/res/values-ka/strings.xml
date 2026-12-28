@@ -597,7 +597,6 @@
     <string name="charset_most_special_characters">ყველაზე განსაკუთრებული პერსონაჟები</string>
     <string name="settings_file_charset_title">დაშვებული სიმბოლოები ფაილის სახელებში</string>
     <string name="settings_file_replacement_character_summary">არასწორი სიმბოლოები ჩანაცვლებულია ამ მნიშვნელობით</string>
-    <string name="tab_about">შესახებ &amp; ხშირად დასმული კითხვები</string>
     <string name="title_licenses">მესამე მხარის ლიცენზიები</string>
     <string name="copyright">© %1$s მიერ %2$s %3$s-ის ქვეშ</string>
     <string name="import_youtube_instructions">YouTube გამოწერების იმპორტი Google takeout-დან: \n \n 1. გადადით ამ URL-ზე: %1$s \n 2. შედით სისტემაში მოთხოვნისას \n 3. დააწკაპუნეთ ღილაკზე \"ყველა მონაცემი შედის\", შემდეგ \"გააუქმეთ ყველა\", შემდეგ აირჩიეთ მხოლოდ \"გამოწერა\" და დააწკაპუნეთ \"OK\" \n 4. დააწკაპუნეთ „შემდეგი ნაბიჯი“ და შემდეგ „ექსპორტის შექმნა“ \n 5. დააწკაპუნეთ ღილაკზე „ჩამოტვირთვა“ მისი გამოჩენის შემდეგ \n 6. დააწკაპუნეთ IMPORT FILE ქვემოთ და აირჩიეთ გადმოწერილი .zip ფაილი \n 7. [თუ .zip-ის შემოტანავერ მოხერხდა] ამოიღეთ</string>

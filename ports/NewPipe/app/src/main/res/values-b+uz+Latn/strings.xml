@@ -198,7 +198,6 @@
     <string name="contribution_title">Hissa qo\'shish</string>
     <string name="app_description">Androidda Libre yengil streaming.</string>
     <string name="tab_licenses">Litsenziyalar</string>
-    <string name="tab_about">Haqida</string>
     <string name="copyright">© %1$s tomonidan %2$s gacha %3$s</string>
     <string name="title_licenses">Uchinchi tomon litsenziyalari</string>
     <string name="title_activity_about">NewPipe haqida</string>

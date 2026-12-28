@@ -24,7 +24,6 @@
     <string name="settings_category_backup_restore_title">Rugsteun en herstel</string>
     <string name="title_activity_about">NewPipe Besonderhede</string>
     <string name="title_licenses">Derdeparty Lisensies</string>
-    <string name="tab_about">Besonderhede &amp; Gereelde Vrae</string>
     <string name="tab_licenses">Lisensies</string>
     <string name="app_description">Libre liggewig streaming op Android.</string>
     <string name="contribution_title">Dra by</string>

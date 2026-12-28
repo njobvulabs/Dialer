@@ -155,7 +155,6 @@
     <string name="title_activity_about">על NewPipe</string>
     <string name="title_licenses">רישיונות צד־שלישי</string>
     <string name="copyright" formatted="true">© %1$s ע״י %2$s תחת %3$s</string>
-    <string name="tab_about">על אודות ושו״ת</string>
     <string name="tab_licenses">רישיונות</string>
     <string name="app_description">הזרמה חופשית וקלילה ב־Android.</string>
     <string name="contribution_title">התנדבות</string>

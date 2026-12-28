@@ -194,7 +194,6 @@
     <string name="charset_letters_and_digits">Betűk és számjegyek</string>
     <string name="charset_most_special_characters">A legtöbb speciális karakter</string>
     <string name="title_activity_about">A NewPipe névjegye</string>
-    <string name="tab_about">Névjegy és GYIK</string>
     <string name="tab_licenses">Licencek</string>
     <string name="app_description">Szabad és könnyed közvetítés Androidon.</string>
     <string name="contribution_title">Közreműködés</string>

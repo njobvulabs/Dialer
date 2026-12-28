@@ -102,7 +102,6 @@
     <string name="contribution_title">സംഭാവന</string>
     <string name="app_description">സൗജന്യമായ, ലഘുവായ സ്ട്രീമിംഗ്, ആൻഡ്രോയിഡിൽ.</string>
     <string name="tab_licenses">ലൈസൻസുകൾ</string>
-    <string name="tab_about">കുറിച്ച്</string>
     <string name="copyright" formatted="true">%3$s ന്റെ കീഴിൽ %2$s ന്റെ ©%1$s</string>
     <string name="title_licenses">തേർഡ്-പാർട്ടി ലൈസൻസുകൾ</string>
     <string name="title_activity_about">ന്യൂപൈപ്പിനെക്കുറിച്ച്</string>

@@ -217,7 +217,6 @@
     <string name="title_activity_about">न्यू पाइपको बारेमा</string>
     <string name="title_licenses">तेस्रो-पक्ष इजाजत पत्र</string>
     <string name="copyright" formatted="true">©%1$s को %2$s द्वारा %3$s अन्तर्गत</string>
-    <string name="tab_about">बारेमा</string>
     <string name="tab_licenses">लाइसेन्सहरु</string>
     <string name="app_description">(Android) एन्ड्रोइडमा निःशुल्क लाइटवेट स्ट्रिमिंग।</string>
     <string name="contribution_title">योगदान</string>

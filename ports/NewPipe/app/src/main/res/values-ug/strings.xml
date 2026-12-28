@@ -2,7 +2,6 @@
 <resources>
     <string name="title_activity_about">NewPipe ھەققىدە:</string>
     <string name="title_licenses">ئۈچىنچى تەرەپ ئىجازەتنامىلىرى</string>
-    <string name="tab_about">ھەققىدە ۋە كۆپ سورىلىدىغان سوئاللار</string>
     <string name="tab_licenses">ئىجازەتنامىلەر</string>
     <string name="app_description">ئاندروئىد سىستېمىسىدا ھەقسىز يېنىك دەرىجىدىكى توردا تارقىتىش.</string>
     <string name="contribution_title">تۆھپە قوشۇش</string>

@@ -199,7 +199,6 @@
     <string name="title_activity_about">เกี่ยวกับ NewPipe</string>
     <string name="title_licenses">ใบอนุญาตบุคคลที่สาม</string>
     <string name="copyright" formatted="true">© %1$s โดย %2$s ภายใต้ %3$s</string>
-    <string name="tab_about">เกี่ยวกับเรา &amp; คำถามที่พบบ่อย</string>
     <string name="tab_licenses">ใบอนุญาต</string>
     <string name="app_description">บริการสตรีมมิ่งแบบเบาและใช้งานง่ายบน Android</string>
     <string name="contribution_title">มีส่วนช่วย</string>

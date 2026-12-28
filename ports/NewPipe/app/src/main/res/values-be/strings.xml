@@ -209,7 +209,6 @@
     <string name="title_activity_about">Пра NewPipe</string>
     <string name="title_licenses">Староннія ліцэнзіі</string>
     <string name="copyright" formatted="true">© %1$s %2$s пад ліцэнзіяй %3$s</string>
-    <string name="tab_about">Аб праграме</string>
     <string name="tab_licenses">Ліцэнзіі</string>
     <string name="app_description">Легкавагавая праграма з адкрытым зыходным кодам для патокавага прайгравання на Android.</string>
     <string name="contribution_title">Дапамога праекту</string>

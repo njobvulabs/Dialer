@@ -2,7 +2,6 @@
 <resources>
     <string name="title_activity_about">Ekran o nama</string>
     <string name="title_licenses">Licence trećih strana</string>
-    <string name="tab_about">O Nama &amp; Ćesto postavljana pitanja</string>
     <string name="tab_licenses">Licence</string>
     <string name="app_description">Libre lako strimanje na Androidu</string>
     <string name="contribution_title">Doprinesi</string>
