@@ -310,13 +310,14 @@ Key files:
 - `ports/OpenDocument/app/build.gradle` - flattened Foss `com.android.library` conversion, Java 17, `compileSdk = 37`, `minSdk = 26`, `ndkVersion = '27.1.12297006'`, `consumerProguardFiles`.
 - `ports/OpenDocument/app/src/main/AndroidManifest.xml` - exported-intent/launcher/catch-all neutralization, explicit `@style/MainTheme`.
 - `ports/OpenDocument/app/src/main/java/app/opendocument/droid/background/CatchAllSetting.kt` - no-op catch-all setting.
+- `ports/OpenDocument/app/src/main/java/app/opendocument/droid/background/OdrFileProvider.kt` - dedicated `androidx.core.content.FileProvider` subclass used as provider `android:name`.
 - `settings.gradle.kts` / `build.gradle.kts` / `gradle/libs.versions.toml` / `app/build.gradle.kts` / `app/proguard-rules.pro` - module wiring, `odr = "7.18.0"`, ODR/Room keep rules.
 - `app/src/main/java/com/example/MainActivity.kt` / `AppCatalog.kt` / `AppArtwork.kt` - explicit host launch, tile, icon.
 
 Port-specific lessons:
 - Flatten `main + src/noAds/java + src/noReview/java` and drop product flavors plus Play/ads/billing/review dependencies; keep `LINKS_ADS=false`, `ADVANCED_EDITING=true`, `ON_PLAY=false`.
 - `WhatsNew.isDue` requires `ACTION_MAIN` with null data; launch explicitly without `ACTION_MAIN`/data to avoid the What's New prompt.
-- Remove `android:supportsRtl="false"` and `network_security_config.xml` to avoid host manifest/resource merger clashes; `FileProvider` authority uses `${applicationId}.provider`.
+- Remove `android:supportsRtl="false"` and `network_security_config.xml` to avoid host manifest/resource merger clashes; `FileProvider` uses dedicated `app.opendocument.droid.background.OdrFileProvider` with `${applicationId}.provider` because manifest merger keys `<provider>` by `android:name` class, not `android:authorities` (distinct authorities alone caused open/create to fail).
 - Keep `CatchAllSetting` disabled; do not add host file handoff or share-sheet VIEW filters.
 - Keep upstream MPL-2.0 license and version `7.18.0` notice in `docs/THIRD_PARTY_NOTICES.md`.
 

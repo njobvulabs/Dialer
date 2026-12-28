@@ -65,7 +65,7 @@
             android:theme="@style/MainTheme" />
 
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name="app.opendocument.droid.background.OdrFileProvider"
             android:authorities="${applicationId}.provider"
             android:exported="false"
             android:grantUriPermissions="true">
