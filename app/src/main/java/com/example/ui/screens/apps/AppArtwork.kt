@@ -30,7 +30,6 @@ object AppArtwork {
         "contacttools" to listOf(c(0xFF0D9488), c(0xFF0F766E)),
         // Apps
         "files" to listOf(c(0xFFF59E0B), c(0xFFD97706)),
-        "texteditor" to listOf(c(0xFF2563EB), c(0xFF1D4ED8)),
         "archivemanager" to listOf(c(0xFF8B5CF6), c(0xFF6D28D9)),
         "web" to listOf(c(0xFF0EA5E9), c(0xFF0369A1)),
         "camera" to listOf(c(0xFF475569), c(0xFF1E293B)),

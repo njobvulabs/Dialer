@@ -145,9 +145,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _lastImageFile = MutableStateFlow(prefs.getString("last_image_file", null))
     val lastImageFile: StateFlow<String?> = _lastImageFile.asStateFlow()
 
-    private val _lastDocFile = MutableStateFlow(prefs.getString("last_doc_file", null))
-    val lastDocFile: StateFlow<String?> = _lastDocFile.asStateFlow()
-
     private val _lastAudioFile = MutableStateFlow(prefs.getString("last_audio_file", null))
     val lastAudioFile: StateFlow<String?> = _lastAudioFile.asStateFlow()
 
@@ -920,12 +917,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_lastImageFile.value == path) return
         _lastImageFile.value = path
         prefs.edit().putString("last_image_file", path).apply()
-    }
-
-    fun setLastDocFile(path: String?) {
-        if (_lastDocFile.value == path) return
-        _lastDocFile.value = path
-        prefs.edit().putString("last_doc_file", path).apply()
     }
 
     fun setLastAudioFile(path: String?) {

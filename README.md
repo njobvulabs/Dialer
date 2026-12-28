@@ -87,11 +87,10 @@ their real icons. Thumbnails are cached (memory plus a bounded disk cache) and c
 under Settings → Appearance & Interface → Media thumbnails. Settings → Maintenance & Data can
 clear the preview cache and shows its size.
 
-Text/code files open in the **Text Editor**, which supports tabs, drafts, encoding/BOM/newline
-preservation, line numbers, find/replace, go-to-line, auto-indent, syntax highlighting, and word
-wrap. Archives open in the **Archive Manager**, which extracts ZIP, TAR, GZ, TGZ, TBZ, and 7z,
-including password-protected ZIP/7z. It can create ZIP/7z archives. RAR is recognised but cannot
-be extracted by the bundled library.
+Supported text/code/document files open in the **OpenDocument Reader** ported app, which renders
+them with its own document viewer. Archives open in the **Archive Manager**, which extracts ZIP,
+TAR, GZ, TGZ, TBZ, and 7z, including password-protected ZIP/7z. It can create ZIP/7z archives.
+RAR is recognised but cannot be extracted by the bundled library.
 
 Every user-facing file delete moves the file to the **Recycle Bin** instead of unlinking it. You
 can restore, delete forever, or empty the bin. Undo appears immediately after a delete. If
@@ -114,7 +113,7 @@ through the shuffled order. Playback continues in a foreground service with a lo
 showing title, artist, album, artwork, position, scrubbing, and ±10 second seek. Audio ducks or
 pauses for focus changes and pauses when headphones are unplugged.
 
-**mpvEx** (vendored mpv-android based player), **NewPipe** (vendored YouTube/streaming client), and **OpenDocument Reader** (vendored OpenDocument.core document viewer/editor) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid. The in-app Document Reader also renders supported Office/OpenDocument/PDF files offline using OpenDocument.core 7.18.0.
+**mpvEx** (vendored mpv-android based player), **NewPipe** (vendored YouTube/streaming client), and **OpenDocument Reader** (vendored OpenDocument.core document viewer) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid. The OpenDocument Reader renders supported document files when launched; the removed in-app Document Viewer does not render them.
 
 The **Video Player** has folder grouping, search, playlists, subtitles, PiP, speed, brightness,
 volume, screen lock, rotation, A-B loop, repeat, sleep timer, and resume position. Playlists are

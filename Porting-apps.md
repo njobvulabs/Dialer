@@ -311,7 +311,7 @@ Key files:
 - `ports/OpenDocument/app/src/main/AndroidManifest.xml` - exported-intent/launcher/catch-all neutralization, explicit `@style/MainTheme`.
 - `ports/OpenDocument/app/src/main/java/app/opendocument/droid/background/CatchAllSetting.kt` - no-op catch-all setting.
 - `ports/OpenDocument/app/src/main/java/app/opendocument/droid/background/OdrFileProvider.kt` - dedicated `androidx.core.content.FileProvider` subclass used as provider `android:name`.
-- `settings.gradle.kts` / `build.gradle.kts` / `gradle/libs.versions.toml` / `app/build.gradle.kts` / `app/proguard-rules.pro` - module wiring, `odr = "7.18.0"`, ODR/Room keep rules.
+- `settings.gradle.kts` / `build.gradle.kts` / `gradle/libs.versions.toml` / `app/build.gradle.kts` / `app/proguard-rules.pro` - module wiring; the vendored `:opendocument` port still resolves its own `odr-core-android` AAR internally (version `7.18.0`), while the host no longer keeps `app.opendocument.core.**` (removed with the host ODR core dependency).
 - `app/src/main/java/com/example/MainActivity.kt` / `AppCatalog.kt` / `AppArtwork.kt` - explicit host launch, tile, icon.
 
 Port-specific lessons:

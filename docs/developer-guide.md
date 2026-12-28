@@ -56,5 +56,4 @@
 - Do not add `BLUETOOTH_SCAN` for Bluetooth Transfer – only `BLUETOOTH_CONNECT` + `BLUETOOTH_ADMIN` are needed.
 - Do not re‑add a bottom dock or the “Show System Tools page” toggle – those were removed permanently.
 - Vendored `:opendocument` needs JDK 17 and NDK `27.1.12297006`; flatten `main + src/noAds/java + src/noReview/java` (no product flavors or Play/ads/billing/review deps), keep `CatchAllSetting` a no-op, and keep the host-managed `Theme.MyApplication*`/network security config free of collisions.
-- `OdrDocumentRenderer` uses `libs.odr` `7.18.0`; keep the `app.opendocument.core.**`, Room, and exception keep rules in `app/proguard-rules.pro`.
 - Bing wallpapers (`util/BingWallpapers.kt`) are network-fetched on demand with bounded JSON/image sizes, a 12-hour throttle, optional Wi-Fi-only guard, and display of Bing's copyright attribution; clearing wallpapers/reset also clears the Bing cache.

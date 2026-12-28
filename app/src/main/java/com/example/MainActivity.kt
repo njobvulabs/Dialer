@@ -58,7 +58,6 @@ import com.example.ui.screens.dialer.InCallScreen
 import com.example.ui.screens.dialer.PhoneMainScreen
 import com.example.ui.screens.deviceinfo.DeviceInfoScreen
 import com.example.ui.screens.gallery.GalleryScreen
-import com.example.ui.screens.files.DocumentReaderDetailView
 import com.example.ui.screens.files.FileManagerScreen
 import com.example.ui.screens.terminal.TerminalScreen
 import com.example.ui.screens.media.AudioPlayerScreen
@@ -82,6 +81,8 @@ import com.example.ui.theme.MyApplicationTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import app.opendocument.droid.background.SupportedDocumentTypes
+import app.opendocument.droid.ui.activity.MainActivity
 import com.example.util.SystemCallHelper
 import com.example.util.AssistantActions
 import com.example.util.TempCleanup
@@ -378,7 +379,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     // would be stale. Empty -> the viewer shows the single activeImageFile.
     var activeImagePlaylist by remember { mutableStateOf<List<java.io.File>>(emptyList()) }
     var activeImageIndex by remember { mutableIntStateOf(0) }
-    var activeDocFile by remember { mutableStateOf(restoredFile(viewModel.lastDocFile.value)) }
     var activeAudioFile by remember { mutableStateOf(restoredFile(viewModel.lastAudioFile.value)) }
     // Streamed (Samba) video has no local File; it is played from the localhost proxy URL.
     var activeStreamVideoUrl by remember { mutableStateOf<String?>(null) }
@@ -390,7 +390,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "documents", "ppsspp", "linuxvm", "j2me",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -439,7 +439,6 @@ fun MainAppContent(viewModel: MainViewModel) {
         browserInitialUrl = null
         isBrowserFullscreen = false
         galleryViewerOpen = false
-        activeDocFile = null
         activeVideoFile = null
         activeVideoPlaylist = emptyList()
         activeStreamVideoUrl?.let { com.example.util.SambaMediaStream.stop() }
@@ -450,11 +449,6 @@ fun MainAppContent(viewModel: MainViewModel) {
         activeAudioFile = null
         immersiveAppId = null
         mainScreen = 0
-    }
-
-    fun closeDocViewer() {
-        activeDocFile = null
-        if (immersiveAppId == null) immersiveAppId = "files"
     }
 
     fun showHidOverlay() {
@@ -499,7 +493,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     // OCR "Take Photo" routes through the in-app camera, then returns here.
     var ocrCaptureRequested by remember { mutableStateOf(false) }
     var ocrPendingFile by remember { mutableStateOf<java.io.File?>(null) }
-    var textEditorPendingFile by remember { mutableStateOf<java.io.File?>(null) }
     var archivePendingFiles by remember { mutableStateOf<List<java.io.File>>(emptyList()) }
     var scanPdfCaptureRequested by remember { mutableStateOf(false) }
 
@@ -526,7 +519,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     SideEffect { viewModel.setLastAppId(immersiveReturnId ?: immersiveAppId) }
     SideEffect { viewModel.setLastVideoFile(activeVideoFile?.absolutePath) }
     SideEffect { viewModel.setLastImageFile(activeImageFile?.absolutePath) }
-    SideEffect { viewModel.setLastDocFile(activeDocFile?.absolutePath) }
     SideEffect { viewModel.setLastAudioFile(activeAudioFile?.absolutePath) }
 
     // Automatic global full-screen immersive mode. Video, Camera and Bible were
@@ -546,7 +538,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     // never in this list; only its full-screen photo viewer escapes the Scaffold
     // inset, via edgeToEdgeImmersive in the immersive branch below.
     val shouldBeImmersive = activeCallState.hasActiveCall ||
-            activeDocFile != null ||
             activeVideoFile != null ||
             activeStreamVideoUrl != null ||
             immersiveAppId in listOf("web", "browserdownloads") ||
@@ -566,7 +557,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     val shadeAllowed = launcherQuickShadeEnabled &&
             !activeCallState.hasActiveCall &&
             activeImageFile == null &&
-            activeDocFile == null &&
             activeVideoFile == null &&
             activeStreamVideoUrl == null &&
             !showStorageAccessDialog &&
@@ -678,6 +668,20 @@ fun MainAppContent(viewModel: MainViewModel) {
         }
     }
 
+    fun openInOdrApp(file: File) {
+        val uri = runCatching {
+            androidx.core.content.FileProvider.getUriForFile(
+                context, "${context.packageName}.fileprovider", file
+            )
+        }.getOrNull() ?: return
+        val intent = Intent(context, MainActivity::class.java).apply {
+            setData(uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+
     // Last-resort handler for file types with no in-app viewer (archives, .bin,
     // unknown binaries). A FileProvider URI is mandatory: the receiving app is a
     // separate process, so a raw file:// URI would throw FileUriExposedException.
@@ -709,7 +713,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     val imageExts = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "heic", "heif")
     val videoExts = setOf("mp4", "mkv", "webm", "avi", "3gp", "mov", "flv", "ts", "m4v")
     val audioExts = setOf("mp3", "wav", "ogg", "m4a", "flac", "opus", "wma", "aac", "amr", "mid")
-    val docExts = setOf("pdf", "txt", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "rtf", "epub", "json", "md", "xml", "html", "log", "kt", "java", "srt", "vtt", "odt", "ods", "odp")
 
     // Folder playlist. Opening a video from the File Manager handed the
     // player a single file, and the player's Playlist button is gated on a list of
@@ -743,14 +746,8 @@ fun MainAppContent(viewModel: MainViewModel) {
             activeAudioFile = file
             immersiveAppId = "audio"
             toolReturnToFiles = fromFiles
-        } else if (ext == "txt" || ext == "md" || ext == "xml" || ext == "css" || ext == "js" || ext == "html" || ext == "htm") {
-            val fromFiles = immersiveAppId == "files"
-            if (!fromFiles && immersiveAppId != null && immersiveAppId != "texteditor") immersiveReturnId = immersiveAppId
-            textEditorPendingFile = file
-            toolReturnToFiles = fromFiles
-            immersiveAppId = "texteditor"
-        } else if (ext in docExts) {
-            activeDocFile = file
+        } else if (SupportedDocumentTypes.isSupported(mimeType, file.name)) {
+            openInOdrApp(file)
         } else if (ext == "apk") {
             installApk(file)
         } else {
@@ -883,12 +880,6 @@ fun MainAppContent(viewModel: MainViewModel) {
             pagerFiles = activeImagePlaylist.ifEmpty { null },
             pagerInitialIndex = activeImageIndex
         )
-    } else if (activeDocFile != null) {
-        BackHandler { closeDocViewer() }
-        DocumentReaderDetailView(
-            file = activeDocFile!!,
-            onClose = ::closeDocViewer
-        )
     } else if (activeVideoFile != null) {
         VideoPlayerScreen(
             videoFile = activeVideoFile!!,
@@ -983,11 +974,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             ocrPendingFile = file
                             toolReturnToFiles = true
                             immersiveAppId = "ocr"
-                        },
-                        onOpenTextEditor = { file ->
-                            textEditorPendingFile = file
-                            toolReturnToFiles = true
-                            immersiveAppId = "texteditor"
                         },
                         onOpenArchiveManager = { files ->
                             archivePendingFiles = files
@@ -1129,15 +1115,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             editorImageFile = null
                             editorImageUri = null
                             editorImageName = null
-                            closeImmersive()
-                        }
-                    )
-                    "texteditor" -> com.example.ui.screens.texteditor.TextEditorScreen(
-                        viewModel = viewModel,
-                        pendingFile = textEditorPendingFile,
-                        onPendingConsumed = { textEditorPendingFile = null },
-                        onClose = {
-                            textEditorPendingFile = null
                             closeImmersive()
                         }
                     )

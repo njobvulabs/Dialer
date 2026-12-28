@@ -2,7 +2,7 @@
 ## Privacy and permissions
 
 Share buttons/actions were removed from File Manager, recorder, backup, OCR, Terminal, Contacts,
-Call History, Text Editor, Gallery, Downloads, browser menus, Wi-Fi Transfer, and Screen
+Call History, Gallery, Downloads, browser menus, Wi-Fi Transfer, and Screen
 Recorder. Deliberate non-Share actions remain: SMS `ACTION_SENDTO`, File Manager **Send via
 Bluetooth**, and Wi-Fi Transfer/Samba **share folder** / **Share name** wording.
 
