@@ -2,7 +2,8 @@
 
 ## Version 2026-12-26 (this release)
 - Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.
-- Synced WhatsGo/WhatsGo2 ports from upstream WhatsGo source (push disabled in NJ-Dialer: `PushSetup.supported=false`, no GMS/FCM wiring). Rebuilt `engine.aar` with upstream `tools/build_engine.sh` + meowcaller (`whatsgo` branch); `:whatsgo2` compileOnly-uses `:whatsgo`'s AAR to avoid duplicate `go.Seq`/`go.engine.gojni` packaging. Fixed host-launch crash by resolving the container via `WhatsGoBootstrap.container(Application)` in `ViewModelFactory` (no host-app cast).
+- Synced WhatsGo/WhatsGo2 ports from upstream WhatsGo source (push disabled in NJ-Dialer: `PushSetup.supported=false`, no GMS/FCM wiring). Rebuilt `engine.aar` with upstream `tools/build_engine.sh` + meowcaller (`whatsgo` branch); `:whatsgo2` compileOnly-uses `:whatsgo`'s AAR to avoid duplicate `go.Seq`/`go.engine.gojni` packaging (both AARs have identical Java bindings and differ only in `libgojni.so`). Fixed host-launch crash by resolving the container via `WhatsGoBootstrap.container(Application)` in `ViewModelFactory` (no host-app cast).
+- Restored WhatsGo2 isolation strings clobbered by upstream sync (`whatsgo2.db*`, `whatsgo2_messages.db`, `whatsgo2_settings`, `whatsgo2_exit_bubble/sync/profile_edits`, `whatsgo2_push*`, `whatsgo2:push`/`whatsgo2:notification`, `whatsgo2://call/...`) so WhatsGo2 no longer points at WhatsGo1's engine DB/prefs/markers.
 
 ## Version 2026-12-23
 - Browser desktop mode is off by default (`desktop_mode` pref defaults to `false`; can still be toggled on and persists).

@@ -287,7 +287,7 @@ class ChatSession(
     private val connected = AtomicBoolean(false)
     private var presenceJob: kotlinx.coroutines.Job? = null
     private val appForeground = AtomicBoolean(false)
-    private val prefs = appContext.getSharedPreferences("whatsgo_sync", Context.MODE_PRIVATE)
+    private val prefs = appContext.getSharedPreferences("whatsgo2_sync", Context.MODE_PRIVATE)
     private val settingsRepo = SettingsRepository(appContext)
 
     /** Chats and statuses read while read receipts were off, whose senders have not been told. */
@@ -1730,7 +1730,7 @@ class ChatSession(
                 },
                 "sync preferences" to { check(prefs.edit().clear().commit()) },
                 "profile preferences" to {
-                    check(appContext.getSharedPreferences("whatsgo_profile_edits", Context.MODE_PRIVATE).edit().clear().commit())
+                    check(appContext.getSharedPreferences("whatsgo2_profile_edits", Context.MODE_PRIVATE).edit().clear().commit())
                 },
                 "settings" to { settingsRepo.clearAll() },
                 "push registration" to { PushSetup.forget(appContext) },

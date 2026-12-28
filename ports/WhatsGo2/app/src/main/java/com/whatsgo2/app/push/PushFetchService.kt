@@ -24,7 +24,7 @@ internal object PushFetch {
     @Synchronized
     fun holdAwake(context: Context) {
         val lock = wakeLock ?: context.getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "whatsgo:push")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "whatsgo2:push")
             .also { wakeLock = it }
         lock.acquire(WAKE_LOCK_MILLIS)
     }

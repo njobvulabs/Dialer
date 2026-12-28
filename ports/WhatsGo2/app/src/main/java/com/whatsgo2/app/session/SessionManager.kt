@@ -41,7 +41,7 @@ class SessionManager(private val context: Context, private val container: AppCon
 
     fun get(): ChatSession = current ?: synchronized(this) {
         current ?: run { finishPendingWipe(context) }.let { ChatSession(
-            File(context.filesDir, "whatsgo.db").absolutePath,
+            File(context.filesDir, "whatsgo2.db").absolutePath,
             context,
             container.httpClient,
             this::invalidate

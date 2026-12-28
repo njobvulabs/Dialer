@@ -16,7 +16,7 @@ private const val JOB_ID = 4102
 private const val FIRST_DELAY_MILLIS = 4_000L
 private const val BACKOFF_MILLIS = 10_000L
 private const val MAX_ATTEMPTS = 5
-private const val PREFS = "whatsgo_push_retry"
+private const val PREFS = "whatsgo2_push_retry"
 private const val ATTEMPTS = "attempts"
 
 internal object PushRetry {

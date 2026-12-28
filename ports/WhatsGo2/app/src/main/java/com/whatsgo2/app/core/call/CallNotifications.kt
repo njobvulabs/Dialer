@@ -214,7 +214,7 @@ object CallNotifications {
 
     private fun servicePi(ctx: Context, action: String, code: Int, callId: String?): PendingIntent {
         val i = Intent(ctx, CallService::class.java).setAction(action)
-            .setData(Uri.parse("whatsgo://call/${Uri.encode(callId ?: "")}/$code"))
+            .setData(Uri.parse("whatsgo2://call/${Uri.encode(callId ?: "")}/$code"))
             .putExtra(EXTRA_CALL_ID, callId)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return if (Build.VERSION.SDK_INT >= 26) PendingIntent.getForegroundService(ctx, code, i, flags)

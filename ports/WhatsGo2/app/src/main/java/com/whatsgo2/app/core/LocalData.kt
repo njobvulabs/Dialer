@@ -3,8 +3,8 @@ package com.whatsgo2.app.core
 import android.content.Context
 import java.io.File
 
-private val ENGINE_FILES = listOf("whatsgo.db", "whatsgo.db-shm", "whatsgo.db-wal")
-private val DATA_DIRS = listOf("whatsgo.db-history", "media", "stickers", "status_media", "avatars", "avatars_full", "wallpapers")
+private val ENGINE_FILES = listOf("whatsgo2.db", "whatsgo2.db-shm", "whatsgo2.db-wal")
+private val DATA_DIRS = listOf("whatsgo2.db-history", "media", "stickers", "status_media", "avatars", "avatars_full", "wallpapers")
 
 private fun pendingMarker(context: Context) = File(context.filesDir, "wipe_pending")
 

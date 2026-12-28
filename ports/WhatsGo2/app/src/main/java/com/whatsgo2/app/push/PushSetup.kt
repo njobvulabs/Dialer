@@ -46,7 +46,7 @@ object PushSetup {
         if (!supported) return
         if (isEnabled(app)) { PushLog.write(app, "push for calls: already on"); return }
         if (enabling.get()) { PushLog.write(app, "push for calls: setup already running"); return }
-        val auto = app.getSharedPreferences("whatsgo_push_auto", Context.MODE_PRIVATE)
+        val auto = app.getSharedPreferences("whatsgo2_push_auto", Context.MODE_PRIVATE)
         if (!userAction && auto.getBoolean("tried", false)) { PushLog.write(app, "push for calls: skipped, tried before"); return }
         if (!getSession(app).isLoggedIn()) { PushLog.write(app, "push for calls: not linked yet"); return }
         auto.edit().putBoolean("tried", true).apply()
@@ -71,7 +71,7 @@ object PushSetup {
                 PushLog.write(app, "push turned on")
             }
             .onFailure {
-                app.getSharedPreferences("whatsgo_push_auto", Context.MODE_PRIVATE).edit().remove("tried").apply()
+                app.getSharedPreferences("whatsgo2_push_auto", Context.MODE_PRIVATE).edit().remove("tried").apply()
                 PushLog.write(app, "push setup failed: ${it.message}")
                 withContext(Dispatchers.Main) {
                     Toast.makeText(app, R.string.push_setup_failed, Toast.LENGTH_LONG).show()

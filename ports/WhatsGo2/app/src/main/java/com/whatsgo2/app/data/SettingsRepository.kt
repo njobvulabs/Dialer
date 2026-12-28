@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 val Context.appSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "whatsgo_settings"
+    name = "whatsgo2_settings"
 )
 
 class SettingsRepository(private val context: Context) {

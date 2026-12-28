@@ -40,7 +40,7 @@ class NotificationActionService : Service() {
         }
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         val wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "whatsgo:notification")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "whatsgo2:notification")
             .apply { acquire(WAKE_LOCK_MILLIS) }
         MessageNotifications.cancel(this, chat)
         running++
