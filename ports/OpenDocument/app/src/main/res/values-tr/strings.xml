@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Neler yapabilirsiniz</string>
     <string name="landing_pagination_title">Sayfa kenarlıklarını göster</string>
     <string name="landing_pagination_body">Ekranı tamamen doldurmak yerine yazdırılmış bir sayfanın yan boşluklarını korur.</string>
-    <string name="landing_catch_all_title">Her dosyayı açmayı öner</string>
-    <string name="landing_sponsor">GitHub\'da bize destek olun</string>
-    <string name="landing_recent_removed">Son kullanılanlardan kaldırıldı</string>
+    <string name="landing_catch_all_title">Her dosyayı açmayı öner</string>    <string name="landing_recent_removed">Son kullanılanlardan kaldırıldı</string>
     <string name="landing_undo">Geri al</string>
     <string name="landing_open_file">Dosya aç</string>
     <string name="landing_new_document">Yeni belge</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Teşekkürler! Tüm Pro araçlarını kullanmak için düzenleme modundan çıkın.</string>
     <string name="pass_restored">Satın alımınız geri yüklendi. Pro özellikleri açık.</string>
     <string name="pass_restored_editing">Satın alımınız geri yüklendi. Tüm Pro araçlarını kullanmak için düzenleme modundan çıkın.</string>
-    <string name="pass_on_editing">Pro özellikleri açık. Tüm Pro araçlarını kullanmak için düzenleme modundan çıkın.</string>
-    <string name="menu_support">Uygulamaya destek olun</string>
-    <string name="trial_start_title">7 gün ücretsiz Pro</string>
+    <string name="pass_on_editing">Pro özellikleri açık. Tüm Pro araçlarını kullanmak için düzenleme modundan çıkın.</string>    <string name="trial_start_title">7 gün ücretsiz Pro</string>
     <string name="trial_start_body">7 gün boyunca tüm düzenleme araçları ve reklamsız kullanım. Ödeme yok, kayıt yok.</string>
     <string name="trial_start_after">Sonrasında da uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
     <string name="trial_privacy">Okuduklarınız ve düzenledikleriniz izlenmez. Belgeleriniz cihazınızdan asla çıkmaz.</string>
     <string name="trial_got_it">Anladım</string>
-    <string name="trial_row">Ücretsiz Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d gün kaldı</item>
-        <item quantity="other">%d gün kaldı</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Ücretsiz Pro: %d gün kaldı</item>
         <item quantity="other">Ücretsiz Pro: %d gün kaldı</item>

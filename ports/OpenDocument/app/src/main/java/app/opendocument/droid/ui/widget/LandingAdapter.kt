@@ -31,8 +31,6 @@ class LandingAdapter(private val listener: Listener) :
 
         fun onDocumentHeld(document: LandingItem.Document, anchor: View)
 
-        fun onActionClicked(action: Int)
-
         fun onOpenClicked()
     }
 
@@ -44,7 +42,6 @@ class LandingAdapter(private val listener: Listener) :
             is LandingItem.New,
             is LandingItem.Document -> TYPE_TILE
             LandingItem.RowEnd -> TYPE_ROW_END
-            is LandingItem.Action -> TYPE_ACTION
             LandingItem.Intro -> TYPE_INTRO
             LandingItem.NoMatch -> TYPE_NO_MATCH
         }
@@ -60,8 +57,7 @@ class LandingAdapter(private val listener: Listener) :
             when (viewType) {
                 TYPE_TILE -> R.layout.item_landing_tile
                 TYPE_INTRO -> R.layout.item_landing_intro
-                TYPE_NO_MATCH -> R.layout.item_landing_no_match
-                else -> R.layout.item_landing_row
+                else -> R.layout.item_landing_no_match
             }
 
         return ViewHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false))
@@ -71,13 +67,6 @@ class LandingAdapter(private val listener: Listener) :
         when (val item = getItem(position)) {
             is LandingItem.New -> bindNew(holder, item)
             is LandingItem.Document -> bindDocument(holder, item)
-            is LandingItem.Action -> {
-                holder.icon.setImageResource(item.icon)
-                holder.title.setText(item.label)
-                holder.subtitle.text = item.trailing
-                holder.subtitle.visibility = if (item.trailing == null) View.GONE else View.VISIBLE
-                holder.itemView.setOnClickListener { listener.onActionClicked(item.action) }
-            }
             LandingItem.Intro,
             LandingItem.NoMatch ->
                 holder.itemView.findViewById<View>(R.id.landing_open)?.setOnClickListener {
@@ -162,9 +151,6 @@ class LandingAdapter(private val listener: Listener) :
     }
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val icon: ImageView by lazy { view.findViewById(R.id.landing_row_icon) }
-        val title: TextView by lazy { view.findViewById(R.id.landing_row_title) }
-        val subtitle: TextView by lazy { view.findViewById(R.id.landing_row_subtitle) }
         val picture: ImageView by lazy {
             view.findViewById<ImageView>(R.id.landing_tile_picture).apply { clipToOutline = true }
         }
@@ -230,7 +216,6 @@ class LandingAdapter(private val listener: Listener) :
     private companion object {
         const val TYPE_TILE = 0
         const val TYPE_ROW_END = 1
-        const val TYPE_ACTION = 2
         const val TYPE_INTRO = 3
         const val TYPE_NO_MATCH = 4
 

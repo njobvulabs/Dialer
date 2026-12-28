@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Що можна робити</string>
     <string name="landing_pagination_title">Показувати межі сторінки</string>
     <string name="landing_pagination_body">Зберігати бічні поля друкованої сторінки замість заповнення всього екрана.</string>
-    <string name="landing_catch_all_title">Пропонувати відкрити будь-який файл</string>
-    <string name="landing_sponsor">Підтримайте нас на GitHub</string>
-    <string name="landing_recent_removed">Видалено з нещодавніх</string>
+    <string name="landing_catch_all_title">Пропонувати відкрити будь-який файл</string>    <string name="landing_recent_removed">Видалено з нещодавніх</string>
     <string name="landing_undo">Скасувати</string>
     <string name="landing_open_file">Відкрити файл</string>
     <string name="landing_new_document">Новий документ</string>
@@ -249,20 +247,11 @@
     <string name="pass_unlocked_editing">Дякуємо! Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.</string>
     <string name="pass_restored">Вашу покупку відновлено. Функції Pro увімкнено.</string>
     <string name="pass_restored_editing">Вашу покупку відновлено. Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.</string>
-    <string name="pass_on_editing">Функції Pro увімкнено. Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.</string>
-    <string name="menu_support">Підтримати застосунок</string>
-    <string name="trial_start_title">7 днів Pro безкоштовно</string>
+    <string name="pass_on_editing">Функції Pro увімкнено. Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.</string>    <string name="trial_start_title">7 днів Pro безкоштовно</string>
     <string name="trial_start_body">Усі інструменти редагування й жодної реклами протягом 7 днів. Без оплати й без реєстрації.</string>
     <string name="trial_start_after">Після цього застосунок залишається безкоштовним. Його розробку оплачують реклама або покупка.</string>
     <string name="trial_privacy">Те, що ви читаєте й редагуєте, не відстежується. Ваші документи ніколи не залишають ваш пристрій.</string>
     <string name="trial_got_it">Зрозуміло</string>
-    <string name="trial_row">Pro безкоштовно</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Залишився %d день</item>
-        <item quantity="few">Залишилося %d дні</item>
-        <item quantity="many">Залишилося %d днів</item>
-        <item quantity="other">Залишилося %d дня</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro безкоштовно: ще %d день</item>
         <item quantity="few">Pro безкоштовно: ще %d дні</item>

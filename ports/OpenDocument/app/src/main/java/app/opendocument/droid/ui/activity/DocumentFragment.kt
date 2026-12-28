@@ -1416,23 +1416,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     checked = PageByPageSetting.isEnabled(context, document.file.mimeType),
                 )
 
-        // lite's pass and foss's sponsors; pro has paid. during the trial it is one label that
-        // counts the days left, as on ios
-        val mainActivity = requireActivity() as MainActivity
-        val trialDays = mainActivity.trialDaysLeft()
-        val support =
-            if (!mainActivity.offersSupport()) null
-            else
-                DocumentActions.Action(
-                    DocumentActions.ACTION_SUPPORT,
-                    if (trialDays != null) R.string.trial_row else R.string.menu_support,
-                    R.drawable.ic_favorite,
-                    text =
-                        trialDays?.let {
-                            resources.getQuantityString(R.plurals.trial_counter, it, it)
-                        },
-                )
-
         val menu =
             DocumentActions.Menu(
                 file =
@@ -1492,7 +1475,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         pageByPage,
                         keepLight,
                     ),
-                support = support,
                 textScale = pageView?.textScale,
             )
         offeredTextScale = menu.textScale != null

@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Возможности</string>
     <string name="landing_pagination_title">Показывать границы страниц</string>
     <string name="landing_pagination_body">Оставлять боковые поля печатной страницы, а не заполнять весь экран.</string>
-    <string name="landing_catch_all_title">Предлагать открывать любые файлы</string>
-    <string name="landing_sponsor">Поддержите нас на GitHub</string>
-    <string name="landing_recent_removed">Удалено из недавних</string>
+    <string name="landing_catch_all_title">Предлагать открывать любые файлы</string>    <string name="landing_recent_removed">Удалено из недавних</string>
     <string name="landing_undo">Отменить</string>
     <string name="landing_open_file">Открыть файл</string>
     <string name="landing_new_document">Новый документ</string>
@@ -249,20 +247,11 @@
     <string name="pass_unlocked_editing">Спасибо! Выйдите из режима редактирования, чтобы пользоваться всеми инструментами Pro.</string>
     <string name="pass_restored">Ваша покупка восстановлена. Функции Pro включены.</string>
     <string name="pass_restored_editing">Ваша покупка восстановлена. Выйдите из режима редактирования, чтобы пользоваться всеми инструментами Pro.</string>
-    <string name="pass_on_editing">Функции Pro включены. Выйдите из режима редактирования, чтобы пользоваться всеми инструментами Pro.</string>
-    <string name="menu_support">Поддержать приложение</string>
-    <string name="trial_start_title">7 дней Pro бесплатно</string>
+    <string name="pass_on_editing">Функции Pro включены. Выйдите из режима редактирования, чтобы пользоваться всеми инструментами Pro.</string>    <string name="trial_start_title">7 дней Pro бесплатно</string>
     <string name="trial_start_body">Все инструменты редактирования и никакой рекламы в течение 7 дней. Без оплаты и без регистрации.</string>
     <string name="trial_start_after">Затем приложение останется бесплатным. Его разработку оплачивают реклама или покупка.</string>
     <string name="trial_privacy">То, что вы читаете и редактируете, не отслеживается. Ваши документы никогда не покидают устройство.</string>
     <string name="trial_got_it">Понятно</string>
-    <string name="trial_row">Pro бесплатно</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Остался %d день</item>
-        <item quantity="few">Осталось %d дня</item>
-        <item quantity="many">Осталось %d дней</item>
-        <item quantity="other">Осталось %d дня</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro бесплатно: ещё %d день</item>
         <item quantity="few">Pro бесплатно: ещё %d дня</item>

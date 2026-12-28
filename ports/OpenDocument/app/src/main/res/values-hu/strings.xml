@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Mire használhatja</string>
     <string name="landing_pagination_title">Oldalszegélyek megjelenítése</string>
     <string name="landing_pagination_body">A nyomtatott oldal oldalsó margóinak megtartása a képernyő kitöltése helyett.</string>
-    <string name="landing_catch_all_title">Megnyitás felajánlása minden fájlhoz</string>
-    <string name="landing_sponsor">Támogasson minket a GitHubon</string>
-    <string name="landing_recent_removed">Eltávolítva a legutóbbiak közül</string>
+    <string name="landing_catch_all_title">Megnyitás felajánlása minden fájlhoz</string>    <string name="landing_recent_removed">Eltávolítva a legutóbbiak közül</string>
     <string name="landing_undo">Visszavonás</string>
     <string name="landing_open_file">Fájl megnyitása</string>
     <string name="landing_new_document">Új dokumentum</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Köszönjük! Lépjen ki a szerkesztési módból, hogy minden Pro eszközt használhasson.</string>
     <string name="pass_restored">A vásárlás visszaállítva. A Pro funkciók elérhetők.</string>
     <string name="pass_restored_editing">A vásárlás visszaállítva. Lépjen ki a szerkesztési módból, hogy minden Pro eszközt használhasson.</string>
-    <string name="pass_on_editing">A Pro funkciók elérhetők. Lépjen ki a szerkesztési módból, hogy minden Pro eszközt használhasson.</string>
-    <string name="menu_support">Az alkalmazás támogatása</string>
-    <string name="trial_start_title">7 nap Pro, ingyen</string>
+    <string name="pass_on_editing">A Pro funkciók elérhetők. Lépjen ki a szerkesztési módból, hogy minden Pro eszközt használhasson.</string>    <string name="trial_start_title">7 nap Pro, ingyen</string>
     <string name="trial_start_body">Minden szerkesztőeszköz, hirdetések nélkül, 7 napig. Nincs fizetés, nincs regisztráció.</string>
     <string name="trial_start_after">Ezután az alkalmazás ingyenes marad. A fejlesztését hirdetések vagy egy vásárlás fedezik.</string>
     <string name="trial_privacy">Nem követjük, mit olvas és szerkeszt. A dokumentumai sosem hagyják el az eszközt.</string>
     <string name="trial_got_it">Értem</string>
-    <string name="trial_row">Ingyenes Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Még %d nap van hátra</item>
-        <item quantity="other">Még %d nap van hátra</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Ingyenes Pro: még %d nap</item>
         <item quantity="other">Ingyenes Pro: még %d nap</item>

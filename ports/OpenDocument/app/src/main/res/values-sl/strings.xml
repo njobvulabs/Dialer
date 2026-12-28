@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Kaj lahko počnete</string>
     <string name="landing_pagination_title">Pokaži robove strani</string>
     <string name="landing_pagination_body">Ohrani stranske robove natisnjene strani, namesto da vsebina zapolni zaslon.</string>
-    <string name="landing_catch_all_title">Ponudi odpiranje vseh datotek</string>
-    <string name="landing_sponsor">Podprite nas na GitHubu</string>
-    <string name="landing_recent_removed">Odstranjeno iz nedavnih</string>
+    <string name="landing_catch_all_title">Ponudi odpiranje vseh datotek</string>    <string name="landing_recent_removed">Odstranjeno iz nedavnih</string>
     <string name="landing_undo">Razveljavi</string>
     <string name="landing_open_file">Odpri datoteko</string>
     <string name="landing_new_document">Nov dokument</string>
@@ -249,20 +247,11 @@
     <string name="pass_unlocked_editing">Hvala! Zapustite način urejanja, da boste lahko uporabljali vsa orodja Pro.</string>
     <string name="pass_restored">Vaš nakup je obnovljen. Funkcije Pro so vklopljene.</string>
     <string name="pass_restored_editing">Vaš nakup je obnovljen. Zapustite način urejanja, da boste lahko uporabljali vsa orodja Pro.</string>
-    <string name="pass_on_editing">Funkcije Pro so vklopljene. Zapustite način urejanja, da boste lahko uporabljali vsa orodja Pro.</string>
-    <string name="menu_support">Podprite aplikacijo</string>
-    <string name="trial_start_title">7 dni različice Pro brezplačno</string>
+    <string name="pass_on_editing">Funkcije Pro so vklopljene. Zapustite način urejanja, da boste lahko uporabljali vsa orodja Pro.</string>    <string name="trial_start_title">7 dni različice Pro brezplačno</string>
     <string name="trial_start_body">7 dni vsa orodja za urejanje in brez oglasov. Brez plačila, brez registracije.</string>
     <string name="trial_start_after">Nato aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
     <string name="trial_privacy">Temu, kar berete in urejate, se ne sledi. Vaši dokumenti nikoli ne zapustijo naprave.</string>
     <string name="trial_got_it">Razumem</string>
-    <string name="trial_row">Pro brezplačno</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Še %d dan</item>
-        <item quantity="two">Še %d dneva</item>
-        <item quantity="few">Še %d dni</item>
-        <item quantity="other">Še %d dni</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro brezplačno: še %d dan</item>
         <item quantity="two">Pro brezplačno: še %d dneva</item>

@@ -34,12 +34,6 @@ object Features {
     @Volatile internal var adsOff = false
 
     /**
-     * Whether asking for support stands out, in the reader and high on the landing screen: lite
-     * sells the pass, and foss has nothing but the sponsors. Pro was bought already.
-     */
-    val promotesSupport = withAds || !onPlay
-
-    /**
      * Whether this build opens the edit mode for [kind], which the core decided. Every edition
      * opens every kind it can: what lite does not sell is the individual tool, which carries pro's
      * badge in the strip, and one of each kind is free so that the mode is worth opening.

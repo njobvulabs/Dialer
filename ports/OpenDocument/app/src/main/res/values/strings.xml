@@ -86,9 +86,7 @@
     <string name="landing_section_intro">What you can do</string>
     <string name="landing_pagination_title">Show page borders</string>
     <string name="landing_pagination_body">Keep the side margins of a printed page instead of filling the screen.</string>
-    <string name="landing_catch_all_title">Offer to open any file</string>
-    <string name="landing_sponsor">Support us on GitHub</string>
-    <string name="landing_recent_removed">Removed from recent</string>
+    <string name="landing_catch_all_title">Offer to open any file</string>    <string name="landing_recent_removed">Removed from recent</string>
     <string name="landing_undo">Undo</string>
     <string name="landing_open_file">Open a file</string>
     <!-- the home screen: the first tile, the search over the documents' names, and the menu a
@@ -332,20 +330,13 @@
     <string name="pass_restored_editing">Your purchase is restored. Leave the edit mode to use every Pro tool.</string>
     <!-- a locked tool, tapped while the Pro features are on but the page has not been rendered again -->
     <string name="pass_on_editing">The Pro features are on. Leave the edit mode to use every Pro tool.</string>
-    <!-- the way to the free app's purchase sheet, or in Foss to GitHub Sponsors -->
-    <string name="menu_support">Support the app</string>
-    <!-- the free app's 7-day Pro trial. The start screen shows once -->
+    <!-- the way to the free app's purchase sheet, or in Foss to GitHub Sponsors -->    <!-- the free app's 7-day Pro trial. The start screen shows once -->
     <string name="trial_start_title">7 days of Pro, free</string>
     <string name="trial_start_body">All editing tools and no ads for 7 days. No payment, no sign-up.</string>
     <string name="trial_start_after">After that the app stays free. Ads or a purchase pay for its development.</string>
     <string name="trial_privacy">What you read and edit is not tracked. Your documents never leave your device.</string>
     <string name="trial_got_it">Got it</string>
     <!-- the "Support the app" row on the landing screen during the trial, with the days left at its end -->
-    <string name="trial_row">Free Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d day left</item>
-        <item quantity="other">%d days left</item>
-    </plurals>
     <!-- the reader's support row during the trial, and the title of the purchase sheet then -->
     <plurals name="trial_counter">
         <item quantity="one">Free Pro: %d day left</item>

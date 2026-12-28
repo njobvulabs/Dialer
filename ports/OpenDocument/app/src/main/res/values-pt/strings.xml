@@ -70,9 +70,7 @@
     <string name="landing_section_intro">O que você pode fazer</string>
     <string name="landing_pagination_title">Mostrar bordas da página</string>
     <string name="landing_pagination_body">Mantém as margens laterais de uma página impressa em vez de preencher a tela.</string>
-    <string name="landing_catch_all_title">Aparecer como opção para qualquer arquivo</string>
-    <string name="landing_sponsor">Apoie-nos no GitHub</string>
-    <string name="landing_recent_removed">Removido dos recentes</string>
+    <string name="landing_catch_all_title">Aparecer como opção para qualquer arquivo</string>    <string name="landing_recent_removed">Removido dos recentes</string>
     <string name="landing_undo">Desfazer</string>
     <string name="landing_open_file">Abrir um arquivo</string>
     <string name="landing_new_document">Novo documento</string>
@@ -249,19 +247,11 @@
     <string name="pass_unlocked_editing">Obrigado! Saia do modo de edição para usar todas as ferramentas Pro.</string>
     <string name="pass_restored">Sua compra foi restaurada. Os recursos Pro estão ativados.</string>
     <string name="pass_restored_editing">Sua compra foi restaurada. Saia do modo de edição para usar todas as ferramentas Pro.</string>
-    <string name="pass_on_editing">Os recursos Pro estão ativados. Saia do modo de edição para usar todas as ferramentas Pro.</string>
-    <string name="menu_support">Apoie o app</string>
-    <string name="trial_start_title">7 dias de Pro, grátis</string>
+    <string name="pass_on_editing">Os recursos Pro estão ativados. Saia do modo de edição para usar todas as ferramentas Pro.</string>    <string name="trial_start_title">7 dias de Pro, grátis</string>
     <string name="trial_start_body">Todas as ferramentas de edição e sem anúncios por 7 dias. Sem pagamento, sem cadastro.</string>
     <string name="trial_start_after">Depois disso, o app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.</string>
     <string name="trial_privacy">O que você lê e edita não é rastreado. Seus documentos nunca saem do seu dispositivo.</string>
     <string name="trial_got_it">Entendi</string>
-    <string name="trial_row">Pro grátis</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Falta %d dia</item>
-        <item quantity="many">Faltam %d dias</item>
-        <item quantity="other">Faltam %d dias</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro grátis: falta %d dia</item>
         <item quantity="many">Pro grátis: faltam %d dias</item>

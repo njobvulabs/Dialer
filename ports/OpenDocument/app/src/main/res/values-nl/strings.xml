@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Wat je kunt doen</string>
     <string name="landing_pagination_title">Paginaranden tonen</string>
     <string name="landing_pagination_body">Houd de zijmarges van een afgedrukte pagina aan in plaats van het scherm te vullen.</string>
-    <string name="landing_catch_all_title">Aanbieden voor elk bestand</string>
-    <string name="landing_sponsor">Steun ons op GitHub</string>
-    <string name="landing_recent_removed">Verwijderd uit recente bestanden</string>
+    <string name="landing_catch_all_title">Aanbieden voor elk bestand</string>    <string name="landing_recent_removed">Verwijderd uit recente bestanden</string>
     <string name="landing_undo">Ongedaan maken</string>
     <string name="landing_open_file">Bestand openen</string>
     <string name="landing_new_document">Nieuw document</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Bedankt! Sluit de bewerkmodus om alle Pro-tools te gebruiken.</string>
     <string name="pass_restored">Je aankoop is hersteld. De Pro-functies staan aan.</string>
     <string name="pass_restored_editing">Je aankoop is hersteld. Sluit de bewerkmodus om alle Pro-tools te gebruiken.</string>
-    <string name="pass_on_editing">De Pro-functies staan aan. Sluit de bewerkmodus om alle Pro-tools te gebruiken.</string>
-    <string name="menu_support">Steun de app</string>
-    <string name="trial_start_title">7 dagen Pro, gratis</string>
+    <string name="pass_on_editing">De Pro-functies staan aan. Sluit de bewerkmodus om alle Pro-tools te gebruiken.</string>    <string name="trial_start_title">7 dagen Pro, gratis</string>
     <string name="trial_start_body">Alle bewerktools en geen advertenties, 7 dagen lang. Geen betaling, geen registratie.</string>
     <string name="trial_start_after">Daarna blijft de app gratis. Advertenties of een aankoop betalen de ontwikkeling.</string>
     <string name="trial_privacy">Wat je leest en bewerkt wordt niet gevolgd. Je documenten verlaten nooit je apparaat.</string>
     <string name="trial_got_it">Begrepen</string>
-    <string name="trial_row">Gratis Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Nog %d dag</item>
-        <item quantity="other">Nog %d dagen</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Gratis Pro: nog %d dag</item>
         <item quantity="other">Gratis Pro: nog %d dagen</item>

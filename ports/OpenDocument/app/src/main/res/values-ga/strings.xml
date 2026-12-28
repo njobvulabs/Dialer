@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Na rudaí is féidir leat a dhéanamh</string>
     <string name="landing_pagination_title">Taispeáin imlínte an leathanaigh</string>
     <string name="landing_pagination_body">Coinnigh imill an leathanaigh chlóite in ionad an scáileán ar fad a líonadh.</string>
-    <string name="landing_catch_all_title">Tairg gach comhad a oscailt</string>
-    <string name="landing_sponsor">Tacaigh linn ar GitHub</string>
-    <string name="landing_recent_removed">Baineadh den liosta é</string>
+    <string name="landing_catch_all_title">Tairg gach comhad a oscailt</string>    <string name="landing_recent_removed">Baineadh den liosta é</string>
     <string name="landing_undo">Cuir ar ais</string>
     <string name="landing_open_file">Oscail comhad</string>
     <string name="landing_new_document">Cáipéis nua</string>
@@ -249,21 +247,11 @@
     <string name="pass_unlocked_editing">Go raibh maith agat! Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>
     <string name="pass_restored">Tá do cheannach athchóirithe. Tá na gnéithe Pro ar siúl.</string>
     <string name="pass_restored_editing">Tá do cheannach athchóirithe. Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>
-    <string name="pass_on_editing">Tá na gnéithe Pro ar siúl. Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>
-    <string name="menu_support">Tacaigh leis an aip</string>
-    <string name="trial_start_title">7 lá de Pro, saor in aisce</string>
+    <string name="pass_on_editing">Tá na gnéithe Pro ar siúl. Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>    <string name="trial_start_title">7 lá de Pro, saor in aisce</string>
     <string name="trial_start_body">Gach uirlis eagarthóireachta agus gan fógraí ar feadh 7 lá. Gan íocaíocht, gan chlárú.</string>
     <string name="trial_start_after">Ina dhiaidh sin, fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
     <string name="trial_privacy">Ní rianaítear an méid a léann tú agus a chuireann tú in eagar. Ní fhágann do chuid cáipéisí do ghléas go deo.</string>
     <string name="trial_got_it">Tuigim</string>
-    <string name="trial_row">Pro saor in aisce</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d lá fágtha</item>
-        <item quantity="two">%d lá fágtha</item>
-        <item quantity="few">%d lá fágtha</item>
-        <item quantity="many">%d lá fágtha</item>
-        <item quantity="other">%d lá fágtha</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro saor in aisce: %d lá fágtha</item>
         <item quantity="two">Pro saor in aisce: %d lá fágtha</item>

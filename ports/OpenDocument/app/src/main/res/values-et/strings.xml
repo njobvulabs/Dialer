@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Mida saad teha</string>
     <string name="landing_pagination_title">Kuva lehe piirid</string>
     <string name="landing_pagination_body">Säilita prinditud lehe küljeveerised, selle asemel et täita kogu ekraan.</string>
-    <string name="landing_catch_all_title">Paku iga faili avamist</string>
-    <string name="landing_sponsor">Toeta meid GitHubis</string>
-    <string name="landing_recent_removed">Eemaldatud hiljutiste hulgast</string>
+    <string name="landing_catch_all_title">Paku iga faili avamist</string>    <string name="landing_recent_removed">Eemaldatud hiljutiste hulgast</string>
     <string name="landing_undo">Võta tagasi</string>
     <string name="landing_open_file">Ava fail</string>
     <string name="landing_new_document">Uus dokument</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Aitäh! Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>
     <string name="pass_restored">Sinu ost on taastatud. Pro-funktsioonid on sisse lülitatud.</string>
     <string name="pass_restored_editing">Sinu ost on taastatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>
-    <string name="pass_on_editing">Pro-funktsioonid on sisse lülitatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>
-    <string name="menu_support">Toeta rakendust</string>
-    <string name="trial_start_title">7 päeva Pro\'t tasuta</string>
+    <string name="pass_on_editing">Pro-funktsioonid on sisse lülitatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>    <string name="trial_start_title">7 päeva Pro\'t tasuta</string>
     <string name="trial_start_body">Kõik muutmistööriistad ja reklaamivaba kasutus 7 päeva jooksul. Ei mingit makset ega registreerumist.</string>
     <string name="trial_start_after">Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.</string>
     <string name="trial_privacy">Seda, mida loed ja muudad, ei jälgita. Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
     <string name="trial_got_it">Selge</string>
-    <string name="trial_row">Pro tasuta</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Jäänud %d päev</item>
-        <item quantity="other">Jäänud %d päeva</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro tasuta: jäänud %d päev</item>
         <item quantity="other">Pro tasuta: jäänud %d päeva</item>

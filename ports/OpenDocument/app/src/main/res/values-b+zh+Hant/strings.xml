@@ -70,9 +70,7 @@
     <string name="landing_section_intro">您可以做什麼</string>
     <string name="landing_pagination_title">顯示頁面邊界</string>
     <string name="landing_pagination_body">保留列印頁面的左右邊界，而不是填滿螢幕。</string>
-    <string name="landing_catch_all_title">可用於開啟任何檔案</string>
-    <string name="landing_sponsor">在 GitHub 上支持我們</string>
-    <string name="landing_recent_removed">已從最近使用中移除</string>
+    <string name="landing_catch_all_title">可用於開啟任何檔案</string>    <string name="landing_recent_removed">已從最近使用中移除</string>
     <string name="landing_undo">復原</string>
     <string name="landing_open_file">開啟檔案</string>
     <string name="landing_new_document">新增文件</string>
@@ -249,17 +247,11 @@
     <string name="pass_unlocked_editing">謝謝您！請離開編輯模式，以使用所有 Pro 工具。</string>
     <string name="pass_restored">您的購買項目已還原。Pro 功能已開啟。</string>
     <string name="pass_restored_editing">您的購買項目已還原。請離開編輯模式，以使用所有 Pro 工具。</string>
-    <string name="pass_on_editing">Pro 功能已開啟。請離開編輯模式，以使用所有 Pro 工具。</string>
-    <string name="menu_support">支持這個應用程式</string>
-    <string name="trial_start_title">免費試用 Pro 7 天</string>
+    <string name="pass_on_editing">Pro 功能已開啟。請離開編輯模式，以使用所有 Pro 工具。</string>    <string name="trial_start_title">免費試用 Pro 7 天</string>
     <string name="trial_start_body">7 天內可使用所有編輯工具，而且沒有廣告。無須付款，無須註冊。</string>
     <string name="trial_start_after">之後應用程式仍然免費，開發經費來自廣告或購買。</string>
     <string name="trial_privacy">您閱讀和編輯的內容不會被追蹤。您的文件絕不會離開您的裝置。</string>
     <string name="trial_got_it">我知道了</string>
-    <string name="trial_row">免費 Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="other">還剩 %d 天</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="other">免費 Pro：還剩 %d 天</item>
     </plurals>

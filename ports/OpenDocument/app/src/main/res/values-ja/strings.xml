@@ -70,9 +70,7 @@
     <string name="landing_section_intro">できること</string>
     <string name="landing_pagination_title">ページの枠を表示</string>
     <string name="landing_pagination_body">画面いっぱいに広げず、印刷したページの左右の余白をそのまま残します。</string>
-    <string name="landing_catch_all_title">すべてのファイルを開けるようにする</string>
-    <string name="landing_sponsor">GitHub で支援する</string>
-    <string name="landing_recent_removed">最近使用したファイルから削除しました</string>
+    <string name="landing_catch_all_title">すべてのファイルを開けるようにする</string>    <string name="landing_recent_removed">最近使用したファイルから削除しました</string>
     <string name="landing_undo">元に戻す</string>
     <string name="landing_open_file">ファイルを開く</string>
     <string name="landing_new_document">新規ドキュメント</string>
@@ -249,17 +247,11 @@
     <string name="pass_unlocked_editing">ありがとうございます！ 編集モードを終了すると、すべての Pro ツールを使えるようになります。</string>
     <string name="pass_restored">購入を復元しました。Pro の機能が有効になっています。</string>
     <string name="pass_restored_editing">購入を復元しました。編集モードを終了すると、すべての Pro ツールを使えるようになります。</string>
-    <string name="pass_on_editing">Pro の機能は有効になっています。編集モードを終了すると、すべての Pro ツールを使えるようになります。</string>
-    <string name="menu_support">アプリを応援する</string>
-    <string name="trial_start_title">Pro を 7 日間無料で</string>
+    <string name="pass_on_editing">Pro の機能は有効になっています。編集モードを終了すると、すべての Pro ツールを使えるようになります。</string>    <string name="trial_start_title">Pro を 7 日間無料で</string>
     <string name="trial_start_body">7 日間、すべての編集ツールを広告なしで使えます。支払いもアカウント登録も不要です。</string>
     <string name="trial_start_after">その後もアプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
     <string name="trial_privacy">読んだり編集したりした内容が追跡されることはありません。ドキュメントがデバイスの外に出ることもありません。</string>
     <string name="trial_got_it">OK</string>
-    <string name="trial_row">Pro を無料で利用中</string>
-    <plurals name="trial_days_left">
-        <item quantity="other">残り %d 日</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="other">Pro を無料で利用中：残り %d 日</item>
     </plurals>

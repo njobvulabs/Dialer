@@ -187,22 +187,6 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             state.documents.isEmpty() -> items.add(LandingItem.Intro)
         }
 
-        // lite's pass, or foss's sponsors; the same row counts the trial's days while it runs.
-        // asked here rather than carried in the state: what billing knows lives on the activity
-        if (query.isEmpty() && mainActivity.offersSupport()) {
-            val trialDays = mainActivity.trialDaysLeft()
-            items.add(
-                LandingItem.Action(
-                    LandingItem.ACTION_SUPPORT,
-                    if (trialDays != null) R.string.trial_row else R.string.menu_support,
-                    R.drawable.ic_favorite,
-                    trialDays?.let {
-                        resources.getQuantityString(R.plurals.trial_days_left, it, it)
-                    },
-                )
-            )
-        }
-
         adapter.submitList(items)
     }
 
@@ -295,14 +279,6 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             isIndefinite = false,
             isError = false,
         )
-    }
-
-    override fun onActionClicked(action: Int) {
-        if (action == LandingItem.ACTION_SUPPORT) {
-            mainActivity.analyticsManager.report("landing_support")
-
-            mainActivity.offerSupport()
-        }
     }
 
     override fun onOpenClicked() {

@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Yang dapat Anda lakukan</string>
     <string name="landing_pagination_title">Tampilkan batas halaman</string>
     <string name="landing_pagination_body">Pertahankan margin samping halaman cetak, alih-alih memenuhi layar.</string>
-    <string name="landing_catch_all_title">Tawarkan untuk membuka file apa pun</string>
-    <string name="landing_sponsor">Dukung kami di GitHub</string>
-    <string name="landing_recent_removed">Dihapus dari daftar terbaru</string>
+    <string name="landing_catch_all_title">Tawarkan untuk membuka file apa pun</string>    <string name="landing_recent_removed">Dihapus dari daftar terbaru</string>
     <string name="landing_undo">Urungkan</string>
     <string name="landing_open_file">Buka file</string>
     <string name="landing_new_document">Dokumen baru</string>
@@ -249,17 +247,11 @@
     <string name="pass_unlocked_editing">Terima kasih! Keluar dari mode edit untuk menggunakan semua alat Pro.</string>
     <string name="pass_restored">Pembelian Anda telah dipulihkan. Fitur Pro aktif.</string>
     <string name="pass_restored_editing">Pembelian Anda telah dipulihkan. Keluar dari mode edit untuk menggunakan semua alat Pro.</string>
-    <string name="pass_on_editing">Fitur Pro aktif. Keluar dari mode edit untuk menggunakan semua alat Pro.</string>
-    <string name="menu_support">Dukung aplikasi</string>
-    <string name="trial_start_title">7 hari Pro, gratis</string>
+    <string name="pass_on_editing">Fitur Pro aktif. Keluar dari mode edit untuk menggunakan semua alat Pro.</string>    <string name="trial_start_title">7 hari Pro, gratis</string>
     <string name="trial_start_body">Semua alat edit dan tanpa iklan selama 7 hari. Tanpa pembayaran, tanpa pendaftaran.</string>
     <string name="trial_start_after">Setelah itu aplikasi tetap gratis. Iklan atau pembelian membiayai pengembangannya.</string>
     <string name="trial_privacy">Apa yang Anda baca dan edit tidak dilacak. Dokumen Anda tidak pernah keluar dari perangkat.</string>
     <string name="trial_got_it">Oke</string>
-    <string name="trial_row">Pro gratis</string>
-    <plurals name="trial_days_left">
-        <item quantity="other">Tersisa %d hari</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="other">Pro gratis: tersisa %d hari</item>
     </plurals>

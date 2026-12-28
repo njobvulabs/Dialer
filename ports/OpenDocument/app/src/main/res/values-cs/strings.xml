@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Co můžete dělat</string>
     <string name="landing_pagination_title">Zobrazit okraje stránky</string>
     <string name="landing_pagination_body">Zachová boční okraje tištěné stránky, místo aby dokument vyplnil celou obrazovku.</string>
-    <string name="landing_catch_all_title">Nabízet otevření jakéhokoli souboru</string>
-    <string name="landing_sponsor">Podpořte nás na GitHubu</string>
-    <string name="landing_recent_removed">Odebráno z nedávných</string>
+    <string name="landing_catch_all_title">Nabízet otevření jakéhokoli souboru</string>    <string name="landing_recent_removed">Odebráno z nedávných</string>
     <string name="landing_undo">Zpět</string>
     <string name="landing_open_file">Otevřít soubor</string>
     <string name="landing_new_document">Nový dokument</string>
@@ -249,20 +247,11 @@
     <string name="pass_unlocked_editing">Děkujeme! Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
     <string name="pass_restored">Váš nákup byl obnoven. Funkce Pro jsou zapnuté.</string>
     <string name="pass_restored_editing">Váš nákup byl obnoven. Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
-    <string name="pass_on_editing">Funkce Pro jsou zapnuté. Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
-    <string name="menu_support">Podpořit aplikaci</string>
-    <string name="trial_start_title">7 dní Pro zdarma</string>
+    <string name="pass_on_editing">Funkce Pro jsou zapnuté. Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>    <string name="trial_start_title">7 dní Pro zdarma</string>
     <string name="trial_start_body">Všechny nástroje pro úpravy a žádné reklamy po dobu 7 dní. Bez platby a bez registrace.</string>
     <string name="trial_start_after">Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_privacy">To, co čtete a upravujete, se nesleduje. Vaše dokumenty nikdy neopustí vaše zařízení.</string>
     <string name="trial_got_it">Rozumím</string>
-    <string name="trial_row">Pro zdarma</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Zbývá %d den</item>
-        <item quantity="few">Zbývají %d dny</item>
-        <item quantity="many">Zbývá %d dne</item>
-        <item quantity="other">Zbývá %d dní</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro zdarma: ještě %d den</item>
         <item quantity="few">Pro zdarma: ještě %d dny</item>

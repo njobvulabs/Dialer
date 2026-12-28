@@ -664,12 +664,6 @@ class MainActivity : AppCompatActivity() {
         val documentFragment = this.documentFragment
 
         when (action) {
-            DocumentActions.ACTION_SUPPORT -> {
-                analyticsManager.report("menu_support")
-
-                offerSupport()
-            }
-
             DocumentActions.ACTION_SEARCH -> {
                 if (documentFragment?.startSearch() != true) {
                     return
@@ -909,17 +903,6 @@ class MainActivity : AppCompatActivity() {
         updateDocumentActionsVisible()
     }
 
-    /**
-     * Whether "Support the app" is offered: in lite while the pass is for sale, and always in foss.
-     * Queried after manager initialization and Play Services retries.
-     */
-    fun offersSupport(): Boolean =
-        when {
-            !Features.promotesSupport -> false
-            Features.withAds -> ::billingManager.isInitialized && billingManager.offersPass()
-            else -> true
-        }
-
     /** Reads the trial's phase again, never under an open document; the counters follow. */
     private fun recheckTrial() {
         if (!::billingManager.isInitialized) {
@@ -1126,15 +1109,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** The pass in lite, the sponsors anywhere else. */
-    fun offerSupport() {
-        if (Features.withAds) {
-            offerPass(null)
-        } else {
-            openSponsorPage()
-        }
-    }
-
     /**
      * Ad privacy settings: in the app with ads, always, trial and pass included, as on ios. Never
      * in the others. A tap brings the form, or says there is none to show where the phone is.
@@ -1310,15 +1284,6 @@ class MainActivity : AppCompatActivity() {
 
         /** A document of one's own from New. */
         NEW_DOCUMENT(R.string.pro_offer_new_document),
-    }
-
-    /** What [offerPass] is for a build with nothing to sell. */
-    fun openSponsorPage() {
-        analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
-
-        startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sponsors/opendocument-app"))
-        )
     }
 
     /**

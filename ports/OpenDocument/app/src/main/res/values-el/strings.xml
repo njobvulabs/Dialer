@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Τι μπορείτε να κάνετε</string>
     <string name="landing_pagination_title">Εμφάνιση ορίων σελίδας</string>
     <string name="landing_pagination_body">Διατηρεί τα πλαϊνά περιθώρια της εκτυπωμένης σελίδας αντί να γεμίζει την οθόνη.</string>
-    <string name="landing_catch_all_title">Να προτείνεται για κάθε αρχείο</string>
-    <string name="landing_sponsor">Υποστηρίξτε μας στο GitHub</string>
-    <string name="landing_recent_removed">Καταργήθηκε από τα πρόσφατα</string>
+    <string name="landing_catch_all_title">Να προτείνεται για κάθε αρχείο</string>    <string name="landing_recent_removed">Καταργήθηκε από τα πρόσφατα</string>
     <string name="landing_undo">Αναίρεση</string>
     <string name="landing_open_file">Άνοιγμα αρχείου</string>
     <string name="landing_new_document">Νέο έγγραφο</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Ευχαριστούμε! Βγείτε από τη λειτουργία επεξεργασίας για να χρησιμοποιήσετε όλα τα εργαλεία Pro.</string>
     <string name="pass_restored">Η αγορά σας επαναφέρθηκε. Οι λειτουργίες Pro είναι ενεργές.</string>
     <string name="pass_restored_editing">Η αγορά σας επαναφέρθηκε. Βγείτε από τη λειτουργία επεξεργασίας για να χρησιμοποιήσετε όλα τα εργαλεία Pro.</string>
-    <string name="pass_on_editing">Οι λειτουργίες Pro είναι ενεργές. Βγείτε από τη λειτουργία επεξεργασίας για να χρησιμοποιήσετε όλα τα εργαλεία Pro.</string>
-    <string name="menu_support">Υποστηρίξτε την εφαρμογή</string>
-    <string name="trial_start_title">7 ημέρες Pro, δωρεάν</string>
+    <string name="pass_on_editing">Οι λειτουργίες Pro είναι ενεργές. Βγείτε από τη λειτουργία επεξεργασίας για να χρησιμοποιήσετε όλα τα εργαλεία Pro.</string>    <string name="trial_start_title">7 ημέρες Pro, δωρεάν</string>
     <string name="trial_start_body">Όλα τα εργαλεία επεξεργασίας και χωρίς διαφημίσεις για 7 ημέρες. Χωρίς πληρωμή, χωρίς εγγραφή.</string>
     <string name="trial_start_after">Έπειτα η εφαρμογή παραμένει δωρεάν. Οι διαφημίσεις ή μια αγορά χρηματοδοτούν την ανάπτυξή της.</string>
     <string name="trial_privacy">Ό,τι διαβάζετε και επεξεργάζεστε δεν παρακολουθείται. Τα έγγραφά σας δεν φεύγουν ποτέ από τη συσκευή σας.</string>
     <string name="trial_got_it">Κατάλαβα</string>
-    <string name="trial_row">Δωρεάν Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Απομένει %d ημέρα</item>
-        <item quantity="other">Απομένουν %d ημέρες</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Δωρεάν Pro: απομένει %d ημέρα</item>
         <item quantity="other">Δωρεάν Pro: απομένουν %d ημέρες</item>

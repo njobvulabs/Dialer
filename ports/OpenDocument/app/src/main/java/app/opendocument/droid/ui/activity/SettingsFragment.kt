@@ -19,7 +19,6 @@ import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.SignatureStore
 import app.opendocument.droid.background.TextSizeSetting
-import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.SignatureDialog
 import app.opendocument.droid.ui.widget.SignaturePad
 import app.opendocument.droid.ui.widget.TextSizeStepper
@@ -56,7 +55,7 @@ class SettingsFragment : Fragment() {
         render()
     }
 
-    /** Re-renders the rows the activity knows about: the trial, support and privacy. */
+    /** Re-renders the rows the activity knows about. */
     fun refresh() {
         if (view != null) {
             render()
@@ -95,33 +94,6 @@ class SettingsFragment : Fragment() {
         addRow(getString(R.string.whats_new)) {
             report("settings_whats_new")
             mainActivity.showWhatsNew(onRequest = true)
-        }
-        val trialDays = mainActivity.trialDaysLeft()
-        when {
-            trialDays != null ->
-                addRow(
-                    getString(R.string.trial_row),
-                    value =
-                        resources.getQuantityString(
-                            R.plurals.trial_days_left,
-                            trialDays,
-                            trialDays,
-                        ),
-                ) {
-                    report("settings_support")
-                    mainActivity.offerSupport()
-                }
-            mainActivity.offersSupport() ->
-                addRow(getString(R.string.menu_support)) {
-                    report("settings_support")
-                    mainActivity.offerSupport()
-                }
-            // pro's way to give something back, kept out of the way: its users have paid already
-            !Features.promotesSupport ->
-                addRow(getString(R.string.landing_sponsor)) {
-                    report("settings_sponsor")
-                    mainActivity.openSponsorPage()
-                }
         }
         addRow(getString(R.string.settings_help)) {
             report("settings_help")

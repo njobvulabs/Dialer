@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Ce puteți face</string>
     <string name="landing_pagination_title">Afișează marginile paginii</string>
     <string name="landing_pagination_body">Păstrează marginile laterale ale unei pagini tipărite în loc să umple ecranul.</string>
-    <string name="landing_catch_all_title">Propune aplicația pentru orice fișier</string>
-    <string name="landing_sponsor">Susțineți-ne pe GitHub</string>
-    <string name="landing_recent_removed">Eliminat din recente</string>
+    <string name="landing_catch_all_title">Propune aplicația pentru orice fișier</string>    <string name="landing_recent_removed">Eliminat din recente</string>
     <string name="landing_undo">Anulează</string>
     <string name="landing_open_file">Deschide un fișier</string>
     <string name="landing_new_document">Document nou</string>
@@ -249,19 +247,11 @@
     <string name="pass_unlocked_editing">Mulțumim! Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.</string>
     <string name="pass_restored">Achiziția a fost restabilită. Funcțiile Pro sunt active.</string>
     <string name="pass_restored_editing">Achiziția a fost restabilită. Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.</string>
-    <string name="pass_on_editing">Funcțiile Pro sunt active. Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.</string>
-    <string name="menu_support">Susține aplicația</string>
-    <string name="trial_start_title">7 zile de Pro, gratuit</string>
+    <string name="pass_on_editing">Funcțiile Pro sunt active. Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.</string>    <string name="trial_start_title">7 zile de Pro, gratuit</string>
     <string name="trial_start_body">Toate instrumentele de editare și fără reclame timp de 7 zile. Fără plată, fără înregistrare.</string>
     <string name="trial_start_after">După aceea, aplicația rămâne gratuită. Reclamele sau o achiziție îi finanțează dezvoltarea.</string>
     <string name="trial_privacy">Ce citiți și editați nu este urmărit. Documentele nu părăsesc niciodată dispozitivul.</string>
     <string name="trial_got_it">Am înțeles</string>
-    <string name="trial_row">Pro gratuit</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">A mai rămas %d zi</item>
-        <item quantity="few">Au mai rămas %d zile</item>
-        <item quantity="other">Au mai rămas %d de zile</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro gratuit: încă %d zi</item>
         <item quantity="few">Pro gratuit: încă %d zile</item>

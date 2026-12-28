@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Què podeu fer</string>
     <string name="landing_pagination_title">Mostra les vores de la pàgina</string>
     <string name="landing_pagination_body">Conserva els marges laterals d\'una pàgina impresa en lloc d\'omplir la pantalla.</string>
-    <string name="landing_catch_all_title">Ofereix obrir qualsevol fitxer</string>
-    <string name="landing_sponsor">Doneu-nos suport a GitHub</string>
-    <string name="landing_recent_removed">S\'ha suprimit dels recents</string>
+    <string name="landing_catch_all_title">Ofereix obrir qualsevol fitxer</string>    <string name="landing_recent_removed">S\'ha suprimit dels recents</string>
     <string name="landing_undo">Desfés</string>
     <string name="landing_open_file">Obre un fitxer</string>
     <string name="landing_new_document">Document nou</string>
@@ -249,19 +247,11 @@
     <string name="pass_unlocked_editing">Gràcies! Sortiu del mode d\'edició per fer servir totes les eines Pro.</string>
     <string name="pass_restored">S\'ha restaurat la vostra compra. Les funcions Pro estan activades.</string>
     <string name="pass_restored_editing">S\'ha restaurat la vostra compra. Sortiu del mode d\'edició per fer servir totes les eines Pro.</string>
-    <string name="pass_on_editing">Les funcions Pro estan activades. Sortiu del mode d\'edició per fer servir totes les eines Pro.</string>
-    <string name="menu_support">Doneu suport a l\'aplicació</string>
-    <string name="trial_start_title">7 dies de Pro, gratis</string>
+    <string name="pass_on_editing">Les funcions Pro estan activades. Sortiu del mode d\'edició per fer servir totes les eines Pro.</string>    <string name="trial_start_title">7 dies de Pro, gratis</string>
     <string name="trial_start_body">Totes les eines d\'edició i sense anuncis durant 7 dies. Sense pagament ni registre.</string>
     <string name="trial_start_after">Després, l\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>
     <string name="trial_privacy">No es fa cap seguiment del que llegiu i editeu. Els vostres documents no surten mai del dispositiu.</string>
     <string name="trial_got_it">Entesos</string>
-    <string name="trial_row">Pro gratis</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Queda %d dia</item>
-        <item quantity="many">Queden %d dies</item>
-        <item quantity="other">Queden %d dies</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro gratis: queda %d dia</item>
         <item quantity="many">Pro gratis: queden %d dies</item>

@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Co możesz zrobić</string>
     <string name="landing_pagination_title">Pokaż krawędzie strony</string>
     <string name="landing_pagination_body">Zachowaj boczne marginesy drukowanej strony zamiast wypełniać ekran.</string>
-    <string name="landing_catch_all_title">Proponuj otwieranie dowolnych plików</string>
-    <string name="landing_sponsor">Wesprzyj nas na GitHubie</string>
-    <string name="landing_recent_removed">Usunięto z ostatnio otwieranych</string>
+    <string name="landing_catch_all_title">Proponuj otwieranie dowolnych plików</string>    <string name="landing_recent_removed">Usunięto z ostatnio otwieranych</string>
     <string name="landing_undo">Cofnij</string>
     <string name="landing_open_file">Otwórz plik</string>
     <string name="landing_new_document">Nowy dokument</string>
@@ -249,20 +247,11 @@
     <string name="pass_unlocked_editing">Dziękujemy! Wyjdź z trybu edycji, aby używać wszystkich narzędzi Pro.</string>
     <string name="pass_restored">Twój zakup został przywrócony. Funkcje Pro są włączone.</string>
     <string name="pass_restored_editing">Twój zakup został przywrócony. Wyjdź z trybu edycji, aby używać wszystkich narzędzi Pro.</string>
-    <string name="pass_on_editing">Funkcje Pro są włączone. Wyjdź z trybu edycji, aby używać wszystkich narzędzi Pro.</string>
-    <string name="menu_support">Wesprzyj aplikację</string>
-    <string name="trial_start_title">7 dni wersji Pro za darmo</string>
+    <string name="pass_on_editing">Funkcje Pro są włączone. Wyjdź z trybu edycji, aby używać wszystkich narzędzi Pro.</string>    <string name="trial_start_title">7 dni wersji Pro za darmo</string>
     <string name="trial_start_body">Wszystkie narzędzia edycji i brak reklam przez 7 dni. Bez płatności i bez rejestracji.</string>
     <string name="trial_start_after">Potem aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
     <string name="trial_privacy">To, co czytasz i edytujesz, nie jest śledzone. Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
     <string name="trial_got_it">Rozumiem</string>
-    <string name="trial_row">Pro za darmo</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">Został %d dzień</item>
-        <item quantity="few">Zostały %d dni</item>
-        <item quantity="many">Zostało %d dni</item>
-        <item quantity="other">Zostało %d dnia</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro za darmo: jeszcze %d dzień</item>
         <item quantity="few">Pro za darmo: jeszcze %d dni</item>

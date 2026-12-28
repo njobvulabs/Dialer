@@ -49,14 +49,13 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     /**
      * The reader menu, in its groups: what to do with the file along the top, then reading, then
-     * the look of the page as switches and the [textScale] stepper, then the edition's own row.
+     * the look of the page as switches and the [textScale] stepper.
      * Without a [textScale] the page has no text size to set.
      */
     class Menu(
         val file: List<Action>,
         val reading: List<Action>,
         val look: List<Action>,
-        val support: Action?,
         val textScale: Float? = null,
     )
 
@@ -158,7 +157,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         content.addView(file)
 
         // a line before each group there is
-        val groups = listOf(menu.reading, menu.look, listOfNotNull(menu.support))
+        val groups = listOf(menu.reading, menu.look)
         for (group in groups.filter { it.isNotEmpty() }) {
             content.addView(MaterialDivider(dialog.context))
             for (action in group) {
@@ -226,7 +225,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         val row = inflater.inflate(R.layout.item_reader_menu_text_size, parent, false)
         TextSizeStepper.bind(row.findViewById(R.id.reader_menu_text_size_stepper), scale) { next ->
             // the next time the menu opens, it shows this one
-            menu = menu?.let { Menu(it.file, it.reading, it.look, it.support, next) }
+            menu = menu?.let { Menu(it.file, it.reading, it.look, next) }
             textScaleListener?.invoke(next)
         }
 
@@ -247,7 +246,6 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         const val ACTION_NIGHT_MODE: Int = 9
         const val ACTION_PAGE_MARGINS: Int = 10
         const val ACTION_DOCUMENT_DARKENING: Int = 11
-        const val ACTION_SUPPORT: Int = 12
         const val ACTION_PRESENT: Int = 13
         const val ACTION_PAGE_BY_PAGE: Int = 14
         const val ACTION_EDIT_ENCRYPTED: Int = 15

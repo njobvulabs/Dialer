@@ -319,6 +319,7 @@ Port-specific lessons:
 - `WhatsNew.isDue` requires `ACTION_MAIN` with null data; launch explicitly without `ACTION_MAIN`/data to avoid the What's New prompt.
 - Remove `android:supportsRtl="false"` and `network_security_config.xml` to avoid host manifest/resource merger clashes; `FileProvider` uses dedicated `app.opendocument.droid.background.OdrFileProvider` with `${applicationId}.provider` because manifest merger keys `<provider>` by `android:name` class, not `android:authorities` (distinct authorities alone caused open/create to fail).
 - Keep `CatchAllSetting` disabled; do not add host file handoff or share-sheet VIEW filters.
+- Remove the ODR "Support the app" / sponsor / trial-support rows in the Foss-equivalent build.
 - Keep upstream MPL-2.0 license and version `7.18.0` notice in `docs/THIRD_PARTY_NOTICES.md`.
 
 ## Final pre-PR checklist

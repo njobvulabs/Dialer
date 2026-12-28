@@ -70,9 +70,7 @@
     <string name="landing_section_intro">आप क्या कर सकते हैं</string>
     <string name="landing_pagination_title">पृष्ठ के किनारे दिखाएँ</string>
     <string name="landing_pagination_body">स्क्रीन को भरने के बजाय छपे हुए पृष्ठ के किनारों का हाशिया बनाए रखें।</string>
-    <string name="landing_catch_all_title">हर तरह की फ़ाइल खोलने का विकल्प दें</string>
-    <string name="landing_sponsor">GitHub पर हमारा समर्थन करें</string>
-    <string name="landing_recent_removed">हाल की सूची से हटाया गया</string>
+    <string name="landing_catch_all_title">हर तरह की फ़ाइल खोलने का विकल्प दें</string>    <string name="landing_recent_removed">हाल की सूची से हटाया गया</string>
     <string name="landing_undo">पूर्ववत करें</string>
     <string name="landing_open_file">फ़ाइल खोलें</string>
     <string name="landing_new_document">नया दस्तावेज़</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">धन्यवाद! हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।</string>
     <string name="pass_restored">आपकी खरीद बहाल हो गई है। Pro सुविधाएँ चालू हैं।</string>
     <string name="pass_restored_editing">आपकी खरीद बहाल हो गई है। हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।</string>
-    <string name="pass_on_editing">Pro सुविधाएँ चालू हैं। हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।</string>
-    <string name="menu_support">ऐप का समर्थन करें</string>
-    <string name="trial_start_title">7 दिन Pro, मुफ़्त</string>
+    <string name="pass_on_editing">Pro सुविधाएँ चालू हैं। हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।</string>    <string name="trial_start_title">7 दिन Pro, मुफ़्त</string>
     <string name="trial_start_body">7 दिनों तक संपादन के सभी टूल और कोई विज्ञापन नहीं। न कोई भुगतान, न साइन-अप।</string>
     <string name="trial_start_after">उसके बाद भी ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
     <string name="trial_privacy">आप जो पढ़ते और संपादित करते हैं, वह ट्रैक नहीं किया जाता। आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
     <string name="trial_got_it">समझ गए</string>
-    <string name="trial_row">मुफ़्त Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d दिन बाकी</item>
-        <item quantity="other">%d दिन बाकी</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">मुफ़्त Pro: %d दिन बाकी</item>
         <item quantity="other">मुफ़्त Pro: %d दिन बाकी</item>

@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Det här kan du göra</string>
     <string name="landing_pagination_title">Visa sidkanter</string>
     <string name="landing_pagination_body">Behåll marginalerna som på en utskriven sida i stället för att fylla hela skärmen.</string>
-    <string name="landing_catch_all_title">Erbjud att öppna alla filer</string>
-    <string name="landing_sponsor">Stöd oss på GitHub</string>
-    <string name="landing_recent_removed">Borttagen från listan</string>
+    <string name="landing_catch_all_title">Erbjud att öppna alla filer</string>    <string name="landing_recent_removed">Borttagen från listan</string>
     <string name="landing_undo">Ångra</string>
     <string name="landing_open_file">Öppna en fil</string>
     <string name="landing_new_document">Nytt dokument</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Tack! Lämna redigeringsläget för att använda alla Pro-verktyg.</string>
     <string name="pass_restored">Ditt köp har återställts. Pro-funktionerna är aktiverade.</string>
     <string name="pass_restored_editing">Ditt köp har återställts. Lämna redigeringsläget för att använda alla Pro-verktyg.</string>
-    <string name="pass_on_editing">Pro-funktionerna är aktiverade. Lämna redigeringsläget för att använda alla Pro-verktyg.</string>
-    <string name="menu_support">Stöd appen</string>
-    <string name="trial_start_title">7 dagar Pro, gratis</string>
+    <string name="pass_on_editing">Pro-funktionerna är aktiverade. Lämna redigeringsläget för att använda alla Pro-verktyg.</string>    <string name="trial_start_title">7 dagar Pro, gratis</string>
     <string name="trial_start_body">Alla redigeringsverktyg och inga annonser i 7 dagar. Ingen betalning, inget konto.</string>
     <string name="trial_start_after">Därefter är appen fortfarande gratis. Annonser eller ett köp betalar för utvecklingen.</string>
     <string name="trial_privacy">Det du läser och redigerar spåras inte. Dina dokument lämnar aldrig enheten.</string>
     <string name="trial_got_it">Uppfattat</string>
-    <string name="trial_row">Pro gratis</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d dag kvar</item>
-        <item quantity="other">%d dagar kvar</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro gratis: %d dag kvar</item>
         <item quantity="other">Pro gratis: %d dagar kvar</item>

@@ -1,7 +1,6 @@
 package app.opendocument.droid.ui.widget
 
 import android.net.Uri
-import androidx.annotation.StringRes
 import app.opendocument.core.FileType
 
 /** One item of the home screen: a tile of the grid, or a row as wide as it. */
@@ -40,16 +39,6 @@ sealed class LandingItem {
         override val id: String = "row_end"
     }
 
-    /** A row with an icon, a label and [trailing] text, such as the trial's days. */
-    data class Action(
-        val action: Int,
-        @param:StringRes val label: Int,
-        val icon: Int,
-        val trailing: String? = null,
-    ) : LandingItem() {
-        override val id: String = "action:$action"
-    }
-
     /** Before the first document: where to find a file, and what the app does. */
     data object Intro : LandingItem() {
         override val id: String = "intro"
@@ -58,9 +47,5 @@ sealed class LandingItem {
     /** A search that matches no document's name. */
     data object NoMatch : LandingItem() {
         override val id: String = "no_match"
-    }
-
-    companion object {
-        const val ACTION_SUPPORT: Int = 1
     }
 }

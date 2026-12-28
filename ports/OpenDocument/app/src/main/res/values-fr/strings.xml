@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Ce que vous pouvez faire</string>
     <string name="landing_pagination_title">Afficher les bords de page</string>
     <string name="landing_pagination_body">Conserver les marges latérales d\'une page imprimée au lieu de remplir l\'écran.</string>
-    <string name="landing_catch_all_title">Proposer d\'ouvrir tous les fichiers</string>
-    <string name="landing_sponsor">Soutenez-nous sur GitHub</string>
-    <string name="landing_recent_removed">Retiré des récents</string>
+    <string name="landing_catch_all_title">Proposer d\'ouvrir tous les fichiers</string>    <string name="landing_recent_removed">Retiré des récents</string>
     <string name="landing_undo">Annuler</string>
     <string name="landing_open_file">Ouvrir un fichier</string>
     <string name="landing_new_document">Nouveau document</string>
@@ -249,19 +247,11 @@
     <string name="pass_unlocked_editing">Merci ! Quittez le mode édition pour utiliser tous les outils Pro.</string>
     <string name="pass_restored">Votre achat a été restauré. Les fonctionnalités Pro sont activées.</string>
     <string name="pass_restored_editing">Votre achat a été restauré. Quittez le mode édition pour utiliser tous les outils Pro.</string>
-    <string name="pass_on_editing">Les fonctionnalités Pro sont activées. Quittez le mode édition pour utiliser tous les outils Pro.</string>
-    <string name="menu_support">Soutenir l\'application</string>
-    <string name="trial_start_title">7 jours de Pro offerts</string>
+    <string name="pass_on_editing">Les fonctionnalités Pro sont activées. Quittez le mode édition pour utiliser tous les outils Pro.</string>    <string name="trial_start_title">7 jours de Pro offerts</string>
     <string name="trial_start_body">Tous les outils de modification et aucune publicité pendant 7 jours. Sans paiement, sans inscription.</string>
     <string name="trial_start_after">Ensuite, l\'application reste gratuite. La publicité ou un achat financent son développement.</string>
     <string name="trial_privacy">Ce que vous lisez et modifiez n\'est pas pisté. Vos documents ne quittent jamais votre appareil.</string>
     <string name="trial_got_it">J\'ai compris</string>
-    <string name="trial_row">Pro offert</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d jour restant</item>
-        <item quantity="many">%d jours restants</item>
-        <item quantity="other">%d jours restants</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Pro offert : encore %d jour</item>
         <item quantity="many">Pro offert : encore %d jours</item>

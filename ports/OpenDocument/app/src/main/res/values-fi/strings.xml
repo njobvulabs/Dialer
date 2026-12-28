@@ -70,9 +70,7 @@
     <string name="landing_section_intro">Mitä voit tehdä</string>
     <string name="landing_pagination_title">Näytä sivun reunat</string>
     <string name="landing_pagination_body">Säilytä tulostetun sivun reunukset sen sijaan, että teksti täyttäisi koko näytön.</string>
-    <string name="landing_catch_all_title">Tarjoudu avaamaan mikä tahansa tiedosto</string>
-    <string name="landing_sponsor">Tue meitä GitHubissa</string>
-    <string name="landing_recent_removed">Poistettu viimeisimmistä</string>
+    <string name="landing_catch_all_title">Tarjoudu avaamaan mikä tahansa tiedosto</string>    <string name="landing_recent_removed">Poistettu viimeisimmistä</string>
     <string name="landing_undo">Kumoa</string>
     <string name="landing_open_file">Avaa tiedosto</string>
     <string name="landing_new_document">Uusi asiakirja</string>
@@ -249,18 +247,11 @@
     <string name="pass_unlocked_editing">Kiitos! Poistu muokkaustilasta, niin voit käyttää kaikkia Pro-työkaluja.</string>
     <string name="pass_restored">Ostoksesi on palautettu. Pro-ominaisuudet ovat käytössä.</string>
     <string name="pass_restored_editing">Ostoksesi on palautettu. Poistu muokkaustilasta, niin voit käyttää kaikkia Pro-työkaluja.</string>
-    <string name="pass_on_editing">Pro-ominaisuudet ovat käytössä. Poistu muokkaustilasta, niin voit käyttää kaikkia Pro-työkaluja.</string>
-    <string name="menu_support">Tue sovellusta</string>
-    <string name="trial_start_title">7 päivää Prota ilmaiseksi</string>
+    <string name="pass_on_editing">Pro-ominaisuudet ovat käytössä. Poistu muokkaustilasta, niin voit käyttää kaikkia Pro-työkaluja.</string>    <string name="trial_start_title">7 päivää Prota ilmaiseksi</string>
     <string name="trial_start_body">Kaikki muokkaustyökalut ilman mainoksia 7 päivän ajan. Ei maksua, ei rekisteröitymistä.</string>
     <string name="trial_start_after">Sen jälkeen sovellus pysyy ilmaisena. Mainokset tai ostos rahoittavat sen kehitystä.</string>
     <string name="trial_privacy">Sitä, mitä luet ja muokkaat, ei seurata. Asiakirjasi eivät koskaan poistu laitteeltasi.</string>
     <string name="trial_got_it">Selvä</string>
-    <string name="trial_row">Ilmainen Pro</string>
-    <plurals name="trial_days_left">
-        <item quantity="one">%d päivä jäljellä</item>
-        <item quantity="other">%d päivää jäljellä</item>
-    </plurals>
     <plurals name="trial_counter">
         <item quantity="one">Ilmainen Pro: %d päivä jäljellä</item>
         <item quantity="other">Ilmainen Pro: %d päivää jäljellä</item>
