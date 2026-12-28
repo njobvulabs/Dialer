@@ -209,8 +209,6 @@
     <string name="invalid_file">Fișierul nu există sau lipsește permisiunea de a citi sau scrie în el</string>
     <string name="file_name_empty_error">Numele fișierului nu poate fi gol</string>
     <string name="error_occurred_detail">A survenit o eroare: %1$s</string>
-    <string name="donation_encouragement">NewPipe este dezvoltat de voluntari care își petrec timpul liber pentru a îți oferi cea mai bună experiență de utilizare. Contribuie și tu pentru a ajuta dezvoltatorii să facă NewPipe și mai bun, în timp ce aceștia se bucură de o ceașcă de cafea.</string>
-    <string name="give_back">Oferă Înapoi</string>
     <string name="website_title">Site Web</string>
     <string name="website_encouragement">Vizitează site-ul NewPipe pentru mai multe informații si noutăți.</string>
     <string name="title_last_played">Ultimele vizionări</string>
@@ -239,7 +237,6 @@
     <string name="create">Creați</string>
     <string name="dismiss">Respingeți</string>
     <string name="rename">Redenumiți</string>
-    <string name="donation_title">Donează</string>
     <string name="import_settings">Vreți să importați și setările?</string>
     <string name="name">Nume</string>
     <string name="playlist_creation_success">Listă de redare creată</string>

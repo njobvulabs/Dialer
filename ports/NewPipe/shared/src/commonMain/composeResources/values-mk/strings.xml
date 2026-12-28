@@ -4,7 +4,6 @@
     <string name="show_age_restricted_content_title">Прикажи содржини со возрасно ограничување</string>
     <string name="import_data_summary">Ги заменува вашите тековни историја, претплати, плејлисти и (по избор) поставки</string>
     <string name="export_data_summary">Извези историја, претплати, плејлисти и поставки</string>
-    <string name="donation_encouragement">NewPipe го развиваат волонтери што го трошат своето слободно време за да ви го дадат најдоброто корисничко искуство. Возвратете им за да им помогнете на програмерите да го направат NewPipe уште подобар додека пијат кафе.</string>
     <string name="enable_disposed_exceptions_title">Пријави грешки надвор од животниот циклус</string>
     <string name="clear_views_history_summary">Ја брише историјата на пуштени стримови и позициите на репродукција</string>
     <string name="delete_view_history_alert">Да се избрише целата историја на гледање?</string>
@@ -76,8 +75,6 @@
     <string name="contribution_title">Придонесете</string>
     <string name="contribution_encouragement">Без разлика дали имате идеи за превод, промени во дизајнот, чистење на кодот или навистина големи промени во кодот, помошта е секогаш добредојдена. Колку повеќе се направи, толку подобро станува!</string>
     <string name="view_on_github">Види на GitHub</string>
-    <string name="donation_title">Донирај</string>
-    <string name="give_back">Возврати</string>
     <string name="website_title">Веб-страница</string>
     <string name="website_encouragement">Посетете ја веб-страницата на NewPipe за повеќе информации и новости.</string>
     <string name="privacy_policy_title">Политика за приватност на NewPipe</string>

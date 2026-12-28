@@ -197,7 +197,6 @@
     <string name="app_license_title">নিউপাইপের অনুমতি</string>
     <string name="read_privacy_policy">পড়ুন গোপনীয়তার নীতিমালা</string>
     <string name="privacy_policy_title">নিউপাইপের গোপনীয়তার নীতি</string>
-    <string name="give_back">ফিরিয়ে দিন</string>
     <string name="view_on_github">গিটহাবে দেখুন</string>
     <string name="title_licenses">তৃতীয়পক্ষ অনুমতি</string>
     <string name="charset_letters_and_digits">শব্দ ও নম্বর</string>
@@ -277,7 +276,6 @@
     <string name="action_history">ইতিহাস</string>
     <string name="title_activity_history">ইতিহাস</string>
     <string name="tab_licenses">অনুমতিসমূহ</string>
-    <string name="donation_title">অনুদান</string>
     <string name="contribution_title">অনুদান</string>
     <string name="settings_category_downloads_title">ডাউনলোড</string>
     <string name="dismiss">সরাও</string>
@@ -445,7 +443,6 @@
     <string name="notification_colorize_summary">অ্যান্ড্রয়েডকে থাম্বনেইলের প্রধান রং অনুযায়ী রঙিন করুন (উল্লেখ্য যে, এটি সব ডিভাইসে উপলব্ধ নয়)</string>
     <string name="unknown_format">অজানা ধরন</string>
     <string name="contribution_encouragement">ভাষান্তর , কোড মোছা অথবা প্রয়োজনীয় গুরুত্বপূর্ণ কোড সমন্বয় করার মতো এমন ধারনা যদি আপনার থেকে থাকে তা সব সময় সাদরে গৃহীত হবে । যত উন্নত করা হবে ততই এটি ভালো হয়ে উঠবে !</string>
-    <string name="donation_encouragement">সেচ্ছাসেবক কারিগর নিজেদের অবসর সময়ে তৈরি করেছে নিউপাইপ যা আপনাকে দেয় সেরা ব্যবহাকারি অভিজ্ঞতা । কারিগরদের বিনিময়ে সাহায্য করুন যাতে নিউপাইপ আরো উন্নত হয় যেইসময়টাতে তারা তাদের এককাপ কফি উপোভোগ করছে ।</string>
     <string name="app_license">নিউপাইপ হলো বিনামূল্যের কপিলেফট সফটও্যয়ার । যা আপনি ব্যবহার,চর্চা,ভাগাভাগি এবং স্বেচ্ছায় উন্নত করতে পারেন । বিশেষ করে এটিকে আপনি পূনর্প্রদান এবং পরিবর্তন করতে পারেন মুক্ত সফটও্যয়ার প্রতিষ্ঠানের প্রকাশিত GNU ( General Public License) এর মাধ্যমে, হয় অনুমতি পত্রের ৩য় তম সংস্করণ অথবা পুরোনো কোনো সংস্করণ অনুযায়ী ( আপনার যেটি ইচ্ছা) ।</string>
     <string name="faq_title">প্রায়ই জিজ্ঞেস করা প্রশ্নসমূহ</string>
     <string name="faq_description">আপনার যদি এই অ্যাপ ব্যবহারে অসুবিধে হয়, তবে এইসব সাধারন প্রশ্ন গুলোর উত্তরসমূহ অবশ্যই দেখেনিন ।</string>

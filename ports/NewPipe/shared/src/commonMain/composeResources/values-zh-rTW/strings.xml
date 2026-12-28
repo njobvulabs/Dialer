@@ -10,9 +10,6 @@
     <string name="contribution_title">貢獻</string>
     <string name="contribution_encouragement">不管您有什麼點子 ── 翻譯、設計、清理或撰寫大量程式碼 ── 我們永遠歡迎您來幫忙。做得越多，NewPipe 就會更好！</string>
     <string name="view_on_github">在 GitHub 上檢視</string>
-    <string name="donation_title">捐款</string>
-    <string name="donation_encouragement">NewPipe 由志願者所開發，他們花費他們的空閒時間務求為您帶來最佳的使用體驗。現在是時候回過頭來，讓我們的開發人員能夠在使 NewPipe 更臻完美的同時，享受一杯咖啡。</string>
-    <string name="give_back">回饋</string>
     <string name="website_title">網站</string>
     <string name="website_encouragement">如欲了解更多有關 NewPipe 的資訊和新聞，請造訪我們的網站。</string>
     <string name="privacy_policy_title">NewPipe 的隱私政策</string>

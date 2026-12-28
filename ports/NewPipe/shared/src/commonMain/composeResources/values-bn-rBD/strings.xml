@@ -9,9 +9,6 @@
     <string name="contribution_title">অনুদান</string>
     <string name="contribution_encouragement">ভাষান্তর , কোড মোছা অথবা প্রয়োজনীয় গুরুত্বপূর্ণ কোড সমন্বয় করার মতো এমন ধারনা যদি আপনার থেকে থাকে তা সব সময় সাদরে গৃহীত হবে । যত উন্নত করা হবে ততই এটি ভালো হয়ে উঠবে !</string>
     <string name="view_on_github">গিটহাবে দেখুন</string>
-    <string name="donation_title">অনুদান</string>
-    <string name="donation_encouragement">সেচ্ছাসেবক কারিগর নিজেদের অবসর সময়ে তৈরি করেছে নিউপাইপ যা আপনাকে দেয় সেরা ব্যবহাকারি অভিজ্ঞতা । কারিগরদের বিনিময়ে সাহায্য করুন যাতে নিউপাইপ আরো উন্নত হয় যেইসময়টাতে তারা তাদের এককাপ কফি উপোভোগ করছে ।</string>
-    <string name="give_back">ফিরিয়ে দিন</string>
     <string name="website_title">ওয়েবসাইট</string>
     <string name="website_encouragement">আরো তথ্য ও খবরের জন্য যান নিউপাইপ ওয়েবসাইটে ।</string>
     <string name="privacy_policy_title">নিউপাইপের গোপনীয়তার নীতি</string>

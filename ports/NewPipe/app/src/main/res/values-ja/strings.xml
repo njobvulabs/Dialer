@@ -143,8 +143,6 @@
     <string name="settings_file_replacement_character_title">置換文字</string>
     <string name="charset_letters_and_digits">文字と数字</string>
     <string name="charset_most_special_characters">ほとんどの特殊文字</string>
-    <string name="donation_title">寄付する</string>
-    <string name="donation_encouragement">NewPipeは、最高のユーザー体験を届けるために、ボランティアが自由時間を使って開発しています。開発者がコーヒーを楽しみながらNewPipeをさらに良くできるよう、ぜひ支援してください。</string>
     <string name="website_title">ウェブサイト</string>
     <string name="website_encouragement">詳しい情報や最新ニュースについては、NewPipeのウェブサイトをご覧ください。</string>
     <string name="title_activity_history">履歴</string>
@@ -260,7 +258,6 @@
         <item quantity="other">再生回数 %s回</item>
     </plurals>
     <string name="one_item_deleted">1 つのアイテムが削除されました。</string>
-    <string name="give_back">支援する</string>
     <string name="privacy_policy_encouragement">NewPipeプロジェクトは、ユーザーのプライバシーを非常に重視しています。そのため、このアプリがユーザーの同意なくデータを収集することはありません。\nNewPipeのプライバシーポリシーでは、クラッシュレポートを送信した際に、どのようなデータが送信および保存されるかを詳しく説明しています。</string>
     <string name="app_license">NewPipeは、コピーレフトの自由ソフトウェアです。自由に使用、研究、共有、改良できます。具体的には、フリーソフトウェア財団が公開しているGNU General Public Licenseのバージョン3、またはそれ以降の任意のバージョンの条件に従って、再配布や改変を行えます。</string>
     <string name="title_last_played">最終再生日時</string>

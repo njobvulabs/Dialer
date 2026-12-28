@@ -143,8 +143,6 @@
     <string name="settings_file_replacement_character_title">ファイルみいなじちゃーしゅうせい</string>
     <string name="charset_letters_and_digits">むじんでぃすーいんじ</string>
     <string name="charset_most_special_characters">むじんでぃすーいんじんでぃ、おおくぬとぅくしゅむじ</string>
-    <string name="donation_title">ちーふ</string>
-    <string name="donation_encouragement">NewPipeー、うんじゅんかいさいこうぬたいきんていきょうすんでぃ、ボランティアぬじぶんぬちゃーぬじかんちかてぃかいはちそーいびーん。かいはちしゃぬちゃーがコーヒーぬまがちーNewPipeけいずいちゅてぃちーにかいりょうないるよう、ぐさいんうにげーさびら。</string>
     <string name="website_title">ウェブサイト</string>
     <string name="website_encouragement">NewPipeぬくわしさんじょうほうやさいしんじょうほうにちいてぃは、ウェブサイトんーちくぃみそーれー。</string>
     <string name="title_activity_history">りりき</string>
@@ -262,7 +260,6 @@
         <item quantity="other">さいせいかいすん %sかい</item>
     </plurals>
     <string name="one_item_deleted">てぃーちぬアイテムぬさちゅるじょさりやびたん。</string>
-    <string name="give_back">しーいんすん</string>
     <string name="privacy_policy_encouragement">NewPipeプロジェクトーうんじゅがプライバシーふぃじょうにてーしちなちょーいびーん。うんじゅがちゃーいがねーんかぎり、アプレーいかなるデータんしゅうしゅうさびらん。 \nNewPipeぬプライバシー・ポリシーっしぇー、クラッシュリポートそうしんじんかいちゃぬぐとーるしゅるいぬデータぬあんしん・きるくされいがしーょうさいにしちめいそーいびーん。</string>
     <string name="app_license">NewPipeーコピーレフトなソフトウェアやいびーん。うんじょーじゆうにうりさし、きんきゅうしー、きょうゆうし、あんしがいじんするくとぅがなやびーん。うんじょー、GNUフリーソフトウェアじぇーやんんがかんかいすん GNU General Publicライセンスバージョン3いかぬむとぅんかい、じゆうにさえーいーん・しゅうせいうくないるくとぅがなやびーん。</string>
     <string name="title_last_played">さいしゅうさいせいにちじ</string>

@@ -8,10 +8,7 @@
     <string name="contribution_title">Помочь проекту</string>
     <string name="contribution_encouragement">Будь то перевод, изменения дизайна, чистка кода или серьёзная переработка - любая помощь приветствуется. Чем больше сделано, тем лучше становится проект!</string>
     <string name="view_on_github">Открыть на GitHub</string>
-    <string name="donation_title">Пожертвовать</string>
     <string name="navigate_back">Назад</string>
-    <string name="donation_encouragement">NewPipe разрабатывают волонтёры, которые тратят свободное время, чтобы сделать приложение как можно удобнее. Поддержите разработчиков и помогите им сделать NewPipe ещё лучше - хотя бы за чашкой кофе.</string>
-    <string name="give_back">Поддержать проект</string>
     <string name="website_title">Веб-сайт</string>
     <string name="website_encouragement">Посетите сайт NewPipe, чтобы узнать больше и ознакомиться с новостями.</string>
     <string name="privacy_policy_title">Политика конфиденциальности NewPipe</string>

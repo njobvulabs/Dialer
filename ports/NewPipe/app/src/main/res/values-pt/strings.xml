@@ -193,7 +193,6 @@
     <string name="detail_drag_description">Arraste para reordenar</string>
     <string name="create">Criar</string>
     <string name="rename">Mudar nome</string>
-    <string name="donation_title">Doar</string>
     <string name="no_player_found_toast">Reprodutor de vídeo não encontrado (pode instalar VLC para o efeito).</string>
     <string name="controls_download_desc">Descarregar ficheiro</string>
     <string name="controls_add_to_playlist_title">Adicionar a</string>
@@ -277,8 +276,6 @@
     <string name="delete_search_history_alert">Apagar todo o histórico de pesquisas?</string>
     <string name="search_history_deleted">Histórico de pesquisa apagado</string>
     <string name="one_item_deleted">1 item eliminado.</string>
-    <string name="donation_encouragement">O NewPipe é desenvolvido por voluntários que passam o seu tempo livre a trazer-lhe a melhor experiência de utilizador. Retribua para ajudar os programadores a fazer o NewPipe ainda melhor enquanto tomam uma chávena de café.</string>
-    <string name="give_back">Retribuir</string>
     <string name="privacy_policy_title">Política de Privacidade do NewPipe</string>
     <string name="privacy_policy_encouragement">O projeto NewPipe leva a sua privacidade muito a sério. Portanto, a app não coleta nenhum dado sem o seu consentimento.\nA política de privacidade do NewPipe explica detalhadamente quais dados são enviados e armazenados ao enviar um relatório de erro.</string>
     <string name="read_privacy_policy">Leia a política de privacidade</string>

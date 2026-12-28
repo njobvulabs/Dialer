@@ -205,8 +205,6 @@
     <string name="contribution_title">มีส่วนช่วย</string>
     <string name="contribution_encouragement">ไม่ว่าคุณจะมีไอเดียเกี่ยวกับ การแปล การเปลี่ยนแปลงดีไซน์ การปรับปรุงโค้ด หรือการเปลี่ยนแปลงโค้ดครั้งใหญ่ เรายินดีรับความช่วยเหลือเสมอ ยิ่งมากเท่าไหร่ก็ยิ่งดีเท่านั้น!</string>
     <string name="view_on_github">ดูบน GitHub</string>
-    <string name="donation_title">บริจาค</string>
-    <string name="give_back">ตอบแทน</string>
     <string name="website_title">เว็บไซต์</string>
     <string name="website_encouragement">เยี่ยมชมเว็บไซต์ NewPipe เพื่อดูข้อมูลและข่าวสารเพิ่มเติม</string>
     <string name="privacy_policy_title">นโยบายความเป็นส่วนตัวของ NewPipe</string>
@@ -415,7 +413,6 @@
     <string name="card">การ์ด</string>
     <string name="feed_show_upcoming">กำลังจะมา</string>
     <string name="search_with_service_name">ค้นหา %1$s</string>
-    <string name="donation_encouragement">NewPipe พัฒนาโดยอาสาสมัครที่ใช้เวลาว่างในการมอบประสบการณ์การใช้งานที่ดีที่สุดให้กับคุณ ร่วมสนับสนุนนักพัฒนาให้สร้าง NewPipe ให้ดียิ่งขึ้นไปพร้อมกับการจิบกาแฟไป</string>
     <string name="app_license">NewPipe เป็นซอฟต์แวร์เสรีแบบ copyleft: คุณสามารถใช้งาน ศึกษา แบ่งปัน และปรับปรุงได้ตามต้องการ โดยเฉพาะอย่างยิ่ง คุณสามารถแจกจ่ายซ้ำและ/หรือแก้ไขได้ภายใต้เงื่อนไขของ GNU General Public License ที่เผยแพร่โดย Free Software Foundation ไม่ว่าจะเป็นเวอร์ชัน 3 ของ License หรือ (ตามที่คุณเลือก) เวอร์ชันใด ๆ ที่ใหม่กว่า</string>
     <string name="faq_title">คำถามที่พบบ่อย</string>
     <string name="faq_description">หากคุณประสบปัญหาในการใช้งานแอป โปรดตรวจสอบคำตอบสำหรับคำถามที่พบบ่อยเหล่านี้!</string>

@@ -10,9 +10,6 @@
     <string name="contribution_title">Contribuir</string>
     <string name="contribution_encouragement">Caso tenha ideias; tradução, alterações de design, limpeza de código ou alterações realmente pesadas de código, a ajuda é sempre bem-vinda. Quanto mais for feito, melhor será!</string>
     <string name="view_on_github">Ver no GitHub</string>
-    <string name="donation_title">Doar</string>
-    <string name="donation_encouragement">O NewPipe é desenvolvido por voluntários que passam o seu tempo livre a trazer-lhe a melhor experiência de utilizador. Retribua para ajudar os programadores a fazer o NewPipe ainda melhor enquanto tomam uma chávena de café.</string>
-    <string name="give_back">Retribuir</string>
     <string name="website_title">Site</string>
     <string name="website_encouragement">Visite o site do NewPipe para mais informações e novidades.</string>
     <string name="privacy_policy_title">Política de Privacidade do NewPipe</string>

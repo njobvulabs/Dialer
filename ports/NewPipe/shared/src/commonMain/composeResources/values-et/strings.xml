@@ -10,9 +10,6 @@
     <string name="contribution_title">Tee kaastööd</string>
     <string name="contribution_encouragement">Kui sul on ideid kujunduse muutmise, koodi puhastamise või suurema edasiarenduse osas - abi on alati teretulnud. Mida rohkem tehtud, seda paremaks läheb!</string>
     <string name="view_on_github">Vaata GitHubis</string>
-    <string name="donation_title">Toeta meid rahaliselt</string>
-    <string name="donation_encouragement">NewPipe'i arendajad on vabatahtlikud, kes kulutavad oma vaba aega, toomaks sulle parimat kasutuskogemust. On aeg anda tagasi aidates arendajaid ja muuta NewPipe'i veel paremaks, nautides ise tassi kohvi.</string>
-    <string name="give_back">Anna kogukonnale tagasi</string>
     <string name="website_title">Veebisait</string>
     <string name="website_encouragement">Täiendava info ja uudiste lugemiseks külasta NewPipe'i veebisaiti.</string>
     <string name="privacy_policy_title">NewPipe'i andmekaitsepõhimõtted</string>

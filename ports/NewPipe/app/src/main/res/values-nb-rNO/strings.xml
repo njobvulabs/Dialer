@@ -179,9 +179,6 @@
     <string name="trending">På vei opp</string>
     <string name="start_here_on_background">Start avspilling i bakgrunnen</string>
     <string name="start_here_on_popup">Start avspilling i et oppsprett</string>
-    <string name="donation_title">Donér</string>
-    <string name="donation_encouragement">NewPipe utvikles av bidragsytere som bruker fritiden sin på å gi deg den beste brukeropplevelsen. Gi tilbake til miljøet for å hjelpe utviklerne med å gjøre NewPipe enda bedre mens de nyter en kopp kaffe.</string>
-    <string name="give_back">Gi tilbake</string>
     <string name="website_title">Nettside</string>
     <string name="website_encouragement">Besøk NewPipe-nettsiden for mer info og nyheter.</string>
     <string name="default_content_country_title">Forvalgt innholdsland</string>

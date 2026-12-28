@@ -215,9 +215,6 @@
     <string name="contribution_title">Дапамога праекту</string>
     <string name="contribution_encouragement">Вітаецца ўсё - ідэі, пераклад, змены дызайну, чыстка кода або велізарныя змены ў кодзе. Чым больш зроблена, тым лепш!</string>
     <string name="view_on_github">Старонка на GitHub</string>
-    <string name="donation_title">Ахвяраванне</string>
-    <string name="donation_encouragement">NewPipe распрацаваны валанцёрамі, якія прысвячаюць свой вольны час, каб паляпшаць для вас праграму. Зрабіце і вы для іх добрае, хай распрацоўшчыкі пацешаць сябе кубачкам кавы пакуль працуюць над NewPipe.</string>
-    <string name="give_back">Падтрымаць грашыма</string>
     <string name="website_title">Вэб-сайт</string>
     <string name="website_encouragement">Наведайце вэб-сайт, каб атрымаць больш інфармацыі і паглядзець апошнія навіны NewPipe.</string>
     <string name="privacy_policy_title">Палітыка прыватнасці NewPipe</string>

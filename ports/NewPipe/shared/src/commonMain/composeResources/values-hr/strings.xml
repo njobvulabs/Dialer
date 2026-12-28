@@ -10,7 +10,6 @@
     <string name="license">Od %1$s pod %2$s</string>
     <string name="tab_about">Informacije i ČPP</string>
     <string name="contribution_title">Doprinesi</string>
-    <string name="give_back">Daj nešto zauzvrat</string>
     <string name="website_title">Web-stranica</string>
     <string name="website_encouragement">Posjeti NewPipe web-stranicu za više informacija i vijesti.</string>
     <string name="privacy_policy_title">NewPipe pravila o privatnosti</string>
@@ -25,8 +24,6 @@
     <string name="tab_licenses">Licence</string>
     <string name="contribution_encouragement">Ako imate ideja za prijevod, promjene u dizajnu, čišćenje koda ili neke veće promjene u kodu, pomoć je uvijek dobrodošla. Što više radimo, to bolji postajemo!</string>
     <string name="view_on_github">Pogledaj na GitHubu</string>
-    <string name="donation_title">Doniraj</string>
-    <string name="donation_encouragement">NewPipe razvijaju volonteri koji provode vrijeme kako bi doprinijeli najboljem korisničkom iskustvu. Doprinesi programerima kako bi poboljšali NewPipe dok uživaju u šalici kave.</string>
     <string name="settings">Postavke</string>
     <string name="search">Pretraga</string>
     <string name="content">Sadržaj</string>

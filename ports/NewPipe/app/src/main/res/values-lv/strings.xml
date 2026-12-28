@@ -59,9 +59,6 @@
     <string name="privacy_policy_title">NewPipe konfidencialitātes politika</string>
     <string name="website_encouragement">Apmeklējiet NewPipe vietni, lai iegūtu vairāk informācijas un jaunumus.</string>
     <string name="website_title">Vietne</string>
-    <string name="give_back">Atbalstīt projektu</string>
-    <string name="donation_encouragement">NewPipe izstrādā brīvprātīgie savā brīvajā laikā, lai nodrošinātu jums pašu labāko lietošanas pieredzi. Atbalstiet izstrādātājus, lai palīdzētu padarīt NewPipe vēl labāku, kamēr viņi bauda tasi kafijas.</string>
-    <string name="donation_title">Ziedot</string>
     <string name="view_on_github">Skatīt GitHub</string>
     <string name="contribution_encouragement">Neatkarīgi no tā, vai tās ir tulkojuma, dizaina izmaiņas, koda tīrīšanas un sakārtošanas vai patiešām apjomīgas koda izmaiņas idejas — jebkura palīdzība vienmēr ir gaidīta. Kopā mēs varam padarīt NewPipe projektu vēl labāku!</string>
     <string name="contribution_title">Dot savu artavu</string>
