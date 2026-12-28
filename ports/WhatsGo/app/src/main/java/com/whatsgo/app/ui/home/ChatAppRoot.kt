@@ -441,7 +441,7 @@ fun ChatAppRoot(
 
                                         dest == BottomDest.UPDATES -> UpdatesTopBar(
                                             onComposeClick = { showStatusComposer = true },
-                                            onMenuClick = { },
+                                            onMenuClick = { settingsCategory = "privacy" },
                                             containerColor = chromeColor
                                         )
 

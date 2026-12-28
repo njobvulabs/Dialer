@@ -4,12 +4,18 @@ import com.whatsgo.app.R
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,6 +93,7 @@ internal fun UpdatesTopBar(
     onMenuClick: () -> Unit,
     containerColor: Color = MaterialTheme.colorScheme.background
 ) {
+    var expanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Surface(color = containerColor, contentColor = MaterialTheme.colorScheme.onBackground, tonalElevation = 0.dp) {
         Row(
             modifier = Modifier
@@ -106,8 +113,20 @@ internal fun UpdatesTopBar(
             IconButton(onClick = onComposeClick) {
                 Icon(Icons.Filled.Edit, contentDescription = stringResource(com.whatsgo.app.R.string.ui_new_status))
             }
-            IconButton(onClick = onMenuClick) {
-                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(com.whatsgo.app.R.string.ui_more_options))
+            Box {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(com.whatsgo.app.R.string.ui_more_options))
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(com.whatsgo.app.R.string.ui_settings)) },
+                        onClick = { expanded = false; onMenuClick() }
+                    )
+                }
             }
         }
     }

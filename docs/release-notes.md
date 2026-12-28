@@ -6,6 +6,7 @@
 - Added **Bing wallpapers** mode for the launcher background (`launcher_wallpaper_mode = 2`, `util/BingWallpapers.kt`): fetches up to 8 recent daily Bing images on a 12-hour throttle with optional Wi-Fi-only guard, caches under `filesDir/bing_wallpapers`, reuses existing slideshow interval/shuffle settings, shows Bing image copyright attribution in Launcher Settings, and clears Bing cache on reset.
 - Removed ODR “Support the app” / sponsor / trial-support rows from the Foss-equivalent build.
 - Removed mpvEx About-screen Donate section and NewPipe Donate drawer/About links/strings; donation URLs/resources are no longer exposed in the ported app UI.
+- Fixed WhatsGo/WhatsGo2 Settings > About not opening (use `ic_whatsgo_launcher_foreground` + required Material3 expressive imports) and made the Updates/Status 3-dots menu actionable (opens Status privacy settings) in both ports.
 
 ## Version 2026-12-26
 - Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.

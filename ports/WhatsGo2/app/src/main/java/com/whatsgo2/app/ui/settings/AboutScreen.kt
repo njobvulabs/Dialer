@@ -35,6 +35,9 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -255,7 +258,7 @@ private fun Hero(version: String) {
                 )
                 // The launcher foreground keeps wide safe-zone margins, so it is drawn oversized.
                 Image(
-                    painterResource(R.drawable.ic_launcher_foreground),
+                    painterResource(R.drawable.ic_whatsgo_launcher_foreground),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(cs.onPrimary),
                     modifier = Modifier.requiredSize(160.dp)
@@ -300,7 +303,7 @@ private fun Hero(version: String) {
 }
 
 /** Website, Telegram and GitHub stars as one connected button group instead of three rows. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LinkRow(stars: Int?, open: (String) -> Unit) {
     val starCount = stars?.let {
