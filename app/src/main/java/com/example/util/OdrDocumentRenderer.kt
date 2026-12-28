@@ -11,7 +11,7 @@ import java.io.File
 import java.util.UUID
 
 object OdrDocumentRenderer {
-    const val VERSION = "7.8.0"
+    const val VERSION = "7.18.0"
 
     val PRIMARY_EXTENSIONS = setOf(
         "doc",

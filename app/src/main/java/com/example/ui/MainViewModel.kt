@@ -24,6 +24,8 @@ import com.example.ui.screens.sandbox.SandboxApp
 import com.example.ui.screens.sandbox.SandboxActions
 import com.example.ui.theme.AppAccent
 import com.example.ui.theme.AppThemeMode
+import com.example.util.BingWallpaperResult
+import com.example.util.BingWallpapers
 import com.example.util.ContactNumbers
 import com.example.util.DeviceContacts
 import com.example.util.FolderStats
@@ -273,15 +275,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         setLauncherWallpaperSlideIndex(0)
     }
 
-    // Slideshow backgrounds: mode 0 uses the single image above, mode 1 rotates
-    // the ordered paths below. The files live in filesDir/launcher_slideshow.
     private val _launcherWallpaperMode = MutableStateFlow(
-        prefs.getInt("launcher_wallpaper_mode", 0).coerceIn(0, 1)
+        prefs.getInt("launcher_wallpaper_mode", LAUNCHER_WALLPAPER_STATIC)
+            .coerceIn(LAUNCHER_WALLPAPER_STATIC, LAUNCHER_WALLPAPER_BING)
     )
     val launcherWallpaperMode: StateFlow<Int> = _launcherWallpaperMode.asStateFlow()
 
     fun setLauncherWallpaperMode(mode: Int) {
-        val v = if (mode == 1) 1 else 0
+        val v = mode.coerceIn(LAUNCHER_WALLPAPER_STATIC, LAUNCHER_WALLPAPER_BING)
         if (_launcherWallpaperMode.value == v) return
         _launcherWallpaperMode.value = v
         prefs.edit().putInt("launcher_wallpaper_mode", v).apply()
@@ -355,6 +356,63 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun clearLauncherWallpaperCache() {
         _launcherWallpaperCachedPath.value = null
         _launcherWallpaperBitmap.value = null
+    }
+
+    private val _bingWallpaperPaths = MutableStateFlow(BingWallpapers.cached(getApplication()))
+    val bingWallpaperPaths: StateFlow<List<String>> = _bingWallpaperPaths.asStateFlow()
+
+    private val _bingWallpaperCredit = MutableStateFlow(BingWallpapers.credit(getApplication()))
+    val bingWallpaperCredit: StateFlow<String?> = _bingWallpaperCredit.asStateFlow()
+
+    private val _bingWallpaperWifiOnly = MutableStateFlow(prefs.getBoolean("bing_wifi_only", false))
+    val bingWallpaperWifiOnly: StateFlow<Boolean> = _bingWallpaperWifiOnly.asStateFlow()
+
+    fun setBingWallpaperWifiOnly(enabled: Boolean) {
+        if (_bingWallpaperWifiOnly.value == enabled) return
+        _bingWallpaperWifiOnly.value = enabled
+        prefs.edit().putBoolean("bing_wifi_only", enabled).apply()
+    }
+
+    private val _bingWallpaperSlideshow = MutableStateFlow(prefs.getBoolean("bing_slideshow", true))
+    val bingWallpaperSlideshow: StateFlow<Boolean> = _bingWallpaperSlideshow.asStateFlow()
+
+    fun setBingWallpaperSlideshow(enabled: Boolean) {
+        if (_bingWallpaperSlideshow.value == enabled) return
+        _bingWallpaperSlideshow.value = enabled
+        prefs.edit().putBoolean("bing_slideshow", enabled).apply()
+        clearLauncherWallpaperCache()
+        setLauncherWallpaperSlideIndex(0)
+    }
+
+    private var bingFetchJob: Job? = null
+
+    fun refreshBingWallpapersIfDue() {
+        if (_launcherWallpaperMode.value != LAUNCHER_WALLPAPER_BING) return
+        if (bingFetchJob?.isActive == true) return
+        if (_bingWallpaperWifiOnly.value && !BingWallpapers.isUnmetered(getApplication())) return
+        val last = BingWallpapers.lastFetch(getApplication())
+        if (System.currentTimeMillis() - last < BingWallpapers.MIN_INTERVAL_MS &&
+            _bingWallpaperPaths.value.isNotEmpty()
+        ) return
+        refreshBingWallpapers(force = false)
+    }
+
+    fun refreshBingWallpapers(
+        force: Boolean = false,
+        onResult: ((BingWallpaperResult) -> Unit)? = null
+    ) {
+        if (bingFetchJob?.isActive == true) return
+        bingFetchJob = viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                BingWallpapers.fetch(getApplication(), _bingWallpaperWifiOnly.value, force)
+            }
+            _bingWallpaperPaths.value = BingWallpapers.cached(getApplication())
+            if (result is BingWallpaperResult.Success) {
+                _bingWallpaperCredit.value = result.credit
+            }
+            clearLauncherWallpaperCache()
+            onResult?.invoke(result)
+        }
     }
 
     private fun parseWallpaperPaths(raw: String?): List<String> {
@@ -471,7 +529,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshLauncherBackgroundPrefs() {
         val wallpaper = prefs.getString("launcher_wallpaper", null)?.takeIf { it.isNotBlank() }
-        val mode = if (prefs.getInt("launcher_wallpaper_mode", 0) == 1) 1 else 0
+        val mode = prefs.getInt("launcher_wallpaper_mode", LAUNCHER_WALLPAPER_STATIC)
+            .coerceIn(LAUNCHER_WALLPAPER_STATIC, LAUNCHER_WALLPAPER_BING)
+        _bingWallpaperPaths.value = BingWallpapers.cached(getApplication())
+        _bingWallpaperCredit.value = BingWallpapers.credit(getApplication())
+        _bingWallpaperWifiOnly.value = prefs.getBoolean("bing_wifi_only", false)
+        _bingWallpaperSlideshow.value = prefs.getBoolean("bing_slideshow", true)
         val paths = parseWallpaperPaths(prefs.getString("launcher_wallpaper_paths", null))
             .filter { it.isNotBlank() }
             .distinct()
@@ -614,15 +677,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _pinnedAppIds.value = emptyList()
         _recentAppIds.value = emptyList()
         _launcherWallpaper.value = null
-        _launcherWallpaperMode.value = 0
+        _launcherWallpaperMode.value = LAUNCHER_WALLPAPER_STATIC
         _launcherWallpaperPaths.value = emptyList()
         _launcherSlideshowIntervalSec.value = 60
         _launcherSlideshowShuffle.value = false
         _launcherBackgroundOpacity.value = 1f
+        _bingWallpaperPaths.value = emptyList()
+        _bingWallpaperCredit.value = null
+        _bingWallpaperWifiOnly.value = false
+        _bingWallpaperSlideshow.value = true
         clearLauncherWallpaperCache()
         setLauncherWallpaperSlideIndex(0)
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { LauncherWallpapers.clear(getApplication<Application>()) }
+            runCatching { BingWallpapers.clear(getApplication<Application>()) }
         }
         _launcherShowDashboardPage.value = false
         _launcherShowNowPlaying.value = true
@@ -648,6 +716,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .remove("launcher_slideshow_interval")
             .remove("launcher_slideshow_shuffle")
             .remove("launcher_bg_opacity")
+            .remove("bing_wifi_only")
+            .remove("bing_slideshow")
             .putBoolean("launcher_show_dashboard_page", false)
             .putBoolean("launcher_show_now_playing", true)
             .putBoolean("launcher_show_notification_badges", true)
@@ -824,6 +894,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             runCatching { getApplication<Application>().unregisterReceiver(it) }
         }
         notificationReceiver = null
+        bingFetchJob?.cancel()
         super.onCleared()
     }
 
@@ -1712,6 +1783,11 @@ const val LAUNCHER_CLOCK_24H = 2
 
 /** Default wallpaper readability scrim: `launcher_scrim`. */
 const val LAUNCHER_DEFAULT_SCRIM = 0.62f
+
+/** Launcher background modes: `launcher_wallpaper_mode`. */
+const val LAUNCHER_WALLPAPER_STATIC = 0
+const val LAUNCHER_WALLPAPER_SLIDESHOW = 1
+const val LAUNCHER_WALLPAPER_BING = 2
 
 const val LAUNCHER_QS_MAX_TILES = 12
 

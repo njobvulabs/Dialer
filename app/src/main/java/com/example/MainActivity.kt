@@ -1470,6 +1470,15 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 android.widget.Toast.makeText(context, "FeurTok unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
+                        "opendocument" -> {
+                            runCatching {
+                                val intent = android.content.Intent(context, Class.forName("app.opendocument.droid.ui.activity.MainActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "OpenDocument Reader unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         else -> {
                             val sandboxTarget = SandboxLaunchRoute.parse(id)
                             when {

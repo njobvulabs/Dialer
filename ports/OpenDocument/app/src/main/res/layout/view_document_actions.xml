@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the inside of DocumentActions: the buttons in the corner over the document -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        tools:parentTag="android.widget.FrameLayout">
+
+    <!--
+         clipChildren and clipToPadding are both off the whole way down: a button's elevation
+         shadow is drawn outside its own bounds, and every one of these sits flush against the
+         padding edge of whatever holds it, so the default clip cuts the shadow off along a
+         straight line - which reads as a button running off the screen.
+    -->
+    <LinearLayout
+            android:id="@+id/document_actions_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="end|bottom"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:paddingBottom="32dp">
+
+        <!-- Edit and Search, above More, which opens the reader menu -->
+        <LinearLayout
+                android:id="@+id/document_actions_standing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="end"
+                android:orientation="vertical" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/document_actions_more"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:contentDescription="@string/document_actions_more"
+                app:srcCompat="@drawable/ic_more_vert" />
+</LinearLayout>
+</merge>

@@ -1,0 +1,7 @@
+Pliki PDF można wyświetlać po jednej stronie, jak w książce: stronę przewraca się dotknięciem brzegu ekranu, przesunięciem palcem lub klawiszami głośności.
+
+Prezentacje można odtwarzać jako pokaz slajdów na pełnym ekranie, a slajdy przełącza się w ten sam sposób.
+
+Dwukrotne dotknięcie powiększa miejsce dotknięcia, a kolejne dopasowuje widok do ekranu.
+
+Ostatnie dokumenty otwierają się tam, gdzie je zostawiono, a archiwa RAR otwierają się jak pliki ZIP.

@@ -1,0 +1,7 @@
+Os PDFs podem mostrar uma página por vez, como um livro: toque na lateral, deslize ou use as teclas de volume para virar a página.
+
+As apresentações podem ser exibidas em tela cheia como slides, passados do mesmo jeito.
+
+Toque duas vezes para ampliar onde você tocou e mais uma vez para ajustar à tela.
+
+Os documentos recentes abrem onde você parou, e os arquivos compactados RAR abrem como os ZIP.

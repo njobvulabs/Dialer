@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace = 'app.opendocument.droid'
+    compileSdk = 37
+    ndkVersion = '27.1.12297006'
+
+    defaultConfig {
+        minSdk = 26
+        targetSdk = 36
+        consumerProguardFiles 'proguard-rules.txt'
+    }
+
+    // Flattened Foss edition: no ads, consent, billing, or Play review SDKs.
+    sourceSets {
+        main {
+            java.srcDirs += ['src/noAds/java', 'src/noReview/java']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    implementation 'app.opendocument:odr-core-android:7.18.0'
+
+    implementation 'androidx.annotation:annotation:1.11.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.core:core:1.20.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
+    implementation 'androidx.webkit:webkit:1.18.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.11.1'
+    implementation 'com.google.android.material:material:1.14.0'
+
+    debugImplementation 'androidx.test.espresso:espresso-idling-resource:3.7.0'
+}

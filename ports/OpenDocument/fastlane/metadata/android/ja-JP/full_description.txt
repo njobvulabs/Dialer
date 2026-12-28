@@ -1,0 +1,34 @@
+<h2><b>LibreOffice や OpenOffice で作成した文書を、外出先でも閲覧・編集できるドキュメントリーダー＆ドキュメントエディター！</b></h2>📄🚶
+
+ファイルリーダー＆ドキュメントエディターを使えば、LibreOffice や OpenOffice で作成した ODF (Open Document Format) 文書を、どこにいても開けます。学校へ向かうバスの中で、大事な試験の前にノートを見直したい？問題ありません！ドキュメントリーダーなら好きな場所でファイルを開き、すっきりとシンプルな方法で文書を読んだり検索したりできます。同僚に送る前に、あと一つだけ誤字を直したい？ファイルエディターが文書の編集に対応しました！速く、簡単で、しっかり統合されています。${editing}
+
+LibreOffice や OpenOffice で作成した ODF ファイル (ODT、ODS ほか多数) は、他のアプリからも開けます。対応アプリには GMail、Google ドライブ、iCloud、OneDrive、Nextcloud、Box.net、Dropbox などがあります！端末内のファイルは、Android 標準のファイル選択ツールから直接選んで開けます。
+
+<b>オールインワンのドキュメントリーダー＆ドキュメントエディター</b> 📄
+
+➡️ODF ファイルを手間なく開く: ODT (Writer)、ODS (Calc)、ODP、ODG
+➡️誤字の修正、表計算のセルの編集、文書や PDF のテキストのハイライト
+➡️パスワード保護された文書も安全に開く
+➡️ODT (Writer)、ODS (Calc)、ODG 内のキーワードを検索してハイライト
+➡️端末がプリンターに接続されていれば文書を印刷
+➡️全画面表示で、気が散らずに文書を読む
+➡️文書内のテキストを選択してコピー
+➡️インターネット接続がなくても利用可能 - 完全オフライン対応
+➡️音声読み上げ技術で文書を読み上げ
+
+<b>ドキュメントを、どこへでも</b> 🚶
+
+さらに、ドキュメントリーダー＆ドキュメントエディターは、他のさまざまなファイル形式にもできる限り対応することを目指しています:
+- Portable Document Format (PDF)
+- アーカイブ: ZIP、RAR、TAR、GZIP
+- 画像: JPG、JPEG、GIF、PNG、WEBP、TIFF、BMP、SVG など
+- 動画: MP4、WEBM など
+- 音声: MP3、OGG など
+- テキストファイル: CSV、TXT、MD、RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX)、Excel (XLS, XLSX)、PowerPoint (PPT, PPTX)
+- Apple iWork: Pages、Numbers、Keynote
+- LibreOffice および OpenOffice の ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+このアプリはオープンソースです。OpenOffice、LibreOffice などとは関係ありません。Made in Austria. ドキュメントはお使いの端末内で開かれ、どこにもアップロードされません。${ads}メールでのご意見・ご感想はどんなものでも歓迎します。
+
+ODF は OpenOffice や LibreOffice などのオフィススイートが使用する形式です。文書 (Writer、ODT)、表計算 (Calc、ODS)、プレゼンテーション (Impress、ODP) に対応し、複雑な書式や埋め込み画像にも対応します。グラフも問題ありません。データを保護したい場合は、パスワード付きの文書も開けます。この形式を使用する他のアプリケーションには次のものがあります: NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Collabora Office and 602Office.

@@ -1,0 +1,7 @@
+The app now opens on your recent documents, in a new look that follows your phone's light or dark setting, with the document actions in reach of your thumb.
+
+Leaving a document with unsaved changes asks first, and saving asks only once where to put the file.
+
+A .csv opens as a real spreadsheet, a .docx breaks onto real pages, and more file types are recognised and shown.
+
+Nothing is uploaded to our conversion service any more, so no document leaves your device.

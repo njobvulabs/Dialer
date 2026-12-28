@@ -19,6 +19,11 @@
 # Room's generated implementation is resolved by name at runtime.
 -keep class * extends androidx.room.RoomDatabase { void <init>(); }
 
+# ODR core's JNI layer resolves classes and fields by name from native code.
+-keep class app.opendocument.core.** { *; }
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception
+
 # Enums persisted by name (Room stores CallType as TEXT).
 -keep class com.example.data.db.CallType { *; }
 -keepclassmembers enum com.example.data.db.CallType { *; }

@@ -6,7 +6,7 @@ Call History, Text Editor, Gallery, Downloads, browser menus, Wi-Fi Transfer, an
 Recorder. Deliberate non-Share actions remain: SMS `ACTION_SENDTO`, File Manager **Send via
 Bluetooth**, and Wi-Fi Transfer/Samba **share folder** / **Share name** wording.
 
-Vendored ports keep their own network/service behavior: mpvEx is a local/network media player, while NewPipe accesses third-party services (e.g. YouTube/SoundCloud/PeerTube/media.ccc.de) directly from the device when used. Review each port's upstream privacy/docs and license notices before redistribution.
+Vendored ports keep their own network/service behavior: mpvEx is a local/network media player, NewPipe accesses third-party services (e.g. YouTube/SoundCloud/PeerTube/media.ccc.de) directly from the device when used, and OpenDocument Reader/OpenDocument.core render documents locally without a network dependency. Launcher Bing wallpapers fetch daily image metadata and images from `https://www.bing.com/HPImageArchive.aspx` on demand (12-hour throttle, optional Wi-Fi-only mode) and cache them under `filesDir/bing_wallpapers`; images and copyright attribution remain Microsoft/third-party property and are shown in Launcher Settings. Review each port's upstream privacy/docs and license notices before redistribution.
 
 Backup & Restore writes one JSON file to `Download/NJ-Dialer`. Crash logs are written to
 `Download/NJCrash/`. VNC passwords use Android Keystore encryption and are never passed on a

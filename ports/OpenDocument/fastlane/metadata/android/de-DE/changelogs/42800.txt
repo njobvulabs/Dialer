@@ -1,0 +1,7 @@
+PDFs lassen sich Seite für Seite wie ein Buch lesen: Zum Umblättern tippen Sie auf den Rand, wischen oder drücken die Lautstärketasten.
+
+Präsentationen lassen sich als Diashow im Vollbild abspielen, umgeblättert wird genauso.
+
+Doppeltippen vergrößert die Stelle, auf die Sie tippen; erneutes Doppeltippen passt die Seite wieder an den Bildschirm an.
+
+Zuletzt geöffnete Dokumente öffnen sich dort, wo Sie aufgehört haben, RAR-Archive wie ZIP-Dateien.

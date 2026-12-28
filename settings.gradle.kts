@@ -51,3 +51,6 @@ project(":whatsgo2").projectDir = file("ports/WhatsGo2/app")
 
 include(":feurtok")
 project(":feurtok").projectDir = file("ports/FeurTok/app")
+
+include(":opendocument")
+project(":opendocument").projectDir = file("ports/OpenDocument/app")

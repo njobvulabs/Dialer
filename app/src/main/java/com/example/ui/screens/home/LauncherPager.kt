@@ -37,6 +37,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.example.data.db.ContactEntity
+import com.example.ui.LAUNCHER_WALLPAPER_BING
+import com.example.ui.LAUNCHER_WALLPAPER_SLIDESHOW
 import com.example.ui.MainViewModel
 import com.example.ui.theme.AppCornerRadius
 import kotlinx.coroutines.Dispatchers
@@ -68,39 +70,64 @@ fun LauncherPager(
     val wallpaperPaths by viewModel.launcherWallpaperPaths.collectAsState()
     val slideshowInterval by viewModel.launcherSlideshowIntervalSec.collectAsState()
     val slideshowShuffle by viewModel.launcherSlideshowShuffle.collectAsState()
+    val bingPaths by viewModel.bingWallpaperPaths.collectAsState()
+    val bingSlideshow by viewModel.bingWallpaperSlideshow.collectAsState()
     val reduceMotion by viewModel.reduceMotion.collectAsState()
     val opacity by viewModel.launcherBackgroundOpacity.collectAsState()
 
     val slideshowPaths = remember(wallpaperPaths, slideshowShuffle) {
         if (slideshowShuffle) wallpaperPaths.shuffled() else wallpaperPaths
     }
+    val bingSlideshowPaths = remember(bingPaths, slideshowShuffle) {
+        if (slideshowShuffle) bingPaths.shuffled() else bingPaths
+    }
     val slideIndex by viewModel.launcherSlideIndex.collectAsState()
     val wallpaperCachedPath by viewModel.launcherWallpaperCachedPath.collectAsState()
     val wallpaper by viewModel.launcherWallpaperBitmap.collectAsState()
-    // Restart from the first slide whenever the set, mode or interval changes.
-    LaunchedEffect(wallpaperMode, slideshowPaths, slideshowInterval) {
+    LaunchedEffect(wallpaperMode, slideshowPaths, bingSlideshowPaths, slideshowInterval) {
         viewModel.setLauncherWallpaperSlideIndex(0)
     }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    // Plain ticker while the launcher is on screen; the launcher is only composed on
-    // the Home surface, so this stops by itself when a tool or a phone tab is open.
-    LaunchedEffect(wallpaperMode, slideshowPaths, slideshowInterval, lifecycleState) {
-        if (wallpaperMode != 1 || slideshowPaths.size < 2) return@LaunchedEffect
+    LaunchedEffect(wallpaperMode, lifecycleState) {
+        if (wallpaperMode == LAUNCHER_WALLPAPER_BING &&
+            lifecycleState.isAtLeast(Lifecycle.State.STARTED)
+        ) {
+            viewModel.refreshBingWallpapersIfDue()
+        }
+    }
+    val tickerPaths = if (wallpaperMode == LAUNCHER_WALLPAPER_BING) bingSlideshowPaths else slideshowPaths
+    val tickerEnabled = wallpaperMode == LAUNCHER_WALLPAPER_SLIDESHOW ||
+        (wallpaperMode == LAUNCHER_WALLPAPER_BING && bingSlideshow)
+    LaunchedEffect(
+        wallpaperMode, slideshowPaths, bingSlideshowPaths, bingSlideshow,
+        slideshowInterval, lifecycleState
+    ) {
+        if (!tickerEnabled || tickerPaths.size < 2) return@LaunchedEffect
         if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return@LaunchedEffect
         while (true) {
             delay(slideshowInterval.coerceAtLeast(15) * 1000L)
-            viewModel.setLauncherWallpaperSlideIndex((slideIndex + 1) % slideshowPaths.size)
+            viewModel.setLauncherWallpaperSlideIndex(
+                (viewModel.launcherSlideIndex.value + 1) % tickerPaths.size
+            )
         }
     }
-    LaunchedEffect(slideshowPaths.size) {
-        if (slideshowPaths.isNotEmpty() && slideIndex >= slideshowPaths.size) {
+    LaunchedEffect(slideshowPaths.size, bingSlideshowPaths.size) {
+        if (tickerPaths.isNotEmpty() && slideIndex >= tickerPaths.size) {
             viewModel.setLauncherWallpaperSlideIndex(0)
         }
     }
-    val activeWallpaperPath = if (wallpaperMode == 1 && slideshowPaths.isNotEmpty()) {
-        slideshowPaths.getOrNull(slideIndex) ?: slideshowPaths.first()
-    } else {
-        wallpaperPath
+    val activeWallpaperPath = when (wallpaperMode) {
+        LAUNCHER_WALLPAPER_BING -> if (bingSlideshow) {
+            bingSlideshowPaths.getOrNull(slideIndex) ?: bingSlideshowPaths.firstOrNull()
+        } else {
+            bingSlideshowPaths.firstOrNull()
+        }
+        LAUNCHER_WALLPAPER_SLIDESHOW -> if (slideshowPaths.isNotEmpty()) {
+            slideshowPaths.getOrNull(slideIndex) ?: slideshowPaths.first()
+        } else {
+            wallpaperPath
+        }
+        else -> wallpaperPath
     }
 
     // Hold the previous frame until the next one has decoded, so switching slides

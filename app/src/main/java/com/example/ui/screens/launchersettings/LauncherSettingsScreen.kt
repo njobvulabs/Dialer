@@ -35,6 +35,9 @@ import com.example.ui.LAUNCHER_CLOCK_24H
 import com.example.ui.LAUNCHER_CLOCK_SYSTEM
 import com.example.ui.LAUNCHER_LAYOUT_GRID
 import com.example.ui.LAUNCHER_LAYOUT_LIST
+import com.example.ui.LAUNCHER_WALLPAPER_BING
+import com.example.ui.LAUNCHER_WALLPAPER_SLIDESHOW
+import com.example.ui.LAUNCHER_WALLPAPER_STATIC
 import com.example.ui.MainViewModel
 import com.example.ui.components.formatFileSize
 import com.example.ui.components.AppIcons
@@ -42,6 +45,7 @@ import com.example.ui.components.BackupRestoreCard
 import com.example.ui.components.FloatingTopBar
 import com.example.ui.screens.home.decodeSampledBitmap
 import com.example.ui.theme.AppCornerRadius
+import com.example.util.BingWallpaperResult
 import com.example.util.LauncherWallpapers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -75,6 +79,10 @@ fun LauncherSettingsScreen(
     val launcherWallpaperPaths by viewModel.launcherWallpaperPaths.collectAsState()
     val launcherSlideshowInterval by viewModel.launcherSlideshowIntervalSec.collectAsState()
     val launcherSlideshowShuffle by viewModel.launcherSlideshowShuffle.collectAsState()
+    val bingPaths by viewModel.bingWallpaperPaths.collectAsState()
+    val bingCredit by viewModel.bingWallpaperCredit.collectAsState()
+    val bingWifiOnly by viewModel.bingWallpaperWifiOnly.collectAsState()
+    val bingSlideshow by viewModel.bingWallpaperSlideshow.collectAsState()
     val launcherShowNowPlaying by viewModel.launcherShowNowPlaying.collectAsState()
     val launcherShowNotificationBadges by viewModel.launcherShowNotificationBadges.collectAsState()
     val launcherDoubleTapLock by viewModel.launcherDoubleTapLock.collectAsState()
@@ -143,6 +151,17 @@ fun LauncherSettingsScreen(
 
     val slideshowBytes by produceState(0L, launcherWallpaperPaths) {
         value = withContext(Dispatchers.IO) { LauncherWallpapers.totalSize(context) }
+    }
+    fun refreshBing(force: Boolean) {
+        viewModel.refreshBingWallpapers(force) { result ->
+            val message = when (result) {
+                is BingWallpaperResult.Success -> "Bing wallpapers updated (${result.paths.size})"
+                BingWallpaperResult.WifiRequired ->
+                    "Connect to Wi-Fi or turn off Wi-Fi only"
+                is BingWallpaperResult.Error -> "Bing wallpaper: ${result.message}"
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
     }
     val slideshowIntervals = remember {
         listOf(15 to "15s", 30 to "30s", 60 to "1m", 300 to "5m", 900 to "15m", 1800 to "30m", 3600 to "1h")
@@ -549,31 +568,45 @@ fun LauncherSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                if (launcherWallpaperMode == 1)
-                                    if (launcherWallpaperPaths.isEmpty()) "Rotate several images behind the Home grid"
-                                    else "Rotating ${launcherWallpaperPaths.size} image(s) behind your apps"
-                                else if (launcherWallpaper != null) "A custom image is set behind your apps"
-                                else "Use a custom image behind the Home grid",
+                                when (launcherWallpaperMode) {
+                                    LAUNCHER_WALLPAPER_SLIDESHOW ->
+                                        if (launcherWallpaperPaths.isEmpty()) "Rotate several images behind the Home grid"
+                                        else "Rotating ${launcherWallpaperPaths.size} image(s) behind your apps"
+                                    LAUNCHER_WALLPAPER_BING ->
+                                        if (bingPaths.isEmpty()) "Bing daily image behind the Home grid"
+                                        else "Bing daily image(s) behind your apps (${bingPaths.size} available)"
+                                    else -> if (launcherWallpaper != null) "A custom image is set behind your apps"
+                                    else "Use a custom image behind the Home grid"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                                 SegmentedButton(
-                                    selected = launcherWallpaperMode == 0,
-                                    onClick = { viewModel.setLauncherWallpaperMode(0) },
-                                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                                    selected = launcherWallpaperMode == LAUNCHER_WALLPAPER_STATIC,
+                                    onClick = { viewModel.setLauncherWallpaperMode(LAUNCHER_WALLPAPER_STATIC) },
+                                    shape = SegmentedButtonDefaults.itemShape(0, 3),
                                     label = { Text("Static") }
                                 )
                                 SegmentedButton(
-                                    selected = launcherWallpaperMode == 1,
-                                    onClick = { viewModel.setLauncherWallpaperMode(1) },
-                                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                                    selected = launcherWallpaperMode == LAUNCHER_WALLPAPER_SLIDESHOW,
+                                    onClick = { viewModel.setLauncherWallpaperMode(LAUNCHER_WALLPAPER_SLIDESHOW) },
+                                    shape = SegmentedButtonDefaults.itemShape(1, 3),
                                     label = { Text("Slideshow") }
+                                )
+                                SegmentedButton(
+                                    selected = launcherWallpaperMode == LAUNCHER_WALLPAPER_BING,
+                                    onClick = {
+                                        viewModel.setLauncherWallpaperMode(LAUNCHER_WALLPAPER_BING)
+                                        refreshBing(force = false)
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(2, 3),
+                                    label = { Text("Bing") }
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            if (launcherWallpaperMode == 0) {
+                            if (launcherWallpaperMode == LAUNCHER_WALLPAPER_STATIC) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
@@ -587,7 +620,7 @@ fun LauncherSettingsScreen(
                                         Text(if (launcherWallpaper != null) "Change" else "Choose")
                                     }
                                 }
-                            } else {
+                            } else if (launcherWallpaperMode == LAUNCHER_WALLPAPER_SLIDESHOW) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
@@ -666,10 +699,88 @@ fun LauncherSettingsScreen(
                                         )
                                     }
                                 }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { refreshBing(force = true) }) {
+                                        Text("Refresh now")
+                                    }
+                                }
+                                Text(
+                                    if (bingPaths.isEmpty()) "No Bing images downloaded yet"
+                                    else "${bingPaths.size} image(s) from Bing • checks every 12 hours",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (bingCredit != null) {
+                                    Text(
+                                        bingCredit ?: "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "Show recent days",
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                        Text(
+                                            "Rotate recent Bing daily wallpapers",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = bingSlideshow,
+                                        onCheckedChange = { viewModel.setBingWallpaperSlideshow(it) }
+                                    )
+                                }
+                                if (bingSlideshow) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        "Change every",
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                    LazyRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        items(slideshowIntervals, key = { it.first }) { (seconds, label) ->
+                                            FilterChip(
+                                                selected = launcherSlideshowInterval == seconds,
+                                                onClick = { viewModel.setLauncherSlideshowIntervalSec(seconds) },
+                                                label = { Text(label) }
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "Wi-Fi only",
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                        Text(
+                                            "Avoid mobile data when fetching Bing images",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = bingWifiOnly,
+                                        onCheckedChange = { viewModel.setBingWallpaperWifiOnly(it) }
+                                    )
+                                }
                             }
                             val showBackgroundSliders =
-                                (launcherWallpaperMode == 0 && launcherWallpaper != null) ||
-                                    (launcherWallpaperMode == 1 && launcherWallpaperPaths.isNotEmpty())
+                                (launcherWallpaperMode == LAUNCHER_WALLPAPER_STATIC && launcherWallpaper != null) ||
+                                    (launcherWallpaperMode == LAUNCHER_WALLPAPER_SLIDESHOW && launcherWallpaperPaths.isNotEmpty()) ||
+                                    (launcherWallpaperMode == LAUNCHER_WALLPAPER_BING && bingPaths.isNotEmpty())
                             if (showBackgroundSliders) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(

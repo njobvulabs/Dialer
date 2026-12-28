@@ -1,0 +1,7 @@
+Soubory PDF lze zobrazit po jedné stránce jako knihu: stránky otáčíte klepnutím na okraj, přejetím prstem nebo tlačítky hlasitosti.
+
+Prezentace lze promítat na celou obrazovku a snímky přepínat stejným způsobem.
+
+Dvojitým klepnutím přiblížíte místo, kam klepnete, dalším zobrazení přizpůsobíte obrazovce.
+
+Nedávné dokumenty se otevřou tam, kde jste skončili, a archivy RAR se otevírají stejně jako soubory ZIP.

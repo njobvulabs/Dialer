@@ -15,10 +15,12 @@ live clock, pinned apps, recent apps, favourite contacts, and badges for missed 
 texts. Long-press a tile to pin it. Search matches tile names, descriptions, and hidden keywords.
 
 Launcher Settings controls layout, columns, tile size, icon shape, labels, section headers,
-clock format, wallpaper or slideshow, opacity/dim, quick shade settings, and reset
-to defaults. Icons use full-colour brand artwork with bundled web-service logos; installed and
-sandboxed apps show their real icons. Wallpaper slideshows support up to 20 images, shuffle, and
-intervals from 15 seconds to 1 hour.
+clock format, wallpaper, slideshow or Bing wallpapers, opacity/dim, quick shade settings, and
+reset to defaults. Icons use full-colour brand artwork with bundled web-service logos; installed
+and sandboxed apps show their real icons. Wallpaper slideshows support up to 20 images, shuffle,
+and intervals from 15 seconds to 1 hour. **Bing wallpapers** fetch recent daily images from
+Bing (cached on-device, 12-hour refresh throttle, optional Wi-Fi-only mode) as a single image or
+reusable slideshow; Bing image copyright/metadata attribution is shown in Launcher Settings.
 
 Wide/landscape screens use centred content to avoid stretched lists. Wallpapers, media, camera
 previews, and viewers remain full-bleed. A lightweight frosted-glass style is used on launcher
@@ -112,7 +114,7 @@ through the shuffled order. Playback continues in a foreground service with a lo
 showing title, artist, album, artwork, position, scrubbing, and ±10 second seek. Audio ducks or
 pauses for focus changes and pauses when headphones are unplugged.
 
-**mpvEx** (vendored mpv-android based player) and **NewPipe** (vendored YouTube/streaming client) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid.
+**mpvEx** (vendored mpv-android based player), **NewPipe** (vendored YouTube/streaming client), and **OpenDocument Reader** (vendored OpenDocument.core document viewer/editor) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid. The in-app Document Reader also renders supported Office/OpenDocument/PDF files offline using OpenDocument.core 7.18.0.
 
 The **Video Player** has folder grouping, search, playlists, subtitles, PiP, speed, brightness,
 volume, screen lock, rotation, A-B loop, repeat, sleep timer, and resume position. Playlists are

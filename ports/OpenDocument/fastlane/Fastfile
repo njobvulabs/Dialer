@@ -1,0 +1,410 @@
+require "fileutils"
+require "tmpdir"
+
+default_platform(:android)
+
+# flavor name as gradle spells it => play store package name
+PACKAGE_NAMES = {
+  "Pro" => "at.tomtasche.reader.pro",
+  "Lite" => "at.tomtasche.reader"
+}.freeze
+
+DEFAULT_TRACK = "internal".freeze
+
+# what the console calls open testing. Supply kept the older track names, so the
+# one a promotion has to name is not the one the console shows.
+OPEN_TESTING_TRACK = "beta".freeze
+
+# absolute, because a lane and an action do not agree on what the working directory
+# is, and every path below is handed to something else
+ROOT = File.expand_path("..", __dir__).freeze
+
+# The listing is written in this repository, not in the play console, and supply
+# uploads whatever it finds under metadata_path - so it is pointed at a directory
+# staged by scripts/store-listing.py rather than at fastlane/metadata/android
+# itself. What goes into it is named in that script: the two apps say almost the
+# same thing, and the few places they differ are read over the shared text.
+STAGED_LISTING = File.join(ROOT, "fastlane", ".listing").freeze
+
+# The pictures, which unlike the copy are not written down here: screenshots.yml
+# takes and frames them, and a release given that run as `screenshots_from_run`
+# puts its set here for supply. Without one this stays empty and the store keeps
+# the pictures it has - the feature graphic drawn beside them as much as a screenshot.
+SCREENSHOT_DIR = File.join(ROOT, "fastlane", "screenshots").freeze
+FRAMED_DIR = File.join(ROOT, "fastlane", "framed").freeze
+
+MAKE_DOCUMENTS = File.join(ROOT, "scripts", "make-screenshot-documents.py").freeze
+# The design storeframe frames the captures with (scripts/requirements.txt).
+FRAMES_DESIGN = File.join(ROOT, "fastlane", "frames", "frames.json").freeze
+STORE_SCREENSHOTS = File.join(ROOT, "scripts", "store_screenshots.py").freeze
+
+# The devices the store keeps a set for. The name is written into every file the
+# capture run produces, so this is also what `store_screenshots.py` reads back.
+SCREENSHOT_DEVICES = %w[phone tablet].freeze
+
+# Where gradle leaves what the run wrote. The test writes into the directory
+# gradle hands it, and gradle copies that back off the device itself - before it
+# uninstalls the apks, which is the part that matters: an app's own storage goes
+# with it when it is uninstalled, so anything pulled by hand afterwards is gone.
+# The middle directory is named after whichever emulator answered, so it is
+# globbed rather than spelled.
+ADDITIONAL_OUTPUT = File.join(
+  ROOT, "app", "build", "outputs", "connected_android_test_additional_output",
+  "proDebugAndroidTest", "connected"
+).freeze
+
+# Which device this run is for. Both would need two emulators at once, so a run
+# says which one it is driving - the release gives each runner one.
+def screenshot_device
+  given = ENV["ODR_SCREENSHOT_DEVICE"].to_s.strip.downcase
+  return SCREENSHOT_DEVICES.first if given.empty?
+
+  unless SCREENSHOT_DEVICES.include?(given)
+    UI.user_error!("no such device: #{given}. One of #{SCREENSHOT_DEVICES.join(', ')}.")
+  end
+
+  given
+end
+
+# The locales to photograph. Every one the listing is written in, unless
+# ODR_SCREENSHOT_LANGUAGES names fewer - which is how to look at one language's
+# pictures without waiting out the other fourteen.
+def screenshot_languages
+  given = ENV["ODR_SCREENSHOT_LANGUAGES"].to_s.strip
+  return given.split(",").map(&:strip) unless given.empty?
+
+  sh("python3", STORE_SCREENSHOTS, "--languages", log: false).split("\n").map(&:strip).reject(&:empty?)
+end
+
+# Whether this run was asked for less than a full set, which is then not checked
+# against one: half a set is what it was asked for, and the release checks the
+# halves together once every runner has handed its own in.
+def screenshots_narrowed?
+  %w[ODR_SCREENSHOT_LANGUAGES ODR_SCREENSHOT_DEVICE]
+    .any? { |name| !ENV[name].to_s.strip.empty? }
+end
+
+# The feature graphic per locale, pro's and lite's beside it, into FRAMED_DIR, where
+# store_screenshots.py looks for them.
+def draw_feature_graphics
+  banners = ["python3", "-m", "storeframe", "banners", FRAMES_DESIGN, "--platform", "android",
+             "--captured", SCREENSHOT_DIR, "--only", "featureGraphic"]
+  sh(*banners, "--out", FRAMED_DIR)
+
+  Dir.mktmpdir do |lite|
+    sh(*banners, "--swap", "04-edit=04-edit-lite", "--out", lite)
+    Dir.glob(File.join(lite, "*", "featureGraphic.png")).each do |path|
+      locale = File.basename(File.dirname(path))
+      FileUtils.cp(path, File.join(FRAMED_DIR, locale, "featureGraphic-lite.png"))
+    end
+  end
+end
+
+def require_version(version)
+  version = version || ENV["ODR_VERSION"]
+  UI.user_error!("no version. pass one as version:v4.15.0, or set ODR_VERSION") if version.to_s.empty?
+  version
+end
+
+# the same two-digits-per-part rule as app/build.gradle and scripts/store-listing.py
+def version_code(version)
+  parts = version.to_s.sub(/\Av/, "").split(".", -1)
+  unless parts.length == 3 && parts.all? { |part| part.match?(/\A\d+\z/) && part.to_i < 100 }
+    UI.user_error!("a version looks like 4.15.0 or v4.15.0, not '#{version}'")
+  end
+  parts[0].to_i * 10_000 + parts[1].to_i * 100 + parts[2].to_i
+end
+
+# Writes the tree supply uploads, and stops the run if any locale is missing its
+# release notes - which is why the release workflow calls the same script before
+# it builds, rather than finding out once both bundles are up.
+def stage_listing(flavor, version)
+  app = flavor.downcase
+  staged = File.join(STAGED_LISTING, app)
+
+  FileUtils.rm_rf(staged)
+  ok = system(
+    "python3", File.join(ROOT, "scripts", "store-listing.py"),
+    "--version", require_version(version),
+    "--stage", staged,
+    "--app", app
+  )
+  UI.user_error!("the #{app} listing could not be staged - see above") unless ok
+  staged
+end
+
+# Puts the framed pictures - the screenshots and the feature graphic - into the
+# same tree, under the `images/` directory supply reads a locale's pictures from,
+# so one directory is handed over and one edit goes to play.
+#
+# A run with nothing captured writes the text alone, so fixing a word in a
+# description does not cost a quarter hour of emulators. A run with something
+# captured has to have all of it: half a set is worse in the store than the set
+# already up there, which is what the script checks before it copies anything.
+#
+# Each flavor gets its own set: lite's edit shows pro's tools locked.
+#
+# @return whether there were any, which is also what tells supply to replace what
+#   the store has rather than leave it alone.
+def stage_screenshots(staged, flavor)
+  captured = !Dir.glob(File.join(FRAMED_DIR, "*", "*.png")).empty?
+  unless captured
+    UI.important("no screenshots under #{FRAMED_DIR} - writing the listing text only")
+    return false
+  end
+
+  ok = system(
+    "python3", STORE_SCREENSHOTS,
+    "--screenshots", FRAMED_DIR,
+    "--stage", staged,
+    "--app", flavor.downcase
+  )
+  UI.user_error!("the screenshots could not be staged - see above") unless ok
+
+  true
+end
+
+platform :android do
+  # The whole of one flavor's release, which is what a hand run wants. The release
+  # workflow splits the two uploads across jobs instead - see uploadBundle.
+  desc "Build and upload the Pro version, and its listing, to Google Play"
+  lane :deployPro do |options|
+    buildBundle(flavor: "Pro", version: options[:version])
+    uploadBundle(flavor: "Pro", track: options[:track])
+    uploadListing(flavor: "Pro", track: options[:track], version: options[:version])
+  end
+
+  desc "Build and upload the Lite version, and its listing, to Google Play"
+  lane :deployLite do |options|
+    buildBundle(flavor: "Lite", version: options[:version])
+    uploadBundle(flavor: "Lite", track: options[:track])
+    uploadListing(flavor: "Lite", track: options[:track], version: options[:version])
+  end
+
+  desc "Upload an already built Pro bundle, without its listing. Used by the release " \
+       "workflow, which builds both flavors with gradle directly, in one job."
+  lane :uploadPro do |options|
+    uploadBundle(flavor: "Pro", track: options[:track])
+  end
+
+  desc "Upload an already built Lite bundle, without its listing"
+  lane :uploadLite do |options|
+    uploadBundle(flavor: "Lite", track: options[:track])
+  end
+
+  desc "Upload the Pro listing on its own, without a bundle - what the release does once " \
+       "the screenshots are in, and how a typo is repaired without a version to carry it"
+  lane :listingPro do |options|
+    uploadListing(flavor: "Pro", track: options[:track], version: options[:version])
+  end
+
+  desc "Upload the Lite listing on its own, without a bundle"
+  lane :listingLite do |options|
+    uploadListing(flavor: "Lite", track: options[:track], version: options[:version])
+  end
+
+  desc "Move the Pro version already on the internal track to open testing"
+  lane :openTestingPro do |options|
+    promoteBundle(flavor: "Pro", version: options[:version])
+  end
+
+  desc "Move the Lite version already on the internal track to open testing"
+  lane :openTestingLite do |options|
+    promoteBundle(flavor: "Lite", version: options[:version])
+  end
+
+  lane :tests do
+    gradle(task: "connectedAndroidTest")
+  end
+
+  private_lane :buildBundle do |options|
+    # there is no version number in the repository - the release run is handed one as an
+    # input, so a build started by hand has to say which one it is producing. Left out,
+    # gradle falls back to 0.0.0 and the store refuses that code after the build has run
+    version = options[:version] || ENV["ODR_VERSION"]
+    if version.to_s.empty?
+      UI.user_error!("no version to build. pass one as version:v4.8.0, or set ODR_VERSION")
+    end
+
+    gradle(task: "clean")
+    gradle(
+      task: "bundle",
+      flavor: options[:flavor],
+      build_type: "Release",
+      # as a property rather than an environment variable: the gradle daemon captures
+      # its environment when it starts, so an ODR_VERSION exported afterwards is not
+      # necessarily the one an already running daemon would read
+      properties: { "odr.version" => version }
+    )
+  end
+
+  # The bundle alone. What the store says about it goes up separately, in
+  # uploadListing, so that a screenshot run that wedged an emulator costs the
+  # release its pictures and nothing else - and so a rejected word can be
+  # rewritten and pushed again without touching a bundle play refuses twice.
+  private_lane :uploadBundle do |options|
+    flavor = options[:flavor]
+    variant = flavor.downcase
+
+    upload_to_play_store(
+      track: options[:track] || DEFAULT_TRACK,
+      package_name: PACKAGE_NAMES.fetch(flavor),
+      # explicit: supply validates the Appfile's default even when it is unused, so an
+      # absent file there fails the run whatever SUPPLY_JSON_KEY says
+      json_key: ENV["ODR_PLAY_JSON_KEY"] ||
+        CredentialsManager::AppfileConfig.try_fetch_value(:json_key_file),
+      aab: "app/build/outputs/bundle/#{variant}Release/app-#{variant}-release.aab",
+      # everything the listing job sends instead. left out here rather than sent
+      # twice: two edits saying the same thing is one edit too many
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # What the store says about the app: the listing text, this version's release
+  # notes, and the pictures a capture run left under fastlane/framed - the
+  # screenshots and the feature graphic drawn beside them.
+  private_lane :uploadListing do |options|
+    flavor = options[:flavor]
+    version = require_version(options[:version])
+
+    staged = stage_listing(flavor, version)
+    captured = stage_screenshots(staged, flavor)
+
+    upload_to_play_store(
+      track: options[:track] || DEFAULT_TRACK,
+      package_name: PACKAGE_NAMES.fetch(flavor),
+      json_key: ENV["ODR_PLAY_JSON_KEY"] ||
+        CredentialsManager::AppfileConfig.try_fetch_value(:json_key_file),
+      metadata_path: staged,
+      # without a bundle, supply has to be told which release the notes belong to
+      skip_upload_aab: true,
+      version_code: version_code(version),
+      # Both come off the same capture run, and without one both are left alone.
+      # `images` is the feature graphic here: the icon is not staged, and what
+      # supply does not find in the tree it does not touch - see
+      # fastlane/metadata/README.md.
+      skip_upload_images: !captured,
+      skip_upload_screenshots: !captured
+    )
+  end
+
+  # A promotion, not a second upload: the bundle is already in the artifact library
+  # and a version code is spent the moment it goes up, so the wider track is handed
+  # the build the narrower one tested rather than one built again beside it.
+  #
+  # Play reviews this like any other release - what the lane saves is the console,
+  # not the wait. The source track keeps serving the release it is promoted from.
+  private_lane :promoteBundle do |options|
+    flavor = options[:flavor]
+    version = require_version(options[:version])
+
+    upload_to_play_store(
+      track: DEFAULT_TRACK,
+      track_promote_to: OPEN_TESTING_TRACK,
+      # spelled out rather than left to the default: a promotion that lands as a
+      # draft, or at a percent of the testers, is the failure that looks like success
+      track_promote_release_status: "completed",
+      package_name: PACKAGE_NAMES.fetch(flavor),
+      json_key: ENV["ODR_PLAY_JSON_KEY"] ||
+        CredentialsManager::AppfileConfig.try_fetch_value(:json_key_file),
+      # which release moves, and there is no bundle to read it off as uploadBundle
+      # has. It is a filter, not a label: supply keeps the source track's release
+      # carrying this code and errors when none does, so a version that never
+      # reached internal fails the lane rather than promoting what it is serving.
+      version_code: version_code(version),
+      # nothing new goes up here - the listing and its notes are already against
+      # this version code, and resending them is uploadListing's job. Skipping both
+      # binaries is what puts supply on the promotion path at all: hand it one to
+      # upload and it updates the source track and never reads track_promote_to.
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Take the play store screenshots of one device, in every locale the listing is written in"
+  lane :screenshots do
+    device = screenshot_device
+    languages = screenshot_languages
+
+    UI.message("photographing the #{device} in #{languages.join(', ')}")
+
+    # The documents in the pictures, written rather than committed: they are build
+    # output, and the only thing that opens them is the run below. Ahead of the
+    # build, because the test apk picks its assets up off the disk as it is
+    # packaged - a file written later lands in the next build, not this one.
+    sh("python3", MAKE_DOCUMENTS)
+
+    # Left over from an earlier run, and gradle only ever adds to it - a locale
+    # dropped from the list would otherwise still be in the set it hands over.
+    FileUtils.rm_rf(ADDITIONAL_OUTPUT)
+
+    # The Pro flavor: it links no ad sdk, so no consent form can come up in front
+    # of a picture. The banner Lite carries is in no screenshot. The edit is the
+    # one screen that differs, so the test takes it a second time with the tools
+    # locked, and each listing gets its own set.
+    gradle(
+      task: "connectedProDebugAndroidTest",
+      properties: {
+        "android.testInstrumentationRunnerArguments.class" =>
+          "app.opendocument.droid.test.ScreenshotTests",
+        "android.testInstrumentationRunnerArguments.device" => device,
+        # a plus, not a comma: AGP 9.4.0 cuts one of these at the first comma
+        "android.testInstrumentationRunnerArguments.locales" => languages.join("+")
+      }
+    )
+
+    taken = Dir.glob(File.join(ADDITIONAL_OUTPUT, "*", "screenshots", "*", "*.png"))
+    if taken.empty?
+      UI.user_error!(
+        "the run wrote no screenshots. A run that photographed nothing and still passed is a " \
+        "run that skipped the test - it needs one emulator on adb, running android 15 or newer."
+      )
+    end
+
+    # a short list photographs as a complete run, so the count is what catches it.
+    # Per language rather than as a set, which a release runner does not have.
+    missing = languages - taken.map { |path| File.basename(File.dirname(path)) }.uniq
+    unless missing.empty?
+      UI.user_error!(
+        "the run photographed #{missing.length} of #{languages.length} languages: " \
+        "nothing came out for #{missing.join(', ')}"
+      )
+    end
+
+    FileUtils.mkdir_p(SCREENSHOT_DIR)
+    taken.each do |path|
+      locale = File.basename(File.dirname(path))
+      FileUtils.mkdir_p(File.join(SCREENSHOT_DIR, locale))
+      FileUtils.cp(path, File.join(SCREENSHOT_DIR, locale, File.basename(path)))
+    end
+
+    UI.message("took #{taken.length} screenshots")
+
+    # A raw capture is not what the store shows. The framing is separate from the
+    # photography so that changing a headline costs seconds of storeframe rather
+    # than a quarter hour of emulators - rerun this step alone (see README.md)
+    # after an edit to fastlane/frames/frames.json.
+    sh("python3", "-m", "storeframe", "frame", FRAMES_DESIGN, "--platform", "android",
+       "--captured", SCREENSHOT_DIR, "--out", FRAMED_DIR)
+
+    # Play's feature graphic shows the home screen and the edit, so lite's takes its own
+    # edit. Drawn from the phone's captures, after the framing, which empties the folders
+    draw_feature_graphics if device == "phone"
+
+    # what came out is what the store would be given, so it is checked here rather
+    # than at upload time on the other side of the run
+    if screenshots_narrowed?
+      UI.important("#{device} in #{languages.join(', ')} is not a full set, so it is not checked")
+    else
+      sh("python3", STORE_SCREENSHOTS, "--screenshots", FRAMED_DIR)
+    end
+  end
+
+end

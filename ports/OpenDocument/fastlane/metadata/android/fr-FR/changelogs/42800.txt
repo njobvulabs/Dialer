@@ -1,0 +1,7 @@
+Les PDF peuvent s'afficher page par page, comme un livre : touchez le bord, balayez ou utilisez les touches de volume pour tourner la page.
+
+Les présentations peuvent s'afficher en diaporama plein écran, qui se parcourt de la même façon.
+
+Touchez deux fois pour zoomer à cet endroit, et encore deux fois pour ajuster à l'écran.
+
+Les documents récents s'ouvrent là où vous en étiez, et les archives RAR s'ouvrent comme les fichiers ZIP.

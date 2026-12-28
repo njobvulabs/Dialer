@@ -158,6 +158,7 @@ dependencies {
   implementation(project(":whatsgo"))
   implementation(project(":whatsgo2"))
   implementation(project(":feurtok"))
+  implementation(project(":opendocument"))
   implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
   implementation(libs.xz)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

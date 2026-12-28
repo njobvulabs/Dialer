@@ -1,0 +1,7 @@
+I PDF si possono visualizzare una pagina alla volta, come un libro: tocca il bordo, scorri o usa i tasti del volume per girare pagina.
+
+Le presentazioni si possono proiettare a schermo intero e si sfogliano allo stesso modo.
+
+Tocca due volte per ingrandire nel punto toccato e di nuovo per adattare allo schermo.
+
+I documenti recenti si riaprono dove li avevi lasciati e gli archivi RAR si aprono come i file zip.

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:installLocation="auto"
+    tools:ignore="GoogleAppIndexingWarning">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+
+    <supports-screens
+        android:anyDensity="true"
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:resizeable="true"
+        android:smallScreens="true"
+        android:xlargeScreens="true" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+
+        <!-- to support finding files -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+
+            <data android:mimeType="application/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+
+    <application
+        android:hardwareAccelerated="true">
+
+        <!--
+             every component name below keeps its historical at.tomtasche.reader.* spelling:
+             the OS persists component names for pinned launcher icons and for "always open
+             .odt with this app". See the package names section of CLAUDE.md.
+        -->
+        <!--
+             uiMode is deliberately absent from configChanges: the theme picks its colours from
+             values-night, and those only get re-resolved when the activity is recreated.
+             Swallowing the config change would leave already-inflated views on their day
+             colours until the next launch.
+        -->
+        <activity
+            android:name="app.opendocument.droid.ui.activity.WhatsNewActivity"
+            android:exported="false"
+            android:theme="@style/MainTheme" />
+
+        <activity
+            android:name="app.opendocument.droid.ui.activity.MainActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/MainTheme" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/cache_provider_paths" />
+        </provider>
+    </application>
+
+</manifest>

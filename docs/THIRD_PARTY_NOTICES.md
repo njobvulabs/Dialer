@@ -14,11 +14,14 @@ No BIOS images or game ROMs are bundled with this application.
 ## OpenDocument.core
 
 Source: https://github.com/opendocument-app/OpenDocument.core
-License: Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/)
-Version: 7.8.0
+License: Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/; see `ports/OpenDocument/LICENSE`)
+Version: 7.18.0
 
 This application uses the `app.opendocument:odr-core-android` library to render
-Office and OpenDocument files offline inside the document reader.
+Office and OpenDocument files offline inside the document reader. It also includes a
+vendored Foss-equivalent copy of OpenDocument Reader under `ports/OpenDocument/`
+(`app.opendocument.droid`), adapted as an in-app library module with no ads, Play
+Services, billing, or review dependencies.
 
 ## Simple Icons
 
@@ -39,6 +42,15 @@ This application includes a vendored copy of NewPipe source under
 `ports/NewPipe/` for in-app launcher integration. NewPipe is developed by the
 NewPipe contributors/TeamNewPipe. Modifications in this repository adapt it for
 embedded host launching and build compatibility.
+
+## Bing wallpapers
+
+Launcher Bing wallpapers fetch daily image metadata and images from Microsoft Bing
+(`https://www.bing.com/HPImageArchive.aspx`) at runtime. Bing wallpaper images,
+titles, and copyright notices remain the property of Microsoft and their respective
+photographers/rights holders. They are not bundled with this application; the
+copyright attribution is displayed in Launcher Settings alongside the active Bing
+wallpaper. This feature is not affiliated with or endorsed by Microsoft.
 
 ## Brand names and trademarks
 

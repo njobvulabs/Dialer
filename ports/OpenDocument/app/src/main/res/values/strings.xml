@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the app's name, and not translated: OpenDocument is the format's own name, and
+         the play listing carries the same one untranslated in all twenty-seven storefronts -->
+    <string name="app_title" translatable="false">OpenDocument Reader</string>
+    <!-- under the launcher icon, where the full name is cut short; the full one stays everywhere else -->
+    <string name="launcher_title" translatable="false">ODR</string>
+
+    <string name="dialog_broken_file_title">Couldn\'t open this file</string>
+    <string name="dialog_broken_file">The file may be damaged, or something went wrong on our side. If you think the file is fine, tell us at support@opendocument.app</string>
+    <string name="dialog_network_denied_title">Network access is off</string>
+    <string name="dialog_network_denied">This app shows documents through a connection that stays on your device, so it needs the Network permission. It does not send your files anywhere. Turn on Network in the app\'s settings, then open the file again.</string>
+    <string name="dialog_network_denied_settings">Open settings</string>
+    <string name="toast_error_find_file">Couldn\'t find file. Maybe it doesn\'t exist any longer?</string>
+    <string name="toast_error_illegal_file_reopen">Unsupported file format. Try opening it in another app.</string>
+    <!-- a sheet bigger than the device can lay out - see SpreadsheetBudget -->
+    <string name="toast_hint_sheet_cut_rows">This sheet is too big to show in full. Showing the first %1$s of %2$s rows.</string>
+    <string name="toast_hint_sheet_cut_columns">This sheet is too big to show in full. Showing the first %1$s of %2$s columns.</string>
+    <string name="toast_hint_sheet_cut_rows_and_columns">This sheet is too big to show in full. Showing the first %1$s of %2$s rows and %3$s of %4$s columns.</string>
+    <string name="toast_hint_unsupported_file">Not happy with how the file is displayed? Open it in another app instead.</string>
+    <string name="toast_error_save_nofile">No place to save the file to chosen.</string>
+    <string name="toast_error_save_failed">File could not be saved. Please contact support@opendocument.app</string>
+    <string name="toast_error_out_of_memory">Device out of memory! Too many pictures, or file too big.</string>
+    <string name="toast_error_password_protected">This document is password-protected</string>
+    <!-- an encryption that odrcore cannot decrypt: no password field, so say why there is none -->
+    <string name="toast_error_cannot_decrypt">This document is protected in a way that this app cannot open. Try opening it in another app.</string>
+    <string name="dialog_loading_title">Loading…</string>
+    <string name="dialog_generic_loading_message">Please wait, this could take a few minutes.</string>
+    <string name="menu_search">Search in document</string>
+    <!-- the search bar in a document: its count, and the spoken names of its buttons -->
+    <string name="search_count">%1$d of %2$d</string>
+    <string name="search_no_match">No match</string>
+    <string name="search_previous">Previous match</string>
+    <string name="search_next">Next match</string>
+    <string name="search_close">Close search</string>
+    <string name="menu_open_with">Open with</string>
+    <string name="menu_share">Share</string>
+    <string name="landing_share">Share document</string>
+    <string name="menu_edit">Edit document</string>
+    <string name="action_unavailable">Unavailable</string>
+    <string name="menu_privacy_options">Ad privacy settings</string>
+
+    <!-- the house ad, shown when a request does not fill. three angles at the same offer;
+         the short headlines are what a narrow phone gets once the rest drops out -->
+    <string name="house_ad_support_headline">Support OpenDocument Reader</string>
+    <string name="house_ad_support_headline_short">Support us</string>
+    <string name="house_ad_support_subline">Get Pro — no ads, ever</string>
+    <string name="house_ad_support_subline_wide">It is open source and ad-supported. Pro drops the advertisement.</string>
+    <string name="house_ad_ad_free_headline">Read without ads</string>
+    <string name="house_ad_ad_free_subline">ODR Pro — a one-time purchase</string>
+    <string name="house_ad_ad_free_subline_wide">ODR Pro is the same reader, minus the advertisement.</string>
+    <string name="house_ad_open_source_headline">Open source, kept free</string>
+    <string name="house_ad_open_source_headline_short">Open source</string>
+    <string name="house_ad_open_source_subline">Pro pays for it — and drops the ads</string>
+    <string name="house_ad_open_source_subline_wide">Buying Pro funds the work and removes the advertisement.</string>
+    <string name="house_ad_cta_go_pro">Go Pro</string>
+    <string name="house_ad_cta_get_pro">Get Pro</string>
+    <string name="menu_fullscreen">Fullscreen mode</string>
+    <string name="menu_present">Present</string>
+    <string name="menu_night_mode">Night mode</string>
+    <string name="menu_documents_light">Keep documents light</string>
+    <string name="menu_pdfs_light">Keep PDFs light</string>
+    <string name="menu_images_light">Keep images light</string>
+    <string name="menu_page_borders">Show page borders</string>
+    <string name="menu_page_by_page">Page by page</string>
+    <!-- the reader menu's size for reading a text document: the letters grow and the lines wrap
+         anew. Not the edit tool of the same English name, which changes the file -->
+    <string name="menu_text_size">Text size</string>
+    <!-- the reading size between its minus and plus, in percent: "115%" -->
+    <string name="text_size_percent">%d%%</string>
+    <!-- spoken for a tap on that size, which sets it back -->
+    <string name="text_size_reset">Reset to 100%%</string>
+    <string name="menu_cloud_print">Print</string>
+    <string name="menu_tts">Read aloud</string>
+    <string name="crouton_error_open_app">Couldn\'t open selected app.</string>
+    <string name="action_tts_play">Play</string>
+    <string name="action_tts_pause">Pause</string>
+    <string name="action_tts_next">Next</string>
+    <string name="action_tts_previous">Previous</string>
+    <string name="action_edit_save">Save</string>
+    <string name="action_contact">Contact</string>
+    <string name="landing_intro_open_all">Lets other apps, such as Samsung My Files, open documents here.</string>
+    <string name="landing_intro_view">Open text documents, spreadsheets, presentations and PDFs. OpenDocument and Office formats.</string>
+    <string name="landing_intro_search">Search a document and read it on any screen.</string>
+    <string name="landing_intro_edit">Fix a typo, highlight a line, and save.</string>
+    <string name="landing_section_intro">What you can do</string>
+    <string name="landing_pagination_title">Show page borders</string>
+    <string name="landing_pagination_body">Keep the side margins of a printed page instead of filling the screen.</string>
+    <string name="landing_catch_all_title">Offer to open any file</string>
+    <string name="landing_sponsor">Support us on GitHub</string>
+    <string name="landing_recent_removed">Removed from recent</string>
+    <string name="landing_undo">Undo</string>
+    <string name="landing_open_file">Open a file</string>
+    <!-- the home screen: the first tile, the search over the documents' names, and the menu a
+         long press on a document opens -->
+    <string name="landing_new_document">New document</string>
+    <string name="landing_search">Search</string>
+    <string name="landing_no_match">No document with this name here.</string>
+    <string name="landing_favorite">Add to favorites</string>
+    <string name="landing_unfavorite">Remove from favorites</string>
+    <!-- read out after a favorite's name -->
+    <string name="landing_favorite_state">Favorite</string>
+    <string name="landing_remove">Remove from list</string>
+    <!-- what New makes, in the format its switch is set to -->
+    <string name="new_text_document">Text document</string>
+    <string name="new_spreadsheet">Spreadsheet</string>
+    <string name="new_presentation">Presentation</string>
+    <!-- the two formats on New's switch -->
+    <string name="new_format_opendocument" translatable="false">OpenDocument</string>
+    <string name="new_format_office" translatable="false">Office</string>
+    <string name="new_failed">The document could not be made.</string>
+    <!-- the settings screen behind the home screen's gear, and its groups -->
+    <string name="landing_section_settings">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_documents">Documents</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_about">About</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_version">Version %s</string>
+    <!-- the reading size in Settings, named apart from the edit tool that changes the file -->
+    <string name="settings_text_size">Text size for reading</string>
+    <string name="settings_text_size_body">Text documents open at this size. The file keeps its own.</string>
+    <!-- the Settings row of the drawn signature, and what it says of it -->
+    <string name="settings_signature">Signature</string>
+    <string name="signature_kept_device">Kept on this device only</string>
+    <string name="signature_kept_backup">Kept, also in backups</string>
+    <string name="signature_none">No signature kept</string>
+    <string name="signature_delete">Delete signature</string>
+    <string name="signature_delete_question">Delete the kept signature? Signatures already in PDFs stay.</string>
+    <string name="signature_delete_confirm">Delete</string>
+    <!-- under the Open button. ☰ is the menu button at the top left of Android's file picker -->
+    <string name="landing_open_hint">Can\'t find your file? Tap ☰ in the picker, or open it from your file manager.</string>
+    <string name="document_actions_more">More actions</string>
+    <string name="tts_status_reading">Reading…</string>
+    <string name="tts_status_initializing">Getting the voice ready…</string>
+    <string name="tts_status_failed">Reading aloud is not available.</string>
+    <string name="tts_status_paused">Paused.</string>
+    <string name="tts_status_finished">Finished.</string>
+    <string name="toast_edit_status_saved">Document saved.</string>
+    <string name="crouton_printing">Printing…</string>
+    <!-- a snackbar whose OK button starts the purchase, so it says what OK will do.
+         There has been no menu to remove ads from since the options menu went -->
+    <string name="crouton_pass">Need more space to read? Tap OK to see how to remove the ads.</string>
+    <string name="reopen_chooser_title">Open using another app installed on your device:</string>
+
+    <!-- spelled out in the messages above too, where translators need it in context -->
+    <string name="support_email" translatable="false">support@opendocument.app</string>
+
+    <!-- the edit mode: the bar on top, and the strip of tools under it -->
+    <string name="menu_annotate">Mark up PDF</string>
+    <!-- said as marking starts, and again where a tool is pressed with nothing selected -->
+    <string name="action_annotate_banner">Select text, then a tool, to mark it</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <!-- the button Aa, which swaps the strip for strikethrough, text size and alignment -->
+    <string name="tool_group_text">More text tools</string>
+    <!-- the button that swaps the strip for bullets, numbers and indents -->
+    <string name="tool_group_lists">Lists and indents</string>
+    <!-- the button that swaps the strip for a picture, a table, a comment, Draw and Eraser -->
+    <string name="tool_group_insert">Insert</string>
+    <!-- the pdf's button that swaps the strip for its three line tools, as a screen reader says it -->
+    <string name="tool_group_lines">Underline and strike out</string>
+    <!-- the spreadsheet's button that swaps the strip for the row and column edits -->
+    <string name="tool_group_table">Table</string>
+    <!-- the presentation's button that swaps the strip for adding, deleting and moving slides -->
+    <string name="tool_group_slides">Slides</string>
+    <!-- the button that swaps a group of tools back for the strip -->
+    <string name="tool_group_back">Back to all tools</string>
+    <string name="tool_bold">Bold</string>
+    <string name="tool_italic">Italic</string>
+    <string name="tool_underline">Underline</string>
+    <string name="tool_strikethrough">Strikethrough</string>
+    <string name="tool_superscript">Superscript</string>
+    <string name="tool_subscript">Subscript</string>
+    <!-- the font family of the text -->
+    <string name="tool_font">Font</string>
+    <string name="tool_bulleted_list">Bulleted list</string>
+    <string name="tool_numbered_list">Numbered list</string>
+    <string name="tool_less_indent">Less indent</string>
+    <string name="tool_more_indent">More indent</string>
+    <!-- opens how a list is numbered or bulleted: 1, 2, 3 or a, b, c -->
+    <string name="tool_list_style">Numbers or bullets</string>
+    <!-- lets the numbers of a list start at 1 again -->
+    <string name="tool_restart_numbering">Restart numbering</string>
+    <string name="tool_insert_picture">Picture</string>
+    <string name="tool_insert_table">Table</string>
+    <string name="tool_insert_comment">Comment</string>
+    <string name="tool_delete_table">Delete table</string>
+    <!-- the two fields of a new comment -->
+    <string name="comment_text">Comment</string>
+    <string name="comment_author">Your name</string>
+    <string name="picture_failed">The picture could not be added.</string>
+    <!-- beside the tabs of a spreadsheet while it is edited, and the menu of a tab -->
+    <string name="sheet_new">New sheet</string>
+    <string name="sheet_move_left">Move sheet left</string>
+    <string name="sheet_move_right">Move sheet right</string>
+    <string name="sheet_delete">Delete sheet</string>
+    <string name="tool_text_color">Text color</string>
+    <string name="tool_highlight">Highlight</string>
+    <string name="tool_font_size">Text size</string>
+    <!-- the minus and plus either side of the text size, on a wide screen -->
+    <string name="tool_size_smaller">Smaller text</string>
+    <string name="tool_size_larger">Larger text</string>
+    <!-- the color behind a cell of a spreadsheet -->
+    <string name="tool_fill">Fill</string>
+    <string name="tool_align_left">Align left</string>
+    <string name="tool_align_center">Center</string>
+    <string name="tool_align_right">Align right</string>
+    <string name="tool_align_justify">Justify</string>
+    <!-- each of the six edits below acts on the rows or the columns that the selection spans -->
+    <string name="tool_insert_rows_above">Insert rows above</string>
+    <string name="tool_insert_rows_below">Insert rows below</string>
+    <string name="tool_delete_rows">Delete rows</string>
+    <string name="tool_insert_columns_left">Insert columns left</string>
+    <string name="tool_insert_columns_right">Insert columns right</string>
+    <string name="tool_delete_columns">Delete columns</string>
+    <!-- each of the four edits below acts on the selected slide, else the one on screen -->
+    <string name="tool_add_slide">New slide</string>
+    <string name="tool_delete_slide">Delete slide</string>
+    <string name="tool_move_slide_earlier">Move slide up</string>
+    <string name="tool_move_slide_later">Move slide down</string>
+    <string name="tool_add_text_box">Text box</string>
+    <!-- the title of the list of slide layouts a new slide can take, from the presentation -->
+    <string name="slide_layout_title">Layout of the new slide</string>
+    <!-- what a long press on a tool opens, which picks the color it uses: "Highlight color" -->
+    <string name="tool_color_of">%1$s color</string>
+    <!-- "12 pt", the size of the selected text; the number alone captions the size tool -->
+    <string name="tool_font_size_points">%1$s pt</string>
+    <string name="tool_mark_highlight">Highlight</string>
+    <string name="tool_mark_underline">Underline</string>
+    <string name="tool_mark_strike_out">Strike out</string>
+    <string name="tool_mark_squiggly">Squiggly underline</string>
+    <string name="tool_mark_draw">Draw</string>
+    <!-- takes a whole drawn line or mark away with a touch -->
+    <string name="tool_eraser">Eraser</string>
+    <!-- the pdf tool after Draw, which places the reader's own drawn signature as ink -->
+    <string name="tool_mark_signature">Signature</string>
+    <!-- the pad the signature is drawn on with a finger: its title, and its title when it replaces the kept one -->
+    <string name="signature_draw">Draw your signature</string>
+    <string name="signature_draw_new">Draw a new signature</string>
+    <string name="signature_clear">Clear</string>
+    <string name="signature_done">Done</string>
+    <!-- the button in the pad's corner that gives it the whole screen -->
+    <string name="signature_full_screen">Full screen</string>
+    <!-- under the pad: it is a drawing, not a cryptographic signature with a certificate -->
+    <string name="signature_ink_note">Ink on the page, not a digital signature.</string>
+    <!-- said once the signature tool is ready -->
+    <string name="signature_place">Tap where the signature goes.</string>
+    <!-- the menu under the pad: where the signature is kept for next time -->
+    <string name="signature_keep">Keep it</string>
+    <string name="signature_keep_document">Use only in this document</string>
+    <string name="signature_keep_device">Keep on this device only</string>
+    <!-- Android's own backup to the Google account, and a transfer to a new phone -->
+    <string name="signature_keep_backup">Keep, also in backups such as Google Drive</string>
+    <string name="color_black">Black</string>
+    <string name="color_red">Red</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_none">No highlight</string>
+    <string name="color_no_fill">No fill</string>
+    <!-- the sections of the palette a color tool opens -->
+    <string name="color_palette">Colors</string>
+    <string name="color_recent">Recent colors</string>
+    <string name="color_document">Colors on this page</string>
+    <string name="color_white">White</string>
+    <string name="color_gray">Gray</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Purple</string>
+    <!-- a shade of a color, read out for each swatch: "Very light Red". %1$s is a color name
+         above; reorder or inflect as the language needs -->
+    <string name="color_lightest">Very light %1$s</string>
+    <string name="color_light">Light %1$s</string>
+    <string name="color_standard" translatable="false">%1$s</string>
+    <string name="color_dark">Dark %1$s</string>
+    <string name="color_darkest">Very dark %1$s</string>
+    <!-- a badge in front of the tools in the free app; the tools behind it are Pro's -->
+    <string name="tool_pro_badge">Pro</string>
+    <!-- a pro tool, spoken: its name and the dot -->
+    <string name="tool_pro_label">%1$s, Pro</string>
+    <!-- the free app's gate: which tools are Pro, and which tool stays free in that kind of
+         document -->
+    <string name="pro_offer_title">Pro feature</string>
+    <string name="pro_offer_formatting">Bold, italic, colors, text size, lists, pictures, tables, comments, drawing, and new or joined paragraphs are Pro features. The highlighter is free.</string>
+    <string name="pro_offer_sheet">Bold, italic, colors, text size, alignment, formulas, drawing, and changing rows, columns and sheets are Pro features. The fill is free.</string>
+    <!-- the pages after an update, and the Settings row that shows them again -->
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_next">Next</string>
+    <string name="whats_new_done">Done</string>
+    <!-- read out for the dots under a page -->
+    <string name="whats_new_page">Page %1$d of %2$d</string>
+    <!-- after an update, over a document opened from another app; the button opens the What's new pages -->
+    <string name="whats_new_hint">The app was updated</string>
+    <string name="whats_new_hint_see">See what\'s new</string>
+    <string name="whats_new_tools_title">Edit tools that fit the screen</string>
+    <string name="whats_new_tools_body">Bold, italic and underline no longer scroll away. Aa opens strikethrough, text size and alignment.</string>
+    <string name="whats_new_new_title">New documents</string>
+    <string name="whats_new_new_body">Start a text document, a spreadsheet or a presentation with New document on the home screen.</string>
+    <string name="whats_new_home_title">Previews and favorites</string>
+    <string name="whats_new_home_body">Documents show their first page. Hold one to add it to your favorites.</string>
+    <!-- the last page in the app without ads and without Play; the amounts are dollars on GitHub Sponsors -->
+    <string name="whats_new_tip_title">Leave a tip?</string>
+    <string name="whats_new_tip_body">This app is free and has no ads. Tips pay for its development.</string>
+    <string name="whats_new_tip_note">A tip is optional and paid once, on GitHub Sponsors. You need a GitHub account.</string>
+    <!-- under the tip, the free way to help -->
+    <string name="whats_new_star">Star it on GitHub</string>
+    <!-- asked now and then in the app without Play, where there is no store to rate it in -->
+    <string name="github_ask_title">Enjoying the app?</string>
+    <string name="github_ask_body">A star on GitHub helps others find it. Something not working? Tell us in an issue.</string>
+    <string name="github_ask_star">Star on GitHub</string>
+    <string name="github_ask_issue">Report a problem</string>
+    <string name="pro_offer_slides">Bold, italic, colors, text size, lists, pictures, drawing, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.</string>
+    <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
+    <string name="pro_offer_markup">Underline, strikethrough, drawing and signing on a PDF are Pro features. The highlighter is free.</string>
+    <string name="not_now">Not now</string>
+    <!-- the free app's purchase sheet, from the gate above or from "Support the app". The
+         pass is a subscription, and Play requires the renewal terms next to the offer. The
+         button carries the price when Play gives one -->
+    <string name="pass_title">Support OpenDocument Reader</string>
+    <string name="pass_why">A small team makes OpenDocument Reader. The app does not track you, but the ads in the free version can. Your purchase removes the ads and pays for updates and new features.</string>
+    <string name="pass_buy">Subscribe for %1$s per year</string>
+    <string name="pass_buy_no_price">Subscribe</string>
+    <string name="pass_terms">No ads and all Pro features for 1 year. Renews every year. Cancel any time in Google Play.</string>
+    <string name="pass_get_pro">Pay once: get the Pro app</string>
+    <!-- the subscribe button, tapped while Play has no pass to sell -->
+    <string name="pass_unavailable">Google Play is not available. Sign in to Google Play and try again.</string>
+    <string name="pass_unlocked">Thank you! The Pro features are now on.</string>
+    <string name="pass_unlocked_editing">Thank you! Leave the edit mode to use every Pro tool.</string>
+    <!-- when Play gives back an earlier purchase, for example after a reinstall -->
+    <string name="pass_restored">Your purchase is restored. The Pro features are on.</string>
+    <string name="pass_restored_editing">Your purchase is restored. Leave the edit mode to use every Pro tool.</string>
+    <!-- a locked tool, tapped while the Pro features are on but the page has not been rendered again -->
+    <string name="pass_on_editing">The Pro features are on. Leave the edit mode to use every Pro tool.</string>
+    <!-- the way to the free app's purchase sheet, or in Foss to GitHub Sponsors -->
+    <string name="menu_support">Support the app</string>
+    <!-- the free app's 7-day Pro trial. The start screen shows once -->
+    <string name="trial_start_title">7 days of Pro, free</string>
+    <string name="trial_start_body">All editing tools and no ads for 7 days. No payment, no sign-up.</string>
+    <string name="trial_start_after">After that the app stays free. Ads or a purchase pay for its development.</string>
+    <string name="trial_privacy">What you read and edit is not tracked. Your documents never leave your device.</string>
+    <string name="trial_got_it">Got it</string>
+    <!-- the "Support the app" row on the landing screen during the trial, with the days left at its end -->
+    <string name="trial_row">Free Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <!-- the reader's support row during the trial, and the title of the purchase sheet then -->
+    <plurals name="trial_counter">
+        <item quantity="one">Free Pro: %d day left</item>
+        <item quantity="other">Free Pro: %d days left</item>
+    </plurals>
+    <!-- the Pro badge of the edit strip during the trial; "Pro" (tool_pro_badge) after it -->
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d day</item>
+        <item quantity="other">Pro · %d days</item>
+    </plurals>
+    <!-- the purchase sheet during the trial, above pass_why -->
+    <string name="trial_pass_line">If you want to keep Pro after the free days, you can subscribe now. Your year starts today.</string>
+    <!-- the purchase sheet once the trial is over. It stays until one of its buttons is picked -->
+    <string name="trial_end_title">Your free Pro days are over</string>
+    <string name="trial_end_body">Nothing is charged. The app stays free, and ads or a purchase pay for its development.</string>
+    <string name="trial_choose_ads">Support us with ads</string>
+    <string name="trial_ads_note">Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.</string>
+    <!-- in place of trial_choose_ads, for an old ad removal: the app has no ads to offer them -->
+    <string name="trial_end_close">Close</string>
+    <string name="trial_ads_thanks">Thank you! Ads now support the app.</string>
+    <!-- the landing screen's ad privacy row, tapped offline or where Google has no form to show -->
+    <string name="privacy_options_unavailable">Ad privacy settings are not available right now. Try again later.</string>
+    <string name="privacy_options_none">There are no ad privacy choices to make where you are.</string>
+    <!-- what the document says when an edit is not taken, by the reason the page gives -->
+    <string name="edit_refused_new_line">A line break inside a paragraph cannot be saved. Press Enter for a new paragraph.</string>
+    <string name="edit_refused_formula">That cell holds a formula and stays as it is.</string>
+    <string name="edit_refused_formula_input">Typing a formula is not supported yet.</string>
+    <string name="edit_refused_formula_invalid">That formula cannot be read. Check it and try again.</string>
+    <string name="edit_refused_rich">That cell holds more than plain text and stays as it is.</string>
+    <string name="edit_refused_read_only">This document cannot be edited.</string>
+    <string name="edit_refused_range">An edit cannot reach over a picture or a table.</string>
+    <string name="edit_refused_unsupported">That edit is not possible here.</string>
+    <string name="edit_refused_array">That cell is part of an array formula and stays as it is.</string>
+    <string name="edit_refused_last_slide">A presentation needs at least one slide.</string>
+    <string name="edit_refused_encrypted">Password-protected documents cannot be edited yet.</string>
+    <string name="edit_refused_sheet_cut">Only part of this sheet is shown, so it cannot be edited here.</string>
+    <!-- shown in an empty text box on a slide or a drawing while editing -->
+    <string name="edit_frame_prompt">Add text</string>
+    <plurals name="edit_cells_stale">
+        <item quantity="one">%d formula cell shows a result your edit made out of date. Saving computes it again where it can.</item>
+        <item quantity="other">%d formula cells show results your edit made out of date. Saving computes them again where it can.</item>
+    </plurals>
+    <!-- the same, in Lite: paragraph scope leaves totals to the save, and Pro computes them as you type -->
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d formula cell shows a result your edit made out of date. Saving computes it again where it can. Live totals are in Pro.</item>
+        <item quantity="other">%d formula cells show results your edit made out of date. Saving computes them again where it can. Live totals are in Pro.</item>
+    </plurals>
+
+    <!--  iOS -->
+    <string name="alert_unsaved_changes">Unsaved changes</string>
+    <string name="alert_save_now">Do you want to save them now?</string>
+    <string name="alert_discard_changes">Discard</string>
+
+</resources>
