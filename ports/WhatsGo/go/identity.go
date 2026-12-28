@@ -15,6 +15,9 @@ func (c *Client) useAndroidLogin() {
 			payload.UserAgent.Platform = waWa6.ClientPayload_UserAgent_ANDROID.Enum()
 			payload.WebInfo = nil
 		}
+		if c.pushReason.Load() {
+			payload.ConnectReason = waWa6.ClientPayload_PUSH.Enum()
+		}
 		return payload
 	}
 }

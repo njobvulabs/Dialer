@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
@@ -74,6 +75,7 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.PhoneMissed
 import androidx.compose.material.icons.filled.SignalWifiOff
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VideocamOff
@@ -178,6 +180,8 @@ fun CallOverlay(onOpenChat: (jid: String, name: String, avatarPath: String?) -> 
                 onAnswer = callViewModel::accept,
                 onDecline = callViewModel::reject,
                 onEnd = callViewModel::hangup,
+                onTakeOver = callViewModel::takeOver,
+                onToggleRecording = callViewModel::toggleRecording,
                 onToggleMute = callViewModel::toggleMute,
                 onSelectRoute = callViewModel::selectRoute,
                 onToggleCamera = callViewModel::toggleCamera,
@@ -208,6 +212,8 @@ fun CallScreen(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
     onEnd: () -> Unit,
+    onTakeOver: () -> Unit,
+    onToggleRecording: () -> Unit,
     onToggleMute: () -> Unit,
     onSelectRoute: (AudioRoute) -> Unit,
     onToggleCamera: () -> Unit,
@@ -311,7 +317,7 @@ fun CallScreen(
                             Controls.INCOMING -> IncomingControls(state.isVideo, onAnswer, onDecline)
                             Controls.ONGOING -> OngoingControls(
                                 state, showReactions,
-                                onToggleMute, onEnd, onToggleCamera,
+                                onToggleMute, onEnd, onTakeOver, onToggleRecording, onToggleCamera,
                                 onAddPerson = { showAdd = true },
                                 onToggleReactions = { showReactions = !showReactions },
                                 onRouteClick = {
@@ -495,8 +501,14 @@ private fun Identity(state: CallUiState) {
             textAlign = TextAlign.Center
         )
 
+        if (state.recording) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Filled.FiberManualRecord, null, tint = scheme.error, modifier = Modifier.size(12.dp))
+                Text(stringResource(R.string.call_recording_status), style = MaterialTheme.typography.labelLarge, color = scheme.error)
+            }
+        }
         val seconds = rememberElapsedSeconds(if (state.stage == CallStage.ACTIVE) state.activeSinceElapsed else 0L)
-        val showTimer = state.stage == CallStage.ACTIVE && !state.reconnecting
+        val showTimer = state.stage == CallStage.ACTIVE && !state.reconnecting && !state.voicemail
         val key = if (showTimer) "timer" else statusLabel(state)
         AnimatedContent(
             targetState = key,
@@ -547,7 +559,7 @@ private fun Identity(state: CallUiState) {
 }
 
 @Composable
-private fun statusLabel(s: CallUiState): String = when (s.stage) {
+private fun statusLabel(s: CallUiState): String = if (s.voicemail && !s.isTerminal) stringResource(R.string.voicemail_taking_message) else when (s.stage) {
     CallStage.CALLING -> stringResource(R.string.ui_calling)
     CallStage.RINGING -> stringResource(R.string.ui_ringing)
     CallStage.INCOMING -> if (s.isVideo) stringResource(R.string.ui_incoming_video_call) else stringResource(R.string.ui_incoming_voice_call)
@@ -608,6 +620,8 @@ private fun OngoingControls(
     reactionsOpen: Boolean,
     onToggleMute: () -> Unit,
     onEnd: () -> Unit,
+    onTakeOver: () -> Unit,
+    onToggleRecording: () -> Unit,
     onToggleCamera: () -> Unit,
     onAddPerson: () -> Unit,
     onToggleReactions: () -> Unit,
@@ -622,6 +636,13 @@ private fun OngoingControls(
         else -> Icons.Filled.PhoneInTalk to stringResource(R.string.ui_phone)
     }
     val active = state.stage == CallStage.ACTIVE
+    if (state.voicemail) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CallPillButton(stringResource(R.string.voicemail_take_over), Icons.Filled.Call, scheme.primary, scheme.onPrimary, onTakeOver, Modifier.fillMaxWidth(), height = 72.dp)
+            CallPillButton(stringResource(R.string.ui_end_call), Icons.Filled.CallEnd, scheme.error, scheme.onError, onEnd, Modifier.fillMaxWidth(), height = 72.dp)
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CallControlButton(
@@ -651,6 +672,15 @@ private fun OngoingControls(
             CallControlButton(
                 Icons.Filled.PersonAdd, stringResource(R.string.ui_add), checked = false, onClick = onAddPerson,
                 modifier = Modifier.weight(1f), enabled = active, description = stringResource(R.string.ui_add_people_to_the_call)
+            )
+        }
+        if (active) {
+            CallPillButton(
+                stringResource(if (state.recording) R.string.call_recording_stop else R.string.call_recording_start),
+                if (state.recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
+                if (state.recording) scheme.errorContainer else scheme.surfaceContainerHighest,
+                if (state.recording) scheme.onErrorContainer else scheme.onSurface,
+                onToggleRecording, Modifier.fillMaxWidth(), height = 56.dp
             )
         }
         CallPillButton(stringResource(R.string.ui_end_call), Icons.Filled.CallEnd, scheme.error, scheme.onError, onEnd, Modifier.fillMaxWidth(), height = 72.dp)

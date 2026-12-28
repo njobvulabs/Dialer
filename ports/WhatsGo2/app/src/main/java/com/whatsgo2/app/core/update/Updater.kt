@@ -31,7 +31,7 @@ data class UpdateInfo(
 
 object Updater {
     private const val RELEASES_URL =
-        "https://api.github.com/repos/adithyanlabs/WhatsGo/releases?per_page=10"
+        "https://api.github.com/repos/adithyanlabs/WhatsGo2/releases?per_page=10"
 
     private val http = OkHttpClient()
 
@@ -91,7 +91,7 @@ object Updater {
                 var apk: org.json.JSONObject? = null
                 for (j in 0 until assets.length()) {
                     val a = assets.getJSONObject(j)
-                    if (a.optString("name").endsWith(".apk", ignoreCase = true)) { apk = a; break }
+                    if (isApkFor(a.optString("name"), Build.SUPPORTED_ABIS)) { apk = a; break }
                 }
                 if (apk == null) continue
                 if (compareVersions(version, currentVersion(context)) <= 0) continue
@@ -114,6 +114,10 @@ object Updater {
         }
     }
 
+    internal fun isApkFor(name: String, abis: Array<String>): Boolean =
+        name.endsWith(".apk", ignoreCase = true) &&
+            name.endsWith("_armv7.apk", ignoreCase = true) == ("arm64-v8a" !in abis)
+
     private fun fetchChecksum(url: String, apkName: String): String {
         http.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Checksum HTTP ${response.code}")
@@ -135,7 +139,7 @@ object Updater {
                 throw IOException("Update has no valid size or checksum")
             }
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val out = File(dir, "WhatsGo-update.apk")
+            val out = File(dir, "WhatsGo2-update.apk")
 
             dir.listFiles()?.forEach { it.delete() }
             val tmp = File(dir, out.name + ".part")

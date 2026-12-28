@@ -211,7 +211,7 @@ object CallVideoBridge {
         /** false = unrecoverable, caller drops this decoder and starts over on the next keyframe. */
         @Synchronized
         fun feed(au: ByteArray): Boolean {
-            try {
+            return try {
                 var c = codec
                 if (c == null) {
                     if (!hasNal(au, 7)) return true                    // wait for SPS/PPS + IDR
@@ -244,10 +244,10 @@ object CallVideoBridge {
                         else -> break
                     }
                 }
-                return true
+                true
             } catch (t: Throwable) {
                 Log.w(TAG, "decode failed: ${t.message}")
-                return false
+                false
             }
         }
 

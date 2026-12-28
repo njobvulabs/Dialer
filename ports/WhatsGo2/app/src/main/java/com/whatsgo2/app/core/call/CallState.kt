@@ -54,6 +54,8 @@ data class CallUiState(
     val frontCamera: Boolean = true,
     val videoRequest: VideoRequest = VideoRequest.NONE,
     val needsCameraPermission: Boolean = false,
+    val voicemail: Boolean = false,
+    val recording: Boolean = false,
     // multi-party + extras
     val peerMuted: Boolean = false,
     val participants: List<CallParticipant> = emptyList(),

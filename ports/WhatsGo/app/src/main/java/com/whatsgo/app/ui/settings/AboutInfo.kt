@@ -21,8 +21,7 @@ data class Contributor(
 
 /** Project links and credits. */
 object AboutInfo {
-    // The Website button says "Coming soon" while this is blank. Planned: https://itsadithyan.online
-    const val WEBSITE_URL = ""
+    const val WEBSITE_URL = "https://whatsgo.itsadithyan.info"
     const val TELEGRAM_URL = "https://t.me/adthy_an"
     const val SUPPORT_CHAT_URL = "https://t.me/whatsgocommunity"
     const val STAR_URL = "https://github.com/adithyanlabs/WhatsGo"

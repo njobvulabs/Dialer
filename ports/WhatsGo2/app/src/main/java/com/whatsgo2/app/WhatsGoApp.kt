@@ -25,7 +25,7 @@ object WhatsGoBootstrap {
     }
 }
 
-class WhatsGoApp : Application() {
+class WhatsGo2App : Application() {
     lateinit var container: AppContainer
         private set
 

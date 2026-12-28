@@ -1,5 +1,8 @@
 package com.whatsgo2.app
 
+import com.whatsgo2.app.core.background.ACTION_OPEN_CHAT
+import com.whatsgo2.app.core.background.EXTRA_CHAT
+import com.whatsgo2.app.ui.navigation.ChatOpenRequests
 import com.whatsgo2.app.core.problemMessage
 import kotlinx.coroutines.withContext
 import com.whatsgo2.app.core.crash.shareCrashLog
@@ -98,6 +101,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         updatePresence(available = true)
         lifecycleScope.launch { com.whatsgo2.app.core.background.ConnectionService.startIfEnabled(applicationContext) }
+        com.whatsgo2.app.push.PushSetup.refresh(applicationContext)
     }
 
     override fun onStop() {
@@ -264,55 +268,56 @@ class MainActivity : ComponentActivity() {
 
             ChatAppTheme(themeViewModel = themeViewModel) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize()) {
-                        // a floating window draws its buttons in a caption bar over the top of the app
-                        Box(Modifier.windowInsetsPadding(WindowInsets.captionBar), propagateMinConstraints = true) {
-                            val themeSettings by themeViewModel.settings.collectAsStateWithLifecycle()
-                            androidx.compose.runtime.CompositionLocalProvider(
-                                com.whatsgo2.app.ui.theme.LocalAvatarStyle provides themeSettings.avatarStyle
-                            ) {
-                            when {
-                                loggedIn && awaitingHistory -> {
-                                    val percent by session.historyProgress.collectAsStateWithLifecycle()
-                                    val saved by session.historyImport.collectAsStateWithLifecycle()
-                                    val connection by session.connectionState.collectAsStateWithLifecycle()
-                                    HistorySyncScreen(
-                                        percent = percent,
-                                        saved = saved,
-                                        connected = connection.state == "connected",
-                                        onReady = { awaitingHistory = false }
-                                    )
-                                }
-                                loggedIn && showAllSet -> SetupCompleteScreen(onStart = { showAllSet = false })
-                                loggedIn -> AppNavGraph(themeViewModel)
-                                setupDone == null -> Unit
-                                setupDone == false && !wizardFinished -> SetupWizard(
-                                    step = setupStep,
-                                    onStepChange = { setupStep = it },
-                                    theme = themeSettings,
-                                    onDarkModeChange = themeViewModel::setDarkModeOption,
-                                    onPaletteChange = themeViewModel::setPalette,
-                                    onPureBlackChange = themeViewModel::setPureBlack,
-                                    historyRange = historyRange,
-                                    onHistoryRangeChange = { historyRange = it; session.historyRange = it },
-                                    onFinish = { wizardFinished = true }
+                    // a floating window draws its buttons in a caption bar over the top of the app
+                    Box(Modifier.windowInsetsPadding(WindowInsets.captionBar), propagateMinConstraints = true) {
+                        val themeSettings by themeViewModel.settings.collectAsStateWithLifecycle()
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            com.whatsgo2.app.ui.theme.LocalAvatarStyle provides themeSettings.avatarStyle
+                        ) {
+                        Box(modifier = Modifier.fillMaxSize(), propagateMinConstraints = true) {
+                        when {
+                            loggedIn && awaitingHistory -> {
+                                val percent by session.historyProgress.collectAsStateWithLifecycle()
+                                val saved by session.historyImport.collectAsStateWithLifecycle()
+                                val connection by session.connectionState.collectAsStateWithLifecycle()
+                                HistorySyncScreen(
+                                    percent = percent,
+                                    saved = saved,
+                                    connected = connection.state == "connected",
+                                    onReady = { awaitingHistory = false }
                                 )
-                                else -> {
-                                    LoginScreen(
-                                        onLoginSuccess = ::onLinked,
-                                        onBack = if (setupDone == false) ({ wizardFinished = false }) else null
-                                    )
-                                    UpdateDialogs(updateViewModel)
-                                }
                             }
+                            loggedIn && showAllSet -> SetupCompleteScreen(onStart = { showAllSet = false })
+                            loggedIn -> AppNavGraph(themeViewModel)
+                            setupDone == null -> Unit
+                            setupDone == false && !wizardFinished -> SetupWizard(
+                                step = setupStep,
+                                onStepChange = { setupStep = it },
+                                theme = themeSettings,
+                                onDarkModeChange = themeViewModel::setDarkModeOption,
+                                onPaletteChange = themeViewModel::setPalette,
+                                onPureBlackChange = themeViewModel::setPureBlack,
+                                historyRange = historyRange,
+                                onHistoryRangeChange = { historyRange = it; session.historyRange = it },
+                                onFinish = { wizardFinished = true }
+                            )
+                            else -> {
+                                LoginScreen(
+                                    onLoginSuccess = ::onLinked,
+                                    onBack = if (setupDone == false) ({ wizardFinished = false }) else null
+                                )
+                                UpdateDialogs(updateViewModel)
                             }
-                            val storageBlocked by session.storageBlocked.collectAsStateWithLifecycle()
-                            val link by session.connectionState.collectAsStateWithLifecycle()
-                            val problem = if (loggedIn) link.problemMessage() else null
-                            if (storageBlocked) WarningBanner(R.string.storage_blocked)
-                            else if (problem != null) WarningBanner(problem)
                         }
                         ExitBubble()
+                        } // inner Box
+                        val storageBlocked by session.storageBlocked.collectAsStateWithLifecycle()
+                        val link by session.connectionState.collectAsStateWithLifecycle()
+                        val problem = if (loggedIn) link.problemMessage() else null
+                        if (storageBlocked) WarningBanner(R.string.storage_blocked)
+                        else if (problem != null) WarningBanner(problem)
+                        UpdateDialogs(updateViewModel)
+                        } // CompositionLocalProvider
                     }
                 }
             }
@@ -320,6 +325,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleInstallIntent(intent)
         handleCallIntent(intent)
     }
@@ -354,58 +360,59 @@ private const val EXTRA_CLEAR_VIEWMODELS = "com.whatsgo2.app.EXTRA_CLEAR_VIEWMOD
 @Composable
 private fun ExitBubble() {
     val activity = LocalActivity.current
-    val context = LocalContext.current
+    val appContext = activity?.applicationContext ?: LocalContext.current
+    val prefs = remember(appContext) { appContext.getSharedPreferences("whatsgo2_exit_bubble", android.content.Context.MODE_PRIVATE) }
     val density = LocalDensity.current
-    val prefs = remember(context) { context.getSharedPreferences("whatsgo2_exit_bubble", android.content.Context.MODE_PRIVATE) }
-    val windowSize = LocalWindowInfo.current.containerSize
+    val windowInfo = LocalWindowInfo.current
+    val containerWidth = windowInfo.containerSize.width.toFloat()
+    val containerHeight = windowInfo.containerSize.height.toFloat()
     val bubbleSizePx = with(density) { 48.dp.toPx() }
-    val halfOverhang = bubbleSizePx / 2f
-    val minX = -halfOverhang
-    val maxX = (windowSize.width - bubbleSizePx + halfOverhang).coerceAtLeast(minX)
-    val maxY = (windowSize.height - bubbleSizePx).coerceAtLeast(0f)
-    val snapMargin = with(density) { 24.dp.toPx() }
-    val defaultX = with(density) { 16.dp.toPx() }
-    val defaultY = with(density) { 120.dp.toPx() }
-    var x by remember { mutableFloatStateOf(prefs.getFloat("x", defaultX).coerceIn(minX, maxX)) }
-    var y by remember { mutableFloatStateOf(prefs.getFloat("y", defaultY).coerceIn(0f, maxY)) }
-    LaunchedEffect(minX, maxX, maxY) {
-        x = x.coerceIn(minX, maxX)
-        y = y.coerceIn(0f, maxY)
-    }
+    val overhangPx = with(density) { 24.dp.toPx() }
+    val snapMarginPx = with(density) { 24.dp.toPx() }
+    val maxX = (containerWidth - bubbleSizePx + overhangPx).coerceAtLeast(0f)
+    val maxY = (containerHeight - bubbleSizePx).coerceAtLeast(0f)
+    val minX = -overhangPx
+    var offsetX by remember { mutableFloatStateOf(prefs.getFloat("x", maxX).coerceIn(minX, maxX)) }
+    var offsetY by remember { mutableFloatStateOf(prefs.getFloat("y", (maxY * 0.35f).coerceAtLeast(0f)).coerceIn(0f, maxY)) }
     fun saveExitBubblePosition() {
-        x = when {
-            x <= minX + snapMargin -> minX
-            x >= maxX - snapMargin -> maxX
-            else -> x
-        }
-        y = y.coerceIn(0f, maxY)
-        prefs.edit().putFloat("x", x).putFloat("y", y).apply()
+        prefs.edit().putFloat("x", offsetX).putFloat("y", offsetY).apply()
     }
-    Box(Modifier.fillMaxSize()) {
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+    ) {
         Surface(
             modifier = Modifier
-                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .requiredSize(48.dp)
-                .pointerInput(Unit) {
+                .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
+                .pointerInput(containerWidth, containerHeight, bubbleSizePx, overhangPx, snapMarginPx) {
                     detectDragGestures(
                         onDragEnd = { saveExitBubblePosition() },
                         onDragCancel = { saveExitBubblePosition() }
                     ) { change, dragAmount ->
                         change.consume()
-                        x = (x + dragAmount.x).coerceIn(minX, maxX)
-                        y = (y + dragAmount.y).coerceIn(0f, maxY)
+                        val nextX = (offsetX + dragAmount.x).coerceIn(minX, maxX)
+                        val nextY = (offsetY + dragAmount.y).coerceIn(0f, maxY)
+                        offsetX = when {
+                            nextX <= minX + snapMarginPx -> minX
+                            nextX >= maxX - snapMarginPx -> maxX
+                            else -> nextX
+                        }
+                        offsetY = nextY
                     }
                 },
-            onClick = { activity?.finish() },
             shape = CircleShape,
-            color = androidx.compose.ui.graphics.Color(0xE6202124),
-            shadowElevation = 8.dp
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+            tonalElevation = 4.dp,
+            shadowElevation = 6.dp,
+            onClick = { activity?.finish() }
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                    contentDescription = "Exit WhatsGo",
-                    tint = androidx.compose.ui.graphics.Color.White,
+                    contentDescription = "Exit WhatsGo2",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(22.dp)
                 )
             }

@@ -43,7 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -106,7 +106,7 @@ private fun Choice(icon: androidx.compose.ui.graphics.vector.ImageVector, title:
 @Composable
 private fun CreateChannel(viewModel: ChatListViewModel, onCreated: (jid: String, name: String) -> Unit) {
     val context = LocalContext.current
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
@@ -188,7 +188,7 @@ private fun CreateChannel(viewModel: ChatListViewModel, onCreated: (jid: String,
 @Composable
 private fun FollowChannel(viewModel: ChatListViewModel, onOpen: (jid: String, name: String) -> Unit) {
     val context = LocalContext.current
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var link by rememberSaveable { mutableStateOf("") }
     var found by remember { mutableStateOf<ChannelPreview?>(null) }

@@ -3,9 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
-	rdebug "runtime/debug"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -102,7 +100,9 @@ type Client struct {
 	callClient         *meowcaller.Client
 	calls              sync.Map
 	callsEnabled       atomic.Bool
+	callRules          atomic.Pointer[callRules]
 	browserLogin       atomic.Bool
+	pushReason         atomic.Bool
 	closeOnce          sync.Once
 	closed             atomic.Bool
 	ctx                context.Context
@@ -129,15 +129,7 @@ type Client struct {
 	loginCtx        context.Context
 }
 
-func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (c *Client, err error) {
-	// arm32 diagnostic: a Go panic in the engine used to kill the whole process
-	// with no trace; turn it into a returned error so the app can show it.
-	defer func() {
-		if r := recover(); r != nil {
-			c = nil
-			err = fmt.Errorf("engine panic: %v\n%s", r, rdebug.Stack())
-		}
-	}()
+func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (*Client, error) {
 	level := "WARN"
 	if debug {
 		level = "DEBUG"
@@ -167,7 +159,7 @@ func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (c *Client, er
 	waStore.DeviceProps.HistorySyncConfig.CompleteOnDemandReady = proto.Bool(true)
 
 	clientCtx, cancel := context.WithCancel(ctx)
-	c = &Client{
+	c := &Client{
 		inner:      wa.NewClient(device, logger.Sub("Client")),
 		container:  container,
 		mediaDir:   mediaDir,

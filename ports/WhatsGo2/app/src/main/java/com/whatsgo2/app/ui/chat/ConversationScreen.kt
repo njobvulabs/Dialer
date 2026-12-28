@@ -181,7 +181,7 @@ fun ConversationScreen(
         LocalMessageActions provides messageActions
     ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val startCall = com.whatsgo2.app.ui.call.rememberCallStarter()

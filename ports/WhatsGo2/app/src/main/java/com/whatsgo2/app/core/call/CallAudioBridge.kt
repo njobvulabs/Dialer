@@ -63,8 +63,8 @@ object CallAudioBridge {
             for (pcm in frames) {
                 val bb = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
                 val samples = ShortArray(pcm.size / 2) { bb.short }
-                audioTrack?.takeIf { it.state == AudioTrack.STATE_INITIALIZED }
-                    ?.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
+                val track = audioTrack?.takeIf { it.state == AudioTrack.STATE_INITIALIZED }
+                track?.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
             }
         }
         recordJob = scope.launch(Dispatchers.IO) {
@@ -141,6 +141,7 @@ object CallAudioBridge {
                 if (n > 0 && !muted.get()) {
                     val bytes = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN)
                     for (i in 0 until n) bytes.putShort(buf[i])
+                    micTap?.invoke(bytes.array())
                     session.pushCallAudioFrame(callId, bytes.array())
                 }
             }
@@ -153,7 +154,13 @@ object CallAudioBridge {
     }
 
 
+    @Volatile var tap: ((ByteArray) -> Unit)? = null
+    @Volatile var peerTap: ((ByteArray) -> Unit)? = null
+    @Volatile var micTap: ((ByteArray) -> Unit)? = null
+
     fun playbackFrame(pcm: ByteArray) {
+        tap?.invoke(pcm)
+        peerTap?.invoke(pcm)
         playbackFrames?.trySend(pcm)
     }
 

@@ -353,7 +353,7 @@ fun ChatProfileSheet(
             Spacer(Modifier.height(2.dp))
             GroupRow(
                 icon = Icons.Filled.Timer, title = stringResource(R.string.ui_disappearing_messages_2),
-                subtitle = timerLabel(androidx.compose.ui.platform.LocalContext.current.resources, ephemeralSeconds),
+                subtitle = timerLabel(androidx.compose.ui.platform.LocalResources.current, ephemeralSeconds),
                 position = 1, count = 2,
                 onClick = { showTimer = true }
             ) { Icon(Icons.Filled.ChevronRight, null, tint = cs.onSurfaceVariant) }
@@ -421,7 +421,7 @@ private fun DisappearingSheet(current: Long, onPick: (Long) -> Unit, onDismiss: 
                 val selected = secs == current
                 GroupRow(
                     icon = if (secs == 0L) Icons.Filled.TimerOff else Icons.Filled.Timer,
-                    title = timerLabel(androidx.compose.ui.platform.LocalContext.current.resources, secs),
+                    title = timerLabel(androidx.compose.ui.platform.LocalResources.current, secs),
                     subtitle = "",
                     position = i, count = TimerChoices.size,
                     selected = selected,
@@ -753,7 +753,7 @@ private fun ColumnScope.ChannelSettings(
     onLeave: (delete: Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
 
     Spacer(Modifier.height(12.dp))

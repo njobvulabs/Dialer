@@ -53,6 +53,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -71,7 +72,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import com.whatsgo.app.core.background.BACKGROUND_MESSAGES_KEY
+import com.whatsgo.app.core.background.PUSH_MESSAGES_KEY
+import com.whatsgo.app.push.PushSetup
 import com.whatsgo.app.core.background.MessageNotifications
+import com.whatsgo.app.ui.home.OpenChat
+import com.whatsgo.app.core.db.UnreadMessageRef
 import com.whatsgo.app.core.HistorySyncService
 import com.whatsgo.app.data.SettingsRepository
 import com.whatsgo.app.data.keepingLocalState
@@ -151,6 +156,8 @@ const val FORWARDED_LABEL_KEY = "forwarded_label"
 
 enum class StickerReactResult { SENT, FULL, FAILED }
 
+private const val PUSH_IDLE_MILLIS = 5_000L
+
 /** How many sticker reactions WhatsApp allows on one message. */
 private const val MAX_STICKER_REACTIONS = 10
 
@@ -178,6 +185,7 @@ class ChatSession(
 
     /** Finished calls, newest first. Written by CallManager. */
     val callLog get() = db.callLogDao()
+    val voicemails get() = db.voicemailDao()
     /** An unexpected error in one piece of background work is recorded, not fatal. */
     private val errors = CoroutineExceptionHandler { _, error -> CrashLog.logUncaught(appContext, "ChatSession", error) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + errors)
@@ -414,7 +422,7 @@ class ChatSession(
             HistorySyncService.markConnected()
             refreshPresence()
             savePendingViewOnce()
-            if (fetchStarted.compareAndSet(false, true)) {
+            if (!pushSyncing.get() && fetchStarted.compareAndSet(false, true)) {
                 runPostConnectTasks()
                 scope.launch {
                     if (db.stickerDao().hasFavoritesMissingHash()) {
@@ -487,7 +495,7 @@ class ChatSession(
         }
 
         override fun onOfflineSyncPreview(total: Long, messages: Long, notifications: Long, receipts: Long) {
-            HistorySyncService.startOffline(appContext, messages.toInt())
+            if (!pushSyncing.get()) HistorySyncService.startOffline(appContext, messages.toInt())
         }
 
         override fun onOfflineSyncCompleted(count: Long) {
@@ -859,14 +867,34 @@ class ChatSession(
         scope.launch {
             settingsRepo.observeBoolean("anti_delete_messages", false).collect { sweepViewOnceFiles() }
         }
-        scope.launch {
-            settingsRepo.observeBoolean(BROWSER_LOGIN_KEY, false).collect { on ->
-                withContext(Dispatchers.IO) { runCatching { client.setBrowserLogin(on) } }
+        scope.launch { settingsRepo.observeBoolean(PUSH_MESSAGES_KEY, false).collect(::setPushMode) }
+        if (com.whatsgo.app.push.PushSetup.supported) scope.launch {
+            if (settingsRepo.getBoolean(BACKGROUND_MESSAGES_KEY)) {
+                settingsRepo.setBoolean(BACKGROUND_MESSAGES_KEY, false)
+                com.whatsgo.app.core.background.ConnectionService.stop(context)
             }
+        }
+        scope.launch {
+            kotlinx.coroutines.flow.combine(
+                settingsRepo.observeBoolean(CALLS_ENABLED_KEY, false),
+                settingsRepo.observeString(CALL_VM_MODE_KEY, CALL_RULE_OFF),
+                connectionState
+            ) { calls, vm, conn -> (calls || vm != CALL_RULE_OFF) && conn.state == "connected" }
+                .distinctUntilChanged()
+                .collect { ready -> if (ready) com.whatsgo.app.push.PushSetup.enableForCalls(context, userAction = false) }
         }
         scope.launch { settingsRepo.observeBoolean(FAKE_VOICE_SECONDS_KEY, false).collect { fakeVoiceOn = it } }
         scope.launch {
             settingsRepo.observeString(FAKE_VOICE_SECONDS_VALUE_KEY, "").collect { fakeVoiceSeconds = parseFakeVoiceSeconds(it) }
+        }
+        scope.launch {
+            combine(
+                settingsRepo.observeString(CALL_REJECT_MODE_KEY, CALL_RULE_OFF),
+                settingsRepo.observeStringSet(CALL_REJECT_USERS_KEY),
+                settingsRepo.observeString(CALL_BUSY_MODE_KEY, CALL_RULE_OFF),
+                settingsRepo.observeStringSet(CALL_BUSY_USERS_KEY)
+            ) { rm, ru, bm, bu -> callRulesJson(CallRule(rm, ru), CallRule(bm, bu)) }
+                .collect { json -> withContext(Dispatchers.IO) { runCatching { client.javaClass.getMethod("setCallRules", String::class.java).invoke(client, json) } } }
         }
         scope.launch {
             settingsRepo.observeBoolean(CALLS_ENABLED_KEY, false).collect { on ->
@@ -886,7 +914,7 @@ class ChatSession(
                 while (true) {
                   try {
                     if (cur is Op.Msg || cur is Op.Status || cur is Op.ContactName) {
-                        withTimeoutOrNull(250) { commitQueued.receive() }
+                        if (!pushSyncing.get()) withTimeoutOrNull(250) { commitQueued.receive() }
                     }
                     while (cur != null) {
                         if (batch.size >= 500) flush(batch)
@@ -947,7 +975,7 @@ class ChatSession(
                                 flush(batch); flushStatuses(statuses); flushContacts(contacts)
                                 applyHistory(history)
                                 HistorySyncService.finishOffline()
-                                scope.launch { syncGroupNames() }
+                                if (!pushSyncing.get()) scope.launch { syncGroupNames() }
                             }
                             is Op.Revoke -> {
                                 flush(batch)
@@ -1407,12 +1435,16 @@ class ChatSession(
     }
 
     private suspend fun notifyArrived(arrived: List<Pair<MessageEntity, String>>) {
-        if (arrived.isEmpty() || appForeground.get() || !settingsRepo.getBoolean(BACKGROUND_MESSAGES_KEY)) return
+        if (arrived.isEmpty() || appForeground.get()) return
+        if (!settingsRepo.getBoolean(com.whatsgo.app.core.background.CHAT_NOTIFICATIONS_KEY, true)) return
+        if (!pushSyncing.get() && !settingsRepo.getBoolean(BACKGROUND_MESSAGES_KEY) &&
+            !settingsRepo.getBoolean(PUSH_MESSAGES_KEY)
+        ) return
         val oldest = nowSec() - 24 * 60 * 60
         for ((message, pushName) in arrived.sortedBy { it.first.timestamp }) {
             val chat = message.chatJid
             if (message.timestamp < oldest || chat.endsWith("@newsletter") || chat.endsWith("@broadcast") ||
-                message.mediaType == "system"
+                message.mediaType == "system" || db.chatStateDao().isArchived(chat)
             ) continue
             val sender = db.contactDao().getName(message.senderJid)?.takeIf { it.isNotBlank() }
                 ?: pushName.ifBlank { message.senderJid.substringBefore('@') }
@@ -1420,8 +1452,31 @@ class ChatSession(
             val title = db.contactDao().getName(chat)?.takeIf { it.isNotBlank() }
                 ?: if (group) appContext.getString(R.string.app_name) else sender
             val body = notificationBody(message)
-            MessageNotifications.show(appContext, chat, title, if (group) "$sender: $body" else body)
+            val picture = savedPicture(chat) ?: if (group) savedPicture(message.senderJid) else null
+            MessageNotifications.show(appContext, chat, title, if (group) "$sender: $body" else body, picture)
+            if (pushSyncing.get()) com.whatsgo.app.push.PushLog.write(appContext, "notification posted")
         }
+    }
+
+    suspend fun openableChat(jid: String): OpenChat? = withContext(Dispatchers.IO) {
+        if (!db.messageDao().hasChat(jid)) return@withContext null
+        val name = db.contactDao().getName(jid)?.takeIf { it.isNotBlank() }
+            ?: if (jid.endsWith("@g.us")) appContext.getString(R.string.app_name)
+            else PhoneFormatter.format(appContext, jid)
+        OpenChat(jid, name, savedPicture(jid))
+    }
+
+    private suspend fun savedPicture(jid: String): String? {
+        cachedFullAvatar(jid)?.let { return it }
+        val preview = db.contactDao().getByJid(jid)?.avatarPath?.takeIf { File(it).exists() }
+        val full = withTimeoutOrNull(1_500L) { fetchFullAvatar(jid) }
+        return full ?: preview
+    }
+
+    suspend fun qualityAvatar(jid: String): String? {
+        cachedFullAvatar(jid)?.let { return it }
+        val preview = db.contactDao().getByJid(jid)?.avatarPath?.takeIf { File(it).exists() }
+        return runCatching { fetchFullAvatar(jid) }.getOrNull() ?: preview
     }
 
     /** What a notification says. View-once content is never shown in it. */
@@ -1678,6 +1733,7 @@ class ChatSession(
                     check(appContext.getSharedPreferences("whatsgo_profile_edits", Context.MODE_PRIVATE).edit().clear().commit())
                 },
                 "settings" to { settingsRepo.clearAll() },
+                "push registration" to { PushSetup.forget(appContext) },
                 onFailure = { name, e -> Log.e("ChatSession", "logout could not clear $name", e) }
             )
             if (failed.isNotEmpty()) markWipePending(appContext)
@@ -1690,6 +1746,107 @@ class ChatSession(
     }
 
     fun disconnect() = client.disconnect()
+    fun registerPushToken(token: String) {
+        runCatching { client.javaClass.getMethod("registerPushToken", String::class.java).invoke(client, token) }
+    }
+
+    private val pushMutex = Mutex()
+    private val pushSyncing = AtomicBoolean(false)
+
+    suspend fun fetchOnPush(pn: String): Long = onPushConnection(pn) { it.getOrThrow() }
+
+    suspend fun replyFromNotification(chatJid: String, text: String): Boolean {
+        val unread = markReadLocally(chatJid)
+        return onPushConnection("") {
+            tellRead(chatJid, unread)
+            messageRepository.inOrder(chatJid) {
+                messageRepository.send(
+                    MessageEntity(
+                        messageId = messageRepository.newLocalId(), chatJid = chatJid, senderJid = client.getOwnJID(),
+                        text = text, timestamp = nowSec(), fromMe = true, isRead = true, status = "sending"
+                    )
+                )
+            }.isSuccess
+        }
+    }
+
+    suspend fun markReadFromNotification(chatJid: String) {
+        val unread = markReadLocally(chatJid)
+        onPushConnection("") { tellRead(chatJid, unread) }
+    }
+
+    private suspend fun markReadLocally(chatJid: String) = db.withTransaction {
+        val unread = db.messageDao().getUnreadIncoming(chatJid)
+        if (unread.isNotEmpty()) db.messageDao().markReadByIds(chatJid, unread.map { it.messageId })
+        unread
+    }
+
+    private suspend fun tellRead(chatJid: String, unread: List<UnreadMessageRef>) {
+        if (!settingsRepo.getBoolean("read_receipts", true)) {
+            pendingReceipts.add(chatJid, unread.map { PendingReceipts.Entry(it.messageId, it.senderJid) })
+            return
+        }
+        sendPendingChatReceipts(chatJid)
+        unread.groupBy { it.senderJid }.forEach { (sender, refs) ->
+            if (!markChatReadOnServer(chatJid, refs.map { it.messageId }, sender)) {
+                pendingReceipts.add(chatJid, refs.map { PendingReceipts.Entry(it.messageId, it.senderJid) })
+            }
+        }
+    }
+
+    private suspend fun <T> onPushConnection(pn: String, work: suspend (Result<Long>) -> T): T = pushMutex.withLock {
+        withContext(Dispatchers.IO) {
+            pushSyncing.set(true)
+            try {
+                work(runCatching {
+                    val calls = settingsRepo.getBoolean(CALLS_ENABLED_KEY)
+                    client.setCallsEnabled(calls && settingsRepo.getBoolean(CALL_WAKE_KEY, true))
+                    try {
+                        client.javaClass.getMethod("syncForPush", String::class.java).invoke(client, pn) as? Long ?: 0L
+                    } finally {
+                        client.setCallsEnabled(calls)
+                    }
+                })
+            } finally {
+                val released = releasePushConnection()
+                pushSyncing.set(false)
+                if (!released) schedulePushIdle()
+            }
+        }
+    }
+
+    @Synchronized
+    private fun releasePushConnection(): Boolean {
+        val inUse = appForeground.get() || stayConnected || _uploadProgress.value.isNotEmpty() ||
+            com.whatsgo.app.core.call.CallManager.state.value != null
+        if (inUse) {
+            if (connected.get() && fetchStarted.compareAndSet(false, true)) runPostConnectTasks()
+            return false
+        }
+        client.disconnect()
+        connected.set(false)
+        presenceOnline.set(false)
+        subscribed.clear()
+        _connectionState.value = EngineConnectionState("disconnected")
+        return true
+    }
+
+    private var pushMode = false
+    private var pushIdleJob: Job? = null
+
+    @Synchronized
+    private fun setPushMode(on: Boolean) {
+        pushMode = on && PushSetup.supported
+        schedulePushIdle()
+    }
+
+    @Synchronized
+    private fun schedulePushIdle() {
+        pushIdleJob?.cancel()
+        pushIdleJob = if (!pushMode || appForeground.get() || stayConnected) null else scope.launch {
+            do delay(PUSH_IDLE_MILLIS) while (pushSyncing.get() || !releasePushConnection())
+        }
+    }
 
     fun ownPhone(): String = client.getOwnPhone()
     fun ownName(): String = client.getOwnName()
@@ -1849,6 +2006,7 @@ class ChatSession(
         if (foreground) MessageNotifications.cancelAll(appContext)
         restartReconnect()
         refreshPresence()
+        schedulePushIdle()
     }
 
     private var stayConnected = false
@@ -1858,6 +2016,7 @@ class ChatSession(
     fun setStayConnected(stay: Boolean) {
         stayConnected = stay
         restartReconnect()
+        schedulePushIdle()
     }
 
     @Synchronized
@@ -2260,7 +2419,7 @@ class ChatSession(
         if (e.mediaLocalPath?.let { File(it).isFile } == true) return@withContext true
         val type = e.mediaType
         val sha = e.mediaFileSha256?.takeIf { it.isNotEmpty() }
-        if (type == null || sha == null || e.isDeleted || ViewOnceKind.fromWireType(type) != null) {
+        if (type == null || sha == null || (e.isDeleted && !settingsRepo.getBoolean("anti_delete_messages", false)) || ViewOnceKind.fromWireType(type) != null) {
             return@withContext false
         }
         val found = dao.localCopies(sha).map(::File).firstOrNull { it.isFile && it.length() > 0 }

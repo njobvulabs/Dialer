@@ -150,7 +150,7 @@ class HistorySyncService : Service() {
         )
 
         val b = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setSmallIcon(com.whatsgo.app.R.drawable.ic_notification)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

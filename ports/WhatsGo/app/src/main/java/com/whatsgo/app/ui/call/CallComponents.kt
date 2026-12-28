@@ -233,7 +233,7 @@ private class PendingCall(val jid: String, val name: String, val avatar: String?
 @Composable
 fun rememberCallStarter(): (jid: String, name: String, avatarPath: String?, isVideo: Boolean) -> Unit {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     var pending by remember { mutableStateOf<PendingCall?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val p = pending

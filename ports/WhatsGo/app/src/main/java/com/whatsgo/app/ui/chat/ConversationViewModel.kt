@@ -1479,9 +1479,11 @@ class ConversationViewModel(
         }
     }
 
-    fun sendPendingAudioAsVoice(viewOnce: Boolean) {
+    fun sendPendingAudioAsVoice(viewOnce: Boolean, startMs: Long = 0L, endMs: Long = 0L) {
         val pending = _pendingAudio.value ?: return
-        if (pending.converting || pending.file.duration > 300) return
+        val trimmed = endMs > startMs
+        val keptSeconds = if (trimmed) (endMs - startMs + 999) / 1000 else pending.file.duration.toLong()
+        if (pending.converting || keptSeconds > 300) return
         val recipient = currentChatJid
         if (recipient.isEmpty()) return
         _pendingAudio.value = pending.copy(converting = true)
@@ -1489,7 +1491,11 @@ class ConversationViewModel(
         val audio = pending.file
         voiceConversion = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                val ogg = convertAudioToOpus(app, audio.localPath) { progress ->
+                val ogg = convertAudioToOpus(
+                    app, audio.localPath,
+                    startMs = if (trimmed) startMs else 0L,
+                    endMs = if (trimmed) endMs else Long.MAX_VALUE
+                ) { progress ->
                     _pendingAudio.update { current ->
                         if (current?.file === audio) current.copy(progress = progress) else current
                     }
@@ -1499,14 +1505,14 @@ class ConversationViewModel(
                     return@launch
                 }
                 val waveform = try {
-                    generateWaveform(audio.localPath) ?: ByteArray(50) { 10 }
+                    generateWaveform(ogg) ?: generateWaveform(audio.localPath) ?: ByteArray(64) { 4 }
                 } catch (e: CancellationException) {
                     if (ogg != audio.localPath) File(ogg).delete()
                     throw e
                 }
                 if (currentChatJid == recipient && _pendingAudio.value?.file === audio) {
                     session.sendAudioMessage(
-                        recipient, ogg, audio.duration.coerceAtLeast(1),
+                        recipient, ogg, keptSeconds.toInt().coerceAtLeast(1),
                         waveform, takeQuote(), viewOnce = viewOnce
                     )
                     if (ogg != audio.localPath) File(audio.localPath).delete()
@@ -1527,12 +1533,46 @@ class ConversationViewModel(
         voiceConversion?.cancel()
     }
 
-    fun sendPendingAudioAsFile() {
+    fun sendPendingAudioAsFile(startMs: Long = 0L, endMs: Long = 0L) {
         val pending = _pendingAudio.value ?: return
         if (pending.converting) return
         val audio = pending.file
-        sendAudioFile(audio.localPath, audio.fileName, audio.mimeType, audio.duration, takeQuote())
-        _pendingAudio.value = null
+        if (endMs <= startMs) {
+            sendAudioFile(audio.localPath, audio.fileName, audio.mimeType, audio.duration, takeQuote())
+            _pendingAudio.value = null
+            return
+        }
+        val recipient = currentChatJid
+        if (recipient.isEmpty()) return
+        _pendingAudio.value = pending.copy(converting = true)
+        val app = getApplication<Application>()
+        val seconds = ((endMs - startMs + 999) / 1000).toInt().coerceAtLeast(1)
+        voiceConversion = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val ogg = convertAudioToOpus(app, audio.localPath, startMs = startMs, endMs = endMs) { progress ->
+                    _pendingAudio.update { current ->
+                        if (current?.file === audio) current.copy(progress = progress) else current
+                    }
+                }
+                if (ogg == null) {
+                    _toasts.tryEmit(str(R.string.ui_convert_failed))
+                    return@launch
+                }
+                if (currentChatJid == recipient && _pendingAudio.value?.file === audio) {
+                    val name = audio.fileName.substringBeforeLast('.', audio.fileName) + ".ogg"
+                    sendAudioFile(ogg, name, "audio/ogg", seconds, takeQuote())
+                    File(audio.localPath).delete()
+                } else {
+                    File(ogg).delete()
+                    File(audio.localPath).delete()
+                }
+                _pendingAudio.update { current -> if (current?.file === audio) null else current }
+            } finally {
+                _pendingAudio.update { current ->
+                    if (current?.file === audio && current.converting) pending else current
+                }
+            }
+        }
     }
 
     fun dismissPendingAudio() {
@@ -1652,7 +1692,7 @@ class ConversationViewModel(
         ) {
             viewModelScope.launch { session.stickerSoundPath(message.messageId) }
         }
-        if (media.isDownloaded || message.downloadProgress != null || message.isDeleted) return
+        if (media.isDownloaded || message.downloadProgress != null || (message.isDeleted && !message.showDeletedContent)) return
         // a file already on the phone is used first, whatever the auto-download setting says
         if (reuseChecked.add(message.messageId)) {
             viewModelScope.launch { if (!session.reuseLocalMedia(message.messageId)) autoDownload(message, media) }

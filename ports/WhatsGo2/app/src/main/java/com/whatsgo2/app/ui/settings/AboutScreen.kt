@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-
 package com.whatsgo2.app.ui.settings
 
 import com.whatsgo2.app.core.crash.shareCrashLog
@@ -37,7 +35,6 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -50,7 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -97,7 +94,7 @@ internal fun rememberLinkOpener(): (String) -> Unit {
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.about_no_browser)
     return { url ->
-        // A new task, so the other app stays in front instead of living inside WhatsGo's task.
+        // A new task, so the other app stays in front instead of living inside WhatsGo2's task.
         fun view(uri: Uri) = try {
             context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
@@ -258,7 +255,7 @@ private fun Hero(version: String) {
                 )
                 // The launcher foreground keeps wide safe-zone margins, so it is drawn oversized.
                 Image(
-                    painterResource(R.drawable.ic_whatsgo_launcher_foreground),
+                    painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(cs.onPrimary),
                     modifier = Modifier.requiredSize(160.dp)
@@ -303,6 +300,7 @@ private fun Hero(version: String) {
 }
 
 /** Website, Telegram and GitHub stars as one connected button group instead of three rows. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LinkRow(stars: Int?, open: (String) -> Unit) {
     val starCount = stars?.let {
@@ -485,7 +483,7 @@ private fun Chevron() {
 /** The licence ships in the app, so it opens offline. */
 @Composable
 private fun LicenseSheet(onDismiss: () -> Unit) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val paragraphs = remember {
         resources.openRawResource(R.raw.license).bufferedReader().use { it.readText() }.trim().split("\n\n")
     }

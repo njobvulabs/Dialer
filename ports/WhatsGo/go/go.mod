@@ -5,8 +5,8 @@ go 1.26.5
 require (
 	github.com/beeper/argo-go v1.1.2
 	github.com/elliotchance/orderedmap/v3 v3.1.0
-	github.com/polymorfa/hypermeow v0.0.0-20261204122221-e62c0afb93b1
-	github.com/purpshell/meowcaller v0.0.0-20260906234207-c48c3e2a243c
+	github.com/polymorfa/hypermeow v0.0.0-20261204202936-441faed86d3a
+	github.com/purpshell/meowcaller v0.0.0-20261208073839-59cb69003f2b
 	modernc.org/sqlite v1.62.0
 )
 

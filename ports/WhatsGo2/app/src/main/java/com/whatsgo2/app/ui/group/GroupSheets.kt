@@ -86,7 +86,7 @@ internal fun EditTextDialog(
 
 @Composable
 internal fun TimerSheet(current: Long, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     AppBottomSheet(onDismiss = onDismiss) {
         Column(Modifier.sheetPadding(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SheetTitle(
@@ -119,7 +119,7 @@ internal fun shareText(context: Context, text: String) {
 @Composable
 internal fun InviteSheet(link: String, canReset: Boolean, onReset: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     AppBottomSheet(onDismiss = onDismiss) {
         Column(Modifier.sheetPadding(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SheetTitle(stringResource(R.string.ui_invite_link), stringResource(R.string.ui_invite_link_body))

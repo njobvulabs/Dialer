@@ -1,5 +1,6 @@
 package com.whatsgo2.app.ui.home
 
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.ui.geometry.Offset
@@ -99,7 +100,7 @@ fun ChatAppRoot(
     val statusViews by updatesViewModel.viewerCounts.collectAsStateWithLifecycle()
     val postingStatus by updatesViewModel.posting.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     val callState by CallManager.state.collectAsStateWithLifecycle()
     val showCallBanner = callState?.let { !it.expanded && !it.isTerminal } == true
@@ -115,6 +116,7 @@ fun ChatAppRoot(
         }
 
         var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+        var showCallSettings by rememberSaveable { mutableStateOf(false) }
         var isLoggingOut by remember { mutableStateOf(false) }
         var searchActive by rememberSaveable { mutableStateOf(false) }
         var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -447,6 +449,14 @@ fun ChatAppRoot(
                                             title = stringResource(dest.labelRes),
                                             containerColor = chromeColor
                                         ) {
+                                            if (dest == BottomDest.CALLS) {
+                                                androidx.compose.material3.IconButton(onClick = { showCallSettings = true }) {
+                                                    androidx.compose.material3.Icon(
+                                                        androidx.compose.material.icons.Icons.Filled.Settings,
+                                                        contentDescription = stringResource(R.string.call_settings_open)
+                                                    )
+                                                }
+                                            }
                                             if (dest == BottomDest.SETTINGS) {
                                                 // asks to confirm before anything is removed
                                                 androidx.compose.material3.IconButton(onClick = { showLogoutDialog = true }) {
@@ -635,6 +645,7 @@ fun ChatAppRoot(
                         )
                     }
 
+                    if (showCallSettings) com.whatsgo2.app.ui.calls.CallSettingsSheet(onDismiss = { showCallSettings = false })
                     if (showLogoutDialog) {
                         LogoutDialog(
                             onConfirm = {

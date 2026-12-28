@@ -145,7 +145,7 @@ private fun ProfileCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val photos = rememberProfilePhotos(chat.id, chat.avatarPath)
 
     var phone by remember(chat.id) { mutableStateOf("") }

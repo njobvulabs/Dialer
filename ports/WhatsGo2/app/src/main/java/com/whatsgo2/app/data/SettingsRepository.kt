@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 val Context.appSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "whatsgo2_settings"
+    name = "whatsgo_settings"
 )
 
 class SettingsRepository(private val context: Context) {
+
+    val appContext: Context get() = context.applicationContext
 
     private val ds = context.appSettingsDataStore
 
@@ -30,6 +32,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun getString(id: String, default: String = ""): String =
         ds.data.first()[stringPreferencesKey(id)] ?: default
+
+    suspend fun getStringSet(id: String): Set<String> =
+        ds.data.first()[stringSetPreferencesKey(id)].orEmpty()
 
     suspend fun setBoolean(id: String, value: Boolean) {
         ds.edit { it[booleanPreferencesKey(id)] = value }

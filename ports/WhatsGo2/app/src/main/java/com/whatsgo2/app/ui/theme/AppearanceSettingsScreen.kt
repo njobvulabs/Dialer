@@ -85,7 +85,7 @@ fun AppearanceSettingsContent(
         )
     }
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dynamicOn = settings.dynamicColorEnabled && supportsDynamic
     val maxHz = remember { RefreshRate.maxRate(context) }
@@ -312,7 +312,7 @@ internal fun WallpaperSetting(
     extraItem: (@Composable (index: Int, count: Int) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val coroutineScope = rememberCoroutineScope()
 
     var pendingCropFile by remember { mutableStateOf<File?>(null) }

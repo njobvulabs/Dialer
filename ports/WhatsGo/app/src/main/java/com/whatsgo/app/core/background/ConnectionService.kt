@@ -48,7 +48,7 @@ class ConnectionService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setSmallIcon(com.whatsgo.app.R.drawable.ic_notification)
             .setContentTitle(getString(R.string.background_running))
             .setContentIntent(open)
             .setOngoing(true)

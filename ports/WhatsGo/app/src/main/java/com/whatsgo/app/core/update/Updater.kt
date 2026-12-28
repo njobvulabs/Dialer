@@ -91,7 +91,7 @@ object Updater {
                 var apk: org.json.JSONObject? = null
                 for (j in 0 until assets.length()) {
                     val a = assets.getJSONObject(j)
-                    if (a.optString("name").endsWith(".apk", ignoreCase = true)) { apk = a; break }
+                    if (isApkFor(a.optString("name"), Build.SUPPORTED_ABIS)) { apk = a; break }
                 }
                 if (apk == null) continue
                 if (compareVersions(version, currentVersion(context)) <= 0) continue
@@ -113,6 +113,10 @@ object Updater {
             null
         }
     }
+
+    internal fun isApkFor(name: String, abis: Array<String>): Boolean =
+        name.endsWith(".apk", ignoreCase = true) &&
+            name.endsWith("_armv7.apk", ignoreCase = true) == ("arm64-v8a" !in abis)
 
     private fun fetchChecksum(url: String, apkName: String): String {
         http.newCall(Request.Builder().url(url).build()).execute().use { response ->

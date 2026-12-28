@@ -82,9 +82,14 @@ object SettingsRegistry {
             icon = Icons.Filled.Link, categoryId = "privacy", defaultValue = true
         ),
         SettingDefinition(
-            id = com.whatsgo2.app.core.background.BACKGROUND_MESSAGES_KEY, type = SettingType.TOGGLE,
-            title = R.string.background_setting, subtitle = R.string.background_setting_body,
-            icon = Icons.Filled.Notifications, categoryId = "chat", defaultValue = false
+            id = com.whatsgo2.app.core.background.PUSH_MESSAGES_KEY, type = SettingType.TOGGLE,
+            title = R.string.push_setting, subtitle = R.string.push_setting_body,
+            icon = Icons.Filled.NotificationsActive, categoryId = "chat", defaultValue = false
+        ),
+        SettingDefinition(
+            id = com.whatsgo2.app.core.background.CHAT_NOTIFICATIONS_KEY, type = SettingType.TOGGLE,
+            title = R.string.chat_notifications_setting, subtitle = R.string.chat_notifications_setting_body,
+            icon = Icons.Filled.Notifications, categoryId = "chat", defaultValue = true
         ),
         SettingDefinition(
             id = "anti_delete_messages", type = SettingType.TOGGLE, title = R.string.ui_keep_deleted_messages,
@@ -111,12 +116,6 @@ object SettingsRegistry {
             title = R.string.ui_allow_calls, subtitle = R.string.ui_allow_calls_body,
             icon = Icons.Filled.Call, categoryId = "experimental", defaultValue = false
         ),
-        SettingDefinition(
-            id = com.whatsgo2.app.core.BROWSER_LOGIN_KEY, type = SettingType.TOGGLE,
-            title = R.string.ui_browser_login, subtitle = R.string.ui_browser_login_body,
-            dependsOn = com.whatsgo2.app.core.CALLS_ENABLED_KEY, disabledSubtitle = R.string.ui_browser_login_needs_calls,
-            icon = Icons.Filled.Call, categoryId = "experimental", defaultValue = false
-        ),
         // the seconds themselves are typed in a field under this toggle, see ExperimentalSecondsField
         SettingDefinition(
             id = com.whatsgo2.app.core.FAKE_VOICE_SECONDS_KEY, type = SettingType.TOGGLE,
@@ -141,7 +140,10 @@ object SettingsRegistry {
     )
 
     fun settingsFor(categoryId: String): List<SettingDefinition> =
-        all.filter { it.categoryId == categoryId }
+        all.filter {
+            it.categoryId == categoryId &&
+                (com.whatsgo2.app.push.PushSetup.supported || it.id != com.whatsgo2.app.core.background.PUSH_MESSAGES_KEY)
+        }
 
     fun categoryById(id: String): SettingsCategory? =
         categories.firstOrNull { it.id == id }

@@ -39,7 +39,7 @@ import com.whatsgo2.app.ui.components.ProfilePhotoMethod
 import com.whatsgo2.app.core.copyUriToCacheFile
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,7 +65,7 @@ fun ProfileSettingsScreen(
         // the way you cropped last time is where the editor starts
         if (photoSettings.getBoolean(PHOTO_METHOD_FREE_KEY)) method = ProfilePhotoMethod.FREE
     }
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
     // the picked photo is copied first, then cropped; nothing changes until you confirm the crop

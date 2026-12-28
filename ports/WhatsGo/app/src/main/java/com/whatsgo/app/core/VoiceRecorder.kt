@@ -87,14 +87,14 @@ class VoiceRecorder(private val context: Context) {
                                 val size = n.coerceAtLeast(0)
                                 if (size > 0) {
                                     codec.getInputBuffer(idx)!!.apply { clear(); put(pcm, 0, size) }
-                                    var peak = 0
+                                    var sq = 0.0
                                     var i = 0
                                     while (i + 1 < size) {
-                                        val s = (pcm[i].toInt() and 0xFF) or (pcm[i + 1].toInt() shl 8)
-                                        peak = maxOf(peak, abs(s.toShort().toInt()))
+                                        val s = ((pcm[i].toInt() and 0xFF) or (pcm[i + 1].toInt() shl 8)).toShort().toDouble()
+                                        sq += s * s
                                         i += 2
                                     }
-                                    peaks.add(peak)
+                                    peaks.add(Math.sqrt(sq / (size / 2)).toInt())
                                 }
                                 codec.queueInputBuffer(idx, 0, size, ptsUs, 0)
                                 ptsUs += (size / 2) * 1_000_000L / rate
@@ -155,17 +155,16 @@ class VoiceRecorder(private val context: Context) {
     }
 
     private fun buildWaveform(src: List<Int>): ByteArray {
-        val n = 64
-        if (src.isEmpty()) return ByteArray(n) { 10 }
-        val peak = (src.maxOrNull() ?: 1).coerceAtLeast(1).toFloat()
-        val out = ByteArray(n)
-        for (i in 0 until n) {
+        val n = com.whatsgo.app.data.media.WAVEFORM_SAMPLES
+        if (src.isEmpty()) return ByteArray(n) { 4 }
+        val levels = DoubleArray(n) { i ->
             val from = (i * src.size / n).coerceAtMost(src.size - 1)
             val to = ((i + 1) * src.size / n).coerceAtLeast(from + 1).coerceAtMost(src.size)
-            val m = src.subList(from, to).maxOrNull() ?: 0
-            out[i] = (sqrt(m / peak) * 100f).toInt().coerceIn(4, 100).toByte()
+            var sum = 0.0
+            for (k in from until to) sum += src[k].toDouble() * src[k]
+            Math.sqrt(sum / (to - from))
         }
-        return out
+        return com.whatsgo.app.data.media.shapeWaveform(levels)
     }
 }
 

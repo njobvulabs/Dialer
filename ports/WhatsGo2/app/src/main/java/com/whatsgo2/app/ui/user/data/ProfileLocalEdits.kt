@@ -11,7 +11,7 @@ object ProfileLocalEdits {
     enum class Field { NAME, ABOUT, AVATAR }
 
     private fun prefs(c: Context) =
-        c.applicationContext.getSharedPreferences("whatsgo2_profile_edits", Context.MODE_PRIVATE)
+        c.applicationContext.getSharedPreferences("whatsgo_profile_edits", Context.MODE_PRIVATE)
 
     fun isEdited(c: Context, f: Field): Boolean = prefs(c).getBoolean(f.name, false)
     fun mark(c: Context, f: Field) = prefs(c).edit().putBoolean(f.name, true).apply()

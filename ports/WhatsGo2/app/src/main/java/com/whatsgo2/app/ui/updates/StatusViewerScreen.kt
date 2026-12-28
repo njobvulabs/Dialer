@@ -293,7 +293,7 @@ fun StatusViewerScreen(
     var photoOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val galleryAccess = rememberGalleryAccess()
     var dragY by remember { mutableFloatStateOf(0f) }
     var viewerHeight by remember { mutableIntStateOf(1) }
@@ -823,11 +823,8 @@ private fun VideoStatusContent(
     val readyPath = localPath ?: return
     val exoPlayer = remember(readyPath) {
         val ctx = context
-        val file = File(readyPath)
-        val uri = runCatching {
-            androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
-        }.getOrElse { Uri.fromFile(file) }
         ExoPlayer.Builder(ctx).build().apply {
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", File(readyPath))
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
             playWhenReady = true

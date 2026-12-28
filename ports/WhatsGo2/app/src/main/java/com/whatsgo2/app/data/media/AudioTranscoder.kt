@@ -25,6 +25,24 @@ internal suspend fun getAudioDuration(context: Context, filePath: String): Int =
         }.getOrDefault(0)
     }
 
+internal const val WAVEFORM_SAMPLES = 64
+
+internal fun shapeWaveform(levels: DoubleArray): ByteArray {
+    val n = levels.size
+    if (n == 0 || levels.all { it <= 0.0 }) return ByteArray(WAVEFORM_SAMPLES) { 4 }
+    val smooth = DoubleArray(n) { i ->
+        val a = levels[(i - 1).coerceAtLeast(0)]
+        val b = levels[i]
+        val c = levels[(i + 1).coerceAtMost(n - 1)]
+        0.25 * a + 0.5 * b + 0.25 * c
+    }
+    val sorted = smooth.sortedArray()
+    val ref = sorted[((n - 1) * 0.95).toInt()].coerceAtLeast(sorted[n - 1] * 0.5).coerceAtLeast(1.0)
+    return ByteArray(n) {
+        (Math.pow((smooth[it] / ref).coerceIn(0.0, 1.0), 0.6) * 100).toInt().coerceIn(4, 100).toByte()
+    }
+}
+
 internal suspend fun generateWaveform(filePath: String): ByteArray? =
     withContext(Dispatchers.IO) {
         val extractor = MediaExtractor()
@@ -41,7 +59,8 @@ internal suspend fun generateWaveform(filePath: String): ByteArray? =
             decoder = codec
             codec.configure(format, null, null, 0)
             codec.start()
-            val peaks = IntArray(50)
+            val sums = DoubleArray(WAVEFORM_SAMPLES)
+            val counts = LongArray(WAVEFORM_SAMPLES)
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
@@ -63,22 +82,23 @@ internal suspend fun generateWaveform(filePath: String): ByteArray? =
                 val index = codec.dequeueOutputBuffer(info, 10_000)
                 if (index >= 0) {
                     if (info.size > 0) {
-                        val bucket = ((info.presentationTimeUs * peaks.size) / durationUs)
-                            .toInt().coerceIn(0, peaks.lastIndex)
+                        val bucket = ((info.presentationTimeUs * WAVEFORM_SAMPLES) / durationUs)
+                            .toInt().coerceIn(0, WAVEFORM_SAMPLES - 1)
                         val buffer = codec.getOutputBuffer(index)!!
                         buffer.position(info.offset)
                         buffer.limit(info.offset + info.size)
                         val samples = buffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
                         while (samples.hasRemaining()) {
-                            peaks[bucket] = maxOf(peaks[bucket], kotlin.math.abs(samples.get().toInt()))
+                            val v = samples.get().toDouble()
+                            sums[bucket] += v * v
+                            counts[bucket]++
                         }
                     }
                     codec.releaseOutputBuffer(index, false)
                     outputDone = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                 }
             }
-            val max = peaks.maxOrNull()?.coerceAtLeast(1) ?: 1
-            ByteArray(peaks.size) { ((peaks[it] * 100) / max).coerceIn(0, 100).toByte() }
+            shapeWaveform(DoubleArray(WAVEFORM_SAMPLES) { if (counts[it] > 0) kotlin.math.sqrt(sums[it] / counts[it]) else 0.0 })
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {

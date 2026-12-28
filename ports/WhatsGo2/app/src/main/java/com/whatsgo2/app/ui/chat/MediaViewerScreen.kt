@@ -131,7 +131,7 @@ fun MediaViewerScreen(
     extraActions: List<ViewerAction> = emptyList()
 ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val scope = rememberCoroutineScope()
     var chromeVisible by remember { mutableStateOf(true) }
     var dismissProgress by remember { mutableFloatStateOf(0f) }

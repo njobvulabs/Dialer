@@ -9,10 +9,10 @@ import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 
-/** Saves a local image, video or audio file under Pictures|Movies|Music/WhatsGo. Call off the main thread. */
+/** Saves a local image, video or audio file under Pictures|Movies|Music/WhatsGo2. Call off the main thread. */
 object MediaSaver {
 
-    private const val FOLDER = "WhatsGo"
+    private const val FOLDER = "WhatsGo2"
 
     fun displayName(prefix: String, mime: String): String {
         val ext = when {

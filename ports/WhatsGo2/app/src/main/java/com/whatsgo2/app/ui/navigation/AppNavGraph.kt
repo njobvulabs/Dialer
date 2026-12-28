@@ -1,5 +1,6 @@
 package com.whatsgo2.app.ui.navigation
 
+import com.whatsgo2.app.session.getSession
 import com.whatsgo2.app.ui.updates.statusPerson
 import com.whatsgo2.app.di.appContainer
 import androidx.compose.ui.platform.LocalContext

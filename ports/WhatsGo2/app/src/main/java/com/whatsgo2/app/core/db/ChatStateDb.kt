@@ -16,6 +16,9 @@ data class ChatStateEntity(
 
 @Dao
 interface ChatStateDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM chat_state WHERE chatJid = :jid AND isArchived = 1)")
+    suspend fun isArchived(jid: String): Boolean
+
     @Query("SELECT * FROM chat_state")
     fun observeAll(): Flow<List<ChatStateEntity>>
 

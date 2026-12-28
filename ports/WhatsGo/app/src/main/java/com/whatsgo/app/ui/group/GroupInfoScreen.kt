@@ -91,7 +91,7 @@ fun GroupInfoScreen(
     viewModel: GroupInfoViewModel = appViewModel(key = "group-info:$jid")
 ) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(jid) { viewModel.load(jid) }
     LaunchedEffect(viewModel) {

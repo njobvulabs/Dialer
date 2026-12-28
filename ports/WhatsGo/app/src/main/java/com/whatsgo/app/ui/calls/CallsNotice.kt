@@ -21,29 +21,6 @@ import com.whatsgo.app.data.SettingsRepository
 import androidx.compose.ui.res.stringResource
 import com.whatsgo.app.R
 
-/** Shown after calls are turned on: they also switch the login to a browser, which has a cost. */
-@Composable
-fun CallsNoticeDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Filled.Call, contentDescription = null) },
-        title = { Text(stringResource(R.string.calls_notice_title)) },
-        text = { Text(stringResource(R.string.calls_notice_body)) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.calls_notice_ok)) } }
-    )
-}
-
-/** Shown when Connect as a browser is turned on by itself. */
-@Composable
-fun BrowserLoginNoticeDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.browser_notice_title)) },
-        text = { Text(stringResource(R.string.browser_notice_body)) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.calls_notice_ok)) } }
-    )
-}
-
 /** Whether calls are allowed, kept up to date; off until the user turns them on. */
 @Composable
 fun rememberCallsEnabled(): State<Boolean> {
@@ -52,15 +29,3 @@ fun rememberCallsEnabled(): State<Boolean> {
     return repo.observeBoolean(CALLS_ENABLED_KEY, false).collectAsState(initial = false)
 }
 
-/** A small pill marking calls as experimental. */
-@Composable
-fun ExperimentalBadge(modifier: Modifier = Modifier) {
-    val cs = MaterialTheme.colorScheme
-    Surface(shape = MaterialTheme.shapes.small, color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer, modifier = modifier) {
-        Text(
-            stringResource(R.string.calls_experimental),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-        )
-    }
-}

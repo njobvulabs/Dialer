@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhatsGo icon: a speech bubble with three motion lines, drawn as a vector so it stays sharp
+     at any size, including the larger splash screen. Source: docs/whatsgo-icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M35.825,64L32.075,75.25L43.747,71.505A21.375,21.375 0 1,0 35.825,64ZM39.519,63.441L37.925,69.825L44.217,67.86A18,18 0 1,0 39.519,63.441ZM47.475,46.375L68.725,46.375L67.025,48.625L45.775,48.625ZM39.025,51.625L66.025,51.625L64.35,53.875L37.35,53.875ZM52.6,56.875L64.375,56.875L64.375,59.125L50.9,59.125Z" />
+</vector>

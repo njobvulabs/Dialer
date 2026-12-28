@@ -8,7 +8,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-/** The seed of the default WhatsGo palette: a teal green. */
+/** The seed of the default WhatsGo2 palette: a teal green. */
 internal val DEFAULT_SEED = Color(0xFF1A8A6E)
 
 /** Accent tones for one palette in one theme. Neutral surfaces always come from the base scheme. */

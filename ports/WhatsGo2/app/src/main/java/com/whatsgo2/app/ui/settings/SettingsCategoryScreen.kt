@@ -5,19 +5,17 @@ import com.whatsgo2.app.core.CALLS_ENABLED_KEY
 import com.whatsgo2.app.core.MEDIA_VISIBILITY_KEY
 import androidx.compose.ui.res.stringResource
 import com.whatsgo2.app.R
-import com.whatsgo2.app.ui.settings.components.BlockedSettingNotice
-import com.whatsgo2.app.core.BROWSER_LOGIN_KEY
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
-import com.whatsgo2.app.core.background.BACKGROUND_MESSAGES_KEY
 import com.whatsgo2.app.core.background.ConnectionService
+import com.whatsgo2.app.core.background.PUSH_MESSAGES_KEY
+import com.whatsgo2.app.push.PushSetup
 import com.whatsgo2.app.core.VIEW_ONCE_UNLIMITED_KEY
-import com.whatsgo2.app.ui.calls.BrowserLoginNoticeDialog
-import com.whatsgo2.app.ui.calls.CallsNoticeDialog
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Call
 import com.whatsgo2.app.di.appViewModel
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,10 +58,8 @@ fun SettingsCategoryContent(
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* the connection stays up either way; only the notifications are hidden */ }
-    var showCallsNotice by rememberSaveable { mutableStateOf(false) }
-    if (showCallsNotice) CallsNoticeDialog(onDismiss = { showCallsNotice = false })
-    var showBrowserNotice by rememberSaveable { mutableStateOf(false) }
-    if (showBrowserNotice) BrowserLoginNoticeDialog(onDismiss = { showBrowserNotice = false })
+    var showCallSettings by rememberSaveable { mutableStateOf(false) }
+    if (showCallSettings) com.whatsgo2.app.ui.calls.CallSettingsSheet(onDismiss = { showCallSettings = false })
 
     Column(
         Modifier
@@ -104,40 +100,22 @@ fun SettingsCategoryContent(
                         checked = toggles[def.id] ?: def.defaultValue,
                         onCheckedChange = { on ->
                             when {
-                                def.id == BACKGROUND_MESSAGES_KEY -> {
-                                    viewModel.setToggle(def.id, on)
+                                def.id == PUSH_MESSAGES_KEY -> {
                                     if (on) {
                                         if (Build.VERSION.SDK_INT >= 33) {
                                             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                                         }
-                                        ConnectionService.start(context)
-                                    } else ConnectionService.stop(context)
+                                        PushSetup.enable(context)
+                                    } else PushSetup.disable(context)
                                 }
                                 on && def.id == MEDIA_VISIBILITY_KEY ->
                                     withGalleryAccess { viewModel.setToggle(def.id, true) }
-                                def.id == CALLS_ENABLED_KEY -> {
-                                    viewModel.setCallsEnabled(on)
-                                    if (on) showCallsNotice = true
-                                }
-                                // calls only connect as a browser, so they go off together
-                                !on && def.id == BROWSER_LOGIN_KEY -> viewModel.setCallsEnabled(false)
-                                else -> {
-                                    viewModel.setToggle(def.id, on)
-                                    if (on && def.id == BROWSER_LOGIN_KEY) showBrowserNotice = true
-                                }
+                                def.id == CALLS_ENABLED_KEY -> viewModel.setCallsEnabled(on)
+                                else -> viewModel.setToggle(def.id, on)
                             }
                         },
                         dependencyMet = def.dependsOn.isEmpty() || (toggles[def.dependsOn] ?: false),
-                        index = i, count = rows,
-                        footer = {
-                            if (def.id == VIEW_ONCE_UNLIMITED_KEY && toggles[BROWSER_LOGIN_KEY] == true) {
-                                BlockedSettingNotice(
-                                    text = stringResource(R.string.ui_view_once_blocked),
-                                    action = stringResource(R.string.ui_view_once_blocked_fix),
-                                    onAction = { viewModel.setCallsEnabled(false) }
-                                )
-                            }
-                        }
+                        index = i, count = rows
                     )
                     SettingType.SINGLE_SELECT -> SingleSelectCard(
                         def = def,
@@ -157,6 +135,17 @@ fun SettingsCategoryContent(
                 FakeVoiceSecondsField(
                     value = seconds, onValueChange = viewModel::setFakeVoiceSeconds,
                     index = settings.size, count = rows
+                )
+            }
+        }
+        if (categoryId == "privacy") {
+            Spacer(Modifier.height(16.dp))
+            Column {
+                com.whatsgo2.app.ui.settings.components.CategoryCard(
+                    icon = androidx.compose.material.icons.Icons.Filled.Call,
+                    title = stringResource(R.string.call_settings_title),
+                    subtitle = stringResource(R.string.call_settings_privacy_body),
+                    onClick = { showCallSettings = true }
                 )
             }
         }

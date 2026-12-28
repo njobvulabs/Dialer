@@ -17,6 +17,8 @@ class CallViewModel : ViewModel() {
     fun reject() = CallManager.reject()
     fun hangup() = CallManager.hangup()
     fun toggleMute() = CallManager.toggleMute()
+    fun takeOver() = CallManager.takeOver()
+    fun toggleRecording() = CallManager.toggleRecording()
     fun selectRoute(route: AudioRoute) = CallManager.selectRoute(route)
     fun toggleCamera() = CallManager.toggleCamera()
     fun switchCamera() = CallManager.switchCamera()

@@ -33,6 +33,9 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE chatJid = :chatJid ORDER BY timestamp ASC, rowid ASC")
     fun messagesForChat(chatJid: String): Flow<List<MessageEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM messages WHERE chatJid = :chatJid)")
+    suspend fun hasChat(chatJid: String): Boolean
+
     @Query("SELECT DISTINCT chatJid FROM messages ORDER BY timestamp DESC")
     fun allChatJids(): Flow<List<String>>
 

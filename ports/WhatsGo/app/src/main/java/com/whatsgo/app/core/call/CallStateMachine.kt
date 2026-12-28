@@ -45,7 +45,8 @@ internal object CallStateMachine {
         return when (phase) {
             "active" -> Transition(state, listOf(Effect.Activate))
             "calling", "ringing" -> if (state.direction == CallDirection.OUTGOING &&
-                state.stage in setOf(CallStage.CALLING, CallStage.RINGING)) {
+                (state.stage in setOf(CallStage.CALLING, CallStage.RINGING) ||
+                    (phase == "ringing" && state.stage == CallStage.CONNECTING))) {
                 Transition(state.copy(stage = if (phase == "ringing") CallStage.RINGING else CallStage.CALLING))
             } else Transition(state)
             "connecting" -> when {

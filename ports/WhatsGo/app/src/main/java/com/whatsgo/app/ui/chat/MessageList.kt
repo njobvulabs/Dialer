@@ -190,7 +190,7 @@ fun MessageList(
             val key = dayKey(msg)
             val showDate = key != null && (older == null || dayKey(older) != key)
             // composed = on screen (or about to be): let auto-download fetch just what you see
-            if (msg.media?.type == MediaType.STICKER && !msg.media.isDownloaded && !msg.isDeleted) {
+            if (msg.media?.type == MediaType.STICKER && !msg.media.isDownloaded && (!msg.isDeleted || msg.showDeletedContent)) {
                 val currentMessage by rememberUpdatedState(msg)
                 LaunchedEffect(msg.messageId) {
                     var retryDelay = 5_000L

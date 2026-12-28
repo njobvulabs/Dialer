@@ -26,7 +26,7 @@ class CallService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
     private data class NotifKey(
-        val stage: CallStage?, val muted: Boolean, val name: String?,
+        val stage: CallStage?, val muted: Boolean, val voicemail: Boolean, val recording: Boolean, val name: String?,
         val since: Long, val reconnecting: Boolean, val avatar: String?, val camera: Boolean
     )
 
@@ -36,7 +36,7 @@ class CallService : Service() {
         super.onCreate()
         CallNotifications.ensureChannels(this)
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WhatsGo:CallService")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WhatsGo2:CallService")
             .apply { setReferenceCounted(false); acquire(4 * 60 * 60 * 1000L) }
     }
 
@@ -48,6 +48,7 @@ class CallService : Service() {
         when (action) {
             CallNotifications.ACTION_END -> CallManager.hangup()
             CallNotifications.ACTION_MUTE -> CallManager.toggleMute()
+            CallNotifications.ACTION_TAKE_OVER -> CallManager.takeOver()
             CallNotifications.ACTION_ANSWER -> CallManager.accept()
             CallNotifications.ACTION_DECLINE -> CallManager.reject()
         }
@@ -63,7 +64,7 @@ class CallService : Service() {
             observeJob = scope.launch {
                 CallManager.state
                     .map { st ->
-                        NotifKey(st?.stage, st?.muted == true, st?.displayName, st?.activeSinceWall ?: 0L,
+                        NotifKey(st?.stage, st?.muted == true, st?.voicemail == true, st?.recording == true, st?.displayName, st?.activeSinceWall ?: 0L,
                             st?.reconnecting == true, st?.avatarPath, st?.localVideoOn == true)
                     }
                     .distinctUntilChanged()
@@ -81,7 +82,7 @@ class CallService : Service() {
     }
 
     private fun placeholder() = CallUiState(
-        callId = null, peerJid = "", displayName = "WhatsGo", avatarPath = null,
+        callId = null, peerJid = "", displayName = "WhatsGo2", avatarPath = null,
         direction = CallDirection.OUTGOING, isVideo = false, stage = CallStage.CONNECTING
     )
 

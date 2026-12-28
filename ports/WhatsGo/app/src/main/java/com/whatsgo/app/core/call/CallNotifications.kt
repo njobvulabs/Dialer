@@ -26,13 +26,17 @@ import com.whatsgo.app.MainActivity
 object CallNotifications {
     const val NOTIFICATION_ID = 7001
     private const val MISSED_ID = 7002
+    private const val VOICEMAIL_ID = 7003
+    private const val RECORDING_ID = 7004
     private const val CH_INCOMING = "call_incoming_silent"
     private const val CH_ONGOING = "call_ongoing"
     private const val CH_MISSED = "call_missed"
 
     const val ACTION_OPEN_CALL = "com.whatsgo.app.action.OPEN_CALL"
+    const val ACTION_OPEN_VOICEMAIL = "com.whatsgo.app.action.OPEN_VOICEMAIL"
     const val ACTION_END = "com.whatsgo.app.action.CALL_END"
     const val ACTION_MUTE = "com.whatsgo.app.action.CALL_MUTE"
+    const val ACTION_TAKE_OVER = "com.whatsgo.app.action.CALL_TAKE_OVER"
     const val ACTION_ANSWER = "com.whatsgo.app.action.CALL_ANSWER"
     const val ACTION_DECLINE = "com.whatsgo.app.action.CALL_DECLINE"
 
@@ -84,8 +88,8 @@ object CallNotifications {
                 .setContentText(ctx.getString(R.string.ui_incoming_whatsgo_x_call, kind))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .apply {
-                    val allowed = Build.VERSION.SDK_INT < 34 ||
-                        ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+                    val allowed = com.whatsgo.app.core.CallPrefs.fullScreen && (Build.VERSION.SDK_INT < 34 ||
+                        ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent())
                     if (allowed) setFullScreenIntent(open, true)
                 }
         } else {
@@ -93,7 +97,12 @@ object CallNotifications {
                 .setStyle(NotificationCompat.CallStyle.forOngoingCall(person, servicePi(ctx, ACTION_END, 1, s.callId)))
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .addAction(
-                    NotificationCompat.Action.Builder(
+                    if (s.voicemail) NotificationCompat.Action.Builder(
+                        android.R.drawable.ic_menu_call,
+                        ctx.getString(R.string.voicemail_take_over),
+                        servicePi(ctx, ACTION_TAKE_OVER, 5, s.callId)
+                    ).build()
+                    else NotificationCompat.Action.Builder(
                         android.R.drawable.ic_btn_speak_now,
                         if (s.muted) "Unmute" else "Mute",
                         servicePi(ctx, ACTION_MUTE, 2, s.callId)
@@ -101,7 +110,11 @@ object CallNotifications {
                 )
             if (s.stage == CallStage.ACTIVE) {
                 b.setUsesChronometer(true).setShowWhen(true).setWhen(s.activeSinceWall)
-                b.setContentText(if (s.reconnecting) ctx.getString(R.string.ui_reconnecting) else ctx.getString(R.string.ui_ongoing_whatsgo_x_call, kind))
+                b.setContentText(
+                    if (s.voicemail) ctx.getString(R.string.voicemail_taking_message)
+                    else if (s.recording) ctx.getString(R.string.call_recording_status)
+                    else if (s.reconnecting) ctx.getString(R.string.ui_reconnecting) else ctx.getString(R.string.ui_ongoing_whatsgo_x_call, kind)
+                )
             } else {
                 b.setContentText(
                     when (s.stage) {
@@ -112,7 +125,7 @@ object CallNotifications {
                 )
             }
         }
-        b.setSmallIcon(android.R.drawable.sym_action_call)
+        b.setSmallIcon(R.drawable.ic_notification)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setOngoing(true)
             .setOnlyAlertOnce(s.stage != CallStage.INCOMING)
@@ -130,7 +143,7 @@ object CallNotifications {
 
     @SuppressLint("MissingPermission")
     fun showMissed(ctx: Context, name: String) {
-        if (!canNotify(ctx)) return
+        if (!canNotify(ctx) || !com.whatsgo.app.core.CallPrefs.missedAlert) return
         ensureChannels(ctx)
         val open = PendingIntent.getActivity(
             ctx, 5, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -143,6 +156,48 @@ object CallNotifications {
                 .setContentTitle(ctx.getString(R.string.ui_missed_call))
                 .setContentText(name)
                 .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .build()
+        )
+    }
+
+    @SuppressLint("MissingPermission")
+    fun showVoicemail(ctx: Context, name: String, seconds: Int) {
+        if (!canNotify(ctx)) return
+        ensureChannels(ctx)
+        val open = PendingIntent.getActivity(
+            ctx, 6, Intent(ctx, MainActivity::class.java).setAction(ACTION_OPEN_VOICEMAIL)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        NotificationManagerCompat.from(ctx).notify(
+            VOICEMAIL_ID,
+            NotificationCompat.Builder(ctx, CH_MISSED)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(ctx.getString(R.string.voicemail_notification_title, name))
+                .setContentText(ctx.getString(R.string.voicemail_notification_body, android.text.format.DateUtils.formatElapsedTime(seconds.toLong())))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .build()
+        )
+    }
+
+    @SuppressLint("MissingPermission")
+    fun showRecordingSaved(ctx: Context, name: String) {
+        if (!canNotify(ctx)) return
+        ensureChannels(ctx)
+        val open = PendingIntent.getActivity(
+            ctx, 7, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        NotificationManagerCompat.from(ctx).notify(
+            RECORDING_ID,
+            NotificationCompat.Builder(ctx, CH_MISSED)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(ctx.getString(R.string.call_recording_saved_title, name))
+                .setContentText(ctx.getString(R.string.call_recording_saved_body))
                 .setAutoCancel(true)
                 .setContentIntent(open)
                 .build()
@@ -169,8 +224,7 @@ object CallNotifications {
     private fun avatarIcon(path: String?): IconCompat? {
         if (path.isNullOrBlank()) return null
         return runCatching {
-            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-            BitmapFactory.decodeFile(path, opts)?.let(IconCompat::createWithBitmap)
+            com.whatsgo.app.core.background.MessageNotifications.roundPicture(path)?.let(IconCompat::createWithBitmap)
         }.getOrNull()
     }
 }

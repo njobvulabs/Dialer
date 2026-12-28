@@ -1,13 +1,12 @@
 package com.whatsgo2.app.di
 
-import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.whatsgo2.app.WhatsGoBootstrap
+import com.whatsgo2.app.WhatsGo2App
 import com.whatsgo2.app.data.ProfileRepository
 import com.whatsgo2.app.ui.call.CallViewModel
 import com.whatsgo2.app.ui.calls.CallsViewModel
@@ -28,8 +27,8 @@ import com.whatsgo2.app.ui.user.ProfileViewModel
 object AppViewModelFactory : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-        val app = checkNotNull(extras[APPLICATION_KEY]) as Application
-        val c = WhatsGoBootstrap.container(app)
+        val app = checkNotNull(extras[APPLICATION_KEY]) as WhatsGo2App
+        val c = app.container
         val vm: ViewModel = when (modelClass) {
             ConversationViewModel::class.java -> ConversationViewModel(app, c.database, c.session(), c.settingsRepository, c.voicePlayer)
             ChatListViewModel::class.java -> ChatListViewModel(app, c.database, c.session(), c.settingsRepository)

@@ -17,6 +17,8 @@ val Context.appSettingsDataStore: DataStore<Preferences> by preferencesDataStore
 
 class SettingsRepository(private val context: Context) {
 
+    val appContext: Context get() = context.applicationContext
+
     private val ds = context.appSettingsDataStore
 
     fun observeBoolean(id: String, default: Boolean = false): Flow<Boolean> =
@@ -30,6 +32,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun getString(id: String, default: String = ""): String =
         ds.data.first()[stringPreferencesKey(id)] ?: default
+
+    suspend fun getStringSet(id: String): Set<String> =
+        ds.data.first()[stringSetPreferencesKey(id)].orEmpty()
 
     suspend fun setBoolean(id: String, value: Boolean) {
         ds.edit { it[booleanPreferencesKey(id)] = value }

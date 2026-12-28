@@ -30,7 +30,7 @@ object CallTones {
         if (k == key) return
         key = k
         stop()
-        if (s == null) return
+        if (s == null || s.voicemail) return
         when (s.stage) {
             CallStage.INCOMING -> ring(ctx.applicationContext)
             CallStage.RINGING -> if (s.direction == CallDirection.OUTGOING) tone(ToneGenerator.TONE_SUP_RINGTONE, 0)
@@ -66,7 +66,7 @@ object CallTones {
     private fun ring(ctx: Context) {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val mode = am.ringerMode
-        if (mode == AudioManager.RINGER_MODE_NORMAL) {
+        if (mode == AudioManager.RINGER_MODE_NORMAL && com.whatsgo.app.core.CallPrefs.ring) {
             runCatching {
                 val uri = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE)
                     ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
@@ -83,7 +83,7 @@ object CallTones {
                 }
             }
         }
-        if (mode != AudioManager.RINGER_MODE_SILENT) {
+        if (mode != AudioManager.RINGER_MODE_SILENT && com.whatsgo.app.core.CallPrefs.vibrate) {
             runCatching {
                 val v = ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return@runCatching
                 val pattern = longArrayOf(0, 900, 900)

@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -78,6 +80,11 @@ object CallManager {
     private var reactionSeq = 0L
     // for the call log row written when the call finishes
     private var callStartedAt = 0L
+    private var prefsJob: Job? = null
+    private var voicemailJob: Job? = null
+    private var taker: VoicemailTaker? = null
+    private var recorder: CallRecorder? = null
+    private var recorderIsVoicemail = false
     private var callGroupJid: String? = null
     private var callIsGroupOffer = false
     private val pendingOutgoingEvents = ArrayList<LoginEvent>()
@@ -89,6 +96,46 @@ object CallManager {
         this.session = session
         tonesJob?.cancel()
         tonesJob = scope.launch { _state.collect { CallTones.onState(appContext, it) } }
+        prefsJob?.cancel()
+        val repo = com.whatsgo.app.data.SettingsRepository(appContext)
+        prefsJob = scope.launch {
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_RING_KEY, true).collect { com.whatsgo.app.core.CallPrefs.ring = it } }
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_VIBRATE_KEY, true).collect { com.whatsgo.app.core.CallPrefs.vibrate = it } }
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_FULL_SCREEN_KEY, true).collect { com.whatsgo.app.core.CallPrefs.fullScreen = it } }
+            launch {
+                combine(
+                    repo.observeString(com.whatsgo.app.core.CALL_REJECT_MODE_KEY, com.whatsgo.app.core.CALL_RULE_OFF),
+                    repo.observeStringSet(com.whatsgo.app.core.CALL_REJECT_USERS_KEY)
+                ) { m, u -> com.whatsgo.app.core.CallRule(m, u) }.collect { com.whatsgo.app.core.CallPrefs.reject = it }
+            }
+            launch {
+                combine(
+                    repo.observeString(com.whatsgo.app.core.CALL_BUSY_MODE_KEY, com.whatsgo.app.core.CALL_RULE_OFF),
+                    repo.observeStringSet(com.whatsgo.app.core.CALL_BUSY_USERS_KEY)
+                ) { m, u -> com.whatsgo.app.core.CallRule(m, u) }.collect { com.whatsgo.app.core.CallPrefs.busy = it }
+            }
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_MISSED_ALERT_KEY, true).collect { com.whatsgo.app.core.CallPrefs.missedAlert = it } }
+            launch {
+                combine(
+                    repo.observeString(com.whatsgo.app.core.CALL_VM_MODE_KEY, com.whatsgo.app.core.CALL_RULE_OFF),
+                    repo.observeStringSet(com.whatsgo.app.core.CALL_VM_USERS_KEY)
+                ) { m, u -> com.whatsgo.app.core.CallRule(m, u) }.collect { com.whatsgo.app.core.CallPrefs.voicemail = it }
+            }
+            launch { repo.observeString(com.whatsgo.app.core.CALL_VM_DELAY_KEY, "20").collect { com.whatsgo.app.core.CallPrefs.voicemailDelaySec = it.toIntOrNull() ?: 20 } }
+            launch { repo.observeString(com.whatsgo.app.core.CALL_VM_RECORD_KEY, com.whatsgo.app.core.CALL_VM_RECORD_BEEP).collect { com.whatsgo.app.core.CallPrefs.voicemailRecordFromAnswer = it == com.whatsgo.app.core.CALL_VM_RECORD_ANSWER } }
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_VM_GREETING_REC_KEY, true).collect { com.whatsgo.app.core.CallPrefs.voicemailRecordGreeting = it } }
+            launch { repo.observeBoolean(com.whatsgo.app.core.CALL_VM_BEEP_KEY, true).collect { com.whatsgo.app.core.CallPrefs.voicemailBeep = it } }
+            launch {
+                combine(
+                    repo.observeBoolean(com.whatsgo.app.core.CALLS_ENABLED_KEY, false),
+                    repo.observeString(com.whatsgo.app.core.CALL_VM_MODE_KEY, com.whatsgo.app.core.CALL_RULE_OFF)
+                ) { calls, vm -> calls || vm != com.whatsgo.app.core.CALL_RULE_OFF }
+                    .distinctUntilChanged()
+                    .withIndex()
+                    .collect { (i, needed) -> if (needed) com.whatsgo.app.push.PushSetup.enableForCalls(appContext, userAction = i > 0) }
+            }
+            launch { repo.observeString(com.whatsgo.app.core.CALL_VM_MAX_KEY, "60").collect { com.whatsgo.app.core.CallPrefs.voicemailMaxSec = it.toIntOrNull() ?: 60 } }
+        }
     }
 
     // ---------------------------------------------------------------- user actions
@@ -112,6 +159,10 @@ object CallManager {
 
         val t = token
         scope.launch {
+            val sharp = runCatching { withContext(Dispatchers.IO) { sess.qualityAvatar(jid) } }.getOrNull()
+            if (sharp != null && t == token) update { it.copy(avatarPath = sharp) }
+        }
+        scope.launch {
             val id = withContext(Dispatchers.IO) { sess.initiateCall(jid, isVideo) }
             if (t != token) {
                 if (id != null) withContext(Dispatchers.IO) { sess.hangupCall(id) }
@@ -131,6 +182,7 @@ object CallManager {
         val id = s.callId ?: return
         val sess = session ?: return
         if (s.stage != CallStage.INCOMING) return
+        voicemailJob?.cancel()
         if (!hasMic()) { update { it.copy(needsMicPermission = true, expanded = true) }; return }
         val transition = CallStateMachine.action(s, CallStateMachine.Action.Accept) ?: return
         _state.value = transition.state
@@ -146,7 +198,9 @@ object CallManager {
     /** Microphone is required; camera is optional (the call just starts with your camera off). */
     fun onMicPermissionResult(granted: Boolean) {
         update { it.copy(needsMicPermission = false) }
-        if (granted) accept() else notice(appContext.getString(R.string.ui_microphone_access_is_needed_to_answer))
+        if (!granted) notice(appContext.getString(R.string.ui_microphone_access_is_needed_to_answer))
+        else if (_state.value?.voicemail == true) takeOver()
+        else accept()
     }
 
     fun onCameraPermissionResult(granted: Boolean) {
@@ -157,6 +211,7 @@ object CallManager {
     fun reject() {
         val s = _state.value ?: return
         if (s.stage != CallStage.INCOMING) { hangup(); return }
+        voicemailJob?.cancel()
         val transition = CallStateMachine.action(s, CallStateMachine.Action.Reject) ?: return
         val id = s.callId
         val sess = session
@@ -360,7 +415,11 @@ object CallManager {
 
     private fun onIncoming(ev: LoginEvent.IncomingCall) {
         val sess = session ?: return
-        if (!ev.ring) { logOnlyOffer(ev); return }
+        if (!ev.ring) {
+            if (!ev.isGroup && handledByRule(ev)) return
+            logOnlyOffer(ev)
+            return
+        }
         val cur = _state.value
         if (cur != null && !cur.isTerminal) {            // already in a call: beep, decline, leave a missed-call entry
             scope.launch(Dispatchers.IO) { sess.rejectCall(ev.callId) }
@@ -389,6 +448,151 @@ object CallManager {
             val (name, avatar) = resolveContact(ev.peerJid)
             if (t == token) update { it.copy(displayName = name, avatarPath = avatar) }
         }
+        if (!ev.isGroup && !ev.isVideo && com.whatsgo.app.core.CallPrefs.voicemail.matches(userOf(ev.peerJid))) {
+            scheduleVoicemail(ev.callId)
+        }
+    }
+
+    private fun scheduleVoicemail(id: String) {
+        voicemailJob?.cancel()
+        val t = token
+        voicemailJob = scope.launch {
+            delay(com.whatsgo.app.core.CallPrefs.voicemailDelaySec * 1000L)
+            val s = _state.value
+            if (t == token && s != null && s.callId == id && s.stage == CallStage.INCOMING) takeMessage(id)
+        }
+    }
+
+    private fun takeMessage(id: String) {
+        val sess = session ?: return
+        val t = token
+        val vt = VoicemailTaker(appContext, sess, id, com.whatsgo.app.core.CallPrefs.voicemailMaxSec, com.whatsgo.app.core.CallPrefs.voicemailRecordFromAnswer, com.whatsgo.app.core.CallPrefs.voicemailBeep, com.whatsgo.app.core.CallPrefs.voicemailRecordGreeting)
+        taker = vt
+        CallAudioBridge.tap = vt::onFrame
+        update { it.copy(voicemail = true, stage = CallStage.CONNECTING, expanded = false) }
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { sess.answerCall(id) }
+            if (t != token) return@launch
+            if (!ok) finish(CallStage.FAILED, "answer_failed")
+        }
+    }
+
+    fun toggleRecording() {
+        val s = _state.value ?: return
+        if (s.isTerminal || s.voicemail) return
+        if (recorder != null) { stopRecording(s); return }
+        if (s.stage != CallStage.ACTIVE) return
+        val r = CallRecorder(appContext)
+        r.start(scope)
+        recorder = r
+        CallAudioBridge.micTap = r::micFrame
+        CallAudioBridge.peerTap = r::peerFrame
+        update { it.copy(recording = true) }
+        notice(appContext.getString(R.string.call_recording_started))
+    }
+
+    private fun stopRecording(s: CallUiState) {
+        val r = recorder ?: return
+        val name = s.displayName
+        recorder = null
+        val asVoicemail = recorderIsVoicemail
+        recorderIsVoicemail = false
+        CallAudioBridge.micTap = null
+        CallAudioBridge.peerTap = null
+        update { it.copy(recording = false) }
+        if (asVoicemail) {
+            val sess = session
+            val callId = s.callId
+            val peer = s.peerJid.replace(Regex(":\\d+@"), "@")
+            if (sess == null || callId == null) return
+            scope.launch(Dispatchers.IO) {
+                val seconds = r.seconds
+                val file = java.io.File(appContext.filesDir, "voicemail/$callId.wav")
+                if (seconds >= 1 && r.finishTo(file)) {
+                    sess.voicemails.insert(
+                        com.whatsgo.app.core.db.VoicemailEntity(callId, peer, file.absolutePath, seconds, System.currentTimeMillis(), false)
+                    )
+                    withContext(Dispatchers.Main) { CallNotifications.showVoicemail(appContext, name, seconds) }
+                } else r.finishTo(java.io.File(appContext.cacheDir, "discard.wav"))
+            }
+            return
+        }
+        val peerJid = s.peerJid.replace(Regex(":\\d+@"), "@")
+        scope.launch(Dispatchers.IO) {
+            val saved = r.seconds >= 1 && r.finishTo(CallRecordings.newFile(appContext, peerJid))
+            if (saved) CallRecordings.changed() else if (r.seconds < 1) r.finishTo(java.io.File(appContext.cacheDir, "discard.wav"))
+            withContext(Dispatchers.Main) {
+                if (saved) CallNotifications.showRecordingSaved(appContext, name)
+                else notice(appContext.getString(R.string.call_recording_failed))
+            }
+        }
+    }
+
+    fun takeOver() {
+        val s = _state.value ?: return
+        val id = s.callId ?: return
+        if (!s.voicemail || s.isTerminal) return
+        if (!hasMic()) { update { it.copy(needsMicPermission = true, expanded = true) }; return }
+        voicemailJob?.cancel()
+        CallAudioBridge.tap = null
+        val pcm = taker?.stop() ?: ByteArray(0)
+        taker = null
+        val r = CallRecorder(appContext)
+        r.start(scope, pcm)
+        recorder = r
+        recorderIsVoicemail = true
+        CallAudioBridge.micTap = r::micFrame
+        CallAudioBridge.peerTap = r::peerFrame
+        val now = SystemClock.elapsedRealtime()
+        update {
+            it.copy(
+                voicemail = false,
+                recording = true,
+                expanded = true,
+                activeSinceElapsed = if (it.stage == CallStage.ACTIVE) now else it.activeSinceElapsed,
+                activeSinceWall = if (it.stage == CallStage.ACTIVE) System.currentTimeMillis() else it.activeSinceWall
+            )
+        }
+        startAudio(id)
+        syncProximity()
+    }
+
+    private fun finishVoicemail(s: CallUiState) {
+        val vt = taker ?: return
+        taker = null
+        CallAudioBridge.tap = null
+        val pcm = vt.stop()
+        val sess = session ?: return
+        val callId = s.callId ?: return
+        val peer = s.peerJid.replace(Regex(":\\d+@"), "@")
+        val name = s.displayName
+        scope.launch(Dispatchers.IO) {
+            val seconds = pcm.size / (Wav.RATE * 2)
+            if (seconds < 1) {
+                withContext(Dispatchers.Main) { CallNotifications.showMissed(appContext, name) }
+                return@launch
+            }
+            val file = java.io.File(appContext.filesDir, "voicemail/$callId.wav")
+            Wav.write(file, pcm)
+            sess.voicemails.insert(
+                com.whatsgo.app.core.db.VoicemailEntity(callId, peer, file.absolutePath, seconds, System.currentTimeMillis(), false)
+            )
+            withContext(Dispatchers.Main) { CallNotifications.showVoicemail(appContext, name, seconds) }
+        }
+    }
+
+    private fun handledByRule(ev: LoginEvent.IncomingCall): Boolean {
+        val user = userOf(ev.peerJid)
+        val rejected = com.whatsgo.app.core.CallPrefs.reject.matches(user)
+        if (!rejected && !com.whatsgo.app.core.CallPrefs.busy.matches(user)) return false
+        val outcome = if (rejected) CallOutcome.DECLINED else CallOutcome.MISSED
+        record(ev.callId, ev.peerJid, null, false, ev.isVideo, incoming = true,
+            outcome = outcome, startedAt = ev.timestamp * 1000, durationSec = 0)
+        if (!rejected) scope.launch {
+            val (name, _) = resolveContact(ev.peerJid)
+            CallNotifications.showMissed(appContext, name)
+        }
+        return true
     }
 
     /**
@@ -545,6 +749,10 @@ object CallManager {
                 reconnecting = netLost
             )
         }
+        if (s.voicemail) {
+            taker?.start(scope) { hangup() }
+            return
+        }
         syncProximity()
         // calls that started as video begin sending right away (camera is optional)
         if (s.isVideo && hasCamera()) startLocalVideo()
@@ -626,15 +834,18 @@ object CallManager {
         val s = _state.value ?: return
         if (s.isTerminal) return
         token++
-        timeoutJob?.cancel(); upgradeJob?.cancel()
+        timeoutJob?.cancel(); upgradeJob?.cancel(); voicemailJob?.cancel()
+        if (s.voicemail) finishVoicemail(s)
+        stopRecording(s)
         teardownMedia()
 
-        val duration = if (s.activeSinceElapsed > 0)
+        val duration = if (s.activeSinceElapsed > 0 && !s.voicemail)
             ((SystemClock.elapsedRealtime() - s.activeSinceElapsed) / 1000).toInt() else 0
         val surface = stage == CallStage.NO_ANSWER || stage == CallStage.DECLINED ||
                 stage == CallStage.BUSY || stage == CallStage.FAILED
         val incoming = s.direction == CallDirection.INCOMING
         val outcome = when {
+            s.voicemail -> CallOutcome.MISSED
             s.activeSinceElapsed > 0 -> CallOutcome.ANSWERED
             incoming && reason == "rejected_locally" -> CallOutcome.DECLINED
             incoming -> CallOutcome.MISSED
@@ -716,7 +927,10 @@ object CallManager {
             ?: if (jid.endsWith("@lid")) "Unknown"
             else runCatching { PhoneFormatter.format(appContext, jid) }.getOrNull()?.takeIf { it.isNotBlank() }
                 ?: user
-        name to avatar
+        val sharp = runCatching {
+            candidates.firstNotNullOfOrNull { session?.qualityAvatar(it) }
+        }.getOrNull()
+        name to (sharp ?: avatar)
     }
 }
 

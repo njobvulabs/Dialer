@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -157,9 +158,9 @@ internal fun AttachmentPlaybackControls(
 internal fun AudioAttachmentSheet(
     pending: PendingAudio,
     onDismiss: () -> Unit,
-    onVoice: (Boolean) -> Unit,
+    onVoice: (Boolean, Long, Long) -> Unit,
     onCancelConversion: () -> Unit,
-    onFile: () -> Unit,
+    onFile: (Long, Long) -> Unit,
     allowViewOnce: Boolean = true
 ) {
     AppBottomSheet(onDismiss = onDismiss) {
@@ -168,7 +169,24 @@ internal fun AudioAttachmentSheet(
         LaunchedEffect(pending.converting) { if (pending.converting) player.pause() }
         var choice by rememberSaveable(pending.file.localPath) { mutableIntStateOf(0) }
         var viewOnce by rememberSaveable(pending.file.localPath) { mutableStateOf(false) }
-        val voiceAvailable = pending.file.duration <= 300
+        val durationMs = pending.file.duration * 1000L
+        var showTrim by rememberSaveable(pending.file.localPath) { mutableStateOf(false) }
+        var trimStart by rememberSaveable(pending.file.localPath) { mutableStateOf(0L) }
+        var trimEnd by rememberSaveable(pending.file.localPath) { mutableStateOf(durationMs) }
+        var playhead by remember { mutableStateOf(0L) }
+        val trimmed = trimStart > 0L || trimEnd < durationMs
+        val keptSeconds = if (trimmed) ((trimEnd - trimStart) + 999) / 1000 else pending.file.duration.toLong()
+        LaunchedEffect(player, showTrim, trimStart, trimEnd) {
+            while (true) {
+                playhead = player.currentPosition
+                if (showTrim && player.isPlaying && playhead >= trimEnd) {
+                    player.pause()
+                    player.seekTo(trimStart)
+                }
+                delay(100)
+            }
+        }
+        val voiceAvailable = keptSeconds <= 300
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -189,6 +207,27 @@ internal fun AudioAttachmentSheet(
                             if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        if (!pending.converting && durationMs > MIN_TRIM_MS * 2) {
+                            FilledTonalIconToggleButton(checked = showTrim, onCheckedChange = { showTrim = it }) {
+                                Icon(Icons.Filled.ContentCut, stringResource(R.string.audio_trim_open))
+                            }
+                        }
+                    }
+                    if (!pending.converting && showTrim && durationMs > 0L) {
+                        Spacer(Modifier.height(12.dp))
+                        AudioTrimmer(
+                            path = pending.file.localPath,
+                            durationMs = durationMs,
+                            startMs = trimStart,
+                            endMs = trimEnd,
+                            positionMs = playhead,
+                            onChange = { s, e ->
+                                val startMoved = s != trimStart
+                                trimStart = s
+                                trimEnd = e
+                                if (startMoved) player.seekTo(s) else if (player.currentPosition > e) player.seekTo(s)
+                            }
+                        )
                     }
                     if (!pending.converting) {
                         // space between the file's name and the player, so the icon tile and play button never touch
@@ -229,7 +268,11 @@ internal fun AudioAttachmentSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (sendingVoice && allowViewOnce) ViewOnceToggle(viewOnce) { viewOnce = it }
                     Button(
-                        onClick = { if (sendingVoice) onVoice(viewOnce) else onFile() },
+                        onClick = {
+                            val s = if (trimmed) trimStart else 0L
+                            val e = if (trimmed) trimEnd else 0L
+                            if (sendingVoice) onVoice(viewOnce, s, e) else onFile(s, e)
+                        },
                         modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                     ) { Text(stringResource(R.string.attachment_send)) }
                 }
