@@ -52,8 +52,6 @@ import com.example.ui.screens.hid.HidPadScreen
 import com.example.ui.screens.vault.VaultScreen
 import com.example.ui.screens.browser.GeckoBrowserScreen
 import com.example.ui.screens.camera.CameraScreen
-import com.example.ui.screens.dialer.CallStatsScreen
-import com.example.ui.screens.dialer.ContactToolsScreen
 import com.example.ui.screens.dialer.InCallScreen
 import com.example.ui.screens.dialer.PhoneMainScreen
 import com.example.ui.screens.deviceinfo.DeviceInfoScreen
@@ -1147,22 +1145,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "launchersettings" -> com.example.ui.screens.launchersettings.LauncherSettingsScreen(
                         viewModel = viewModel
                     )
-                    "callstats" -> {
-                        val logs by viewModel.callLogs.collectAsState()
-                        CallStatsScreen(
-                            logs = logs,
-                            onMakeCall = { number, simSlot ->
-                                if (viewModel.confirmBeforeCall.value) {
-                                    pendingCallConfirm.value = PendingCall(number, simSlot, null)
-                                } else {
-                                    viewModel.addCallLog(number = number, name = null, type = CallType.OUTGOING, duration = 0, simSlot = simSlot)
-                                    SystemCallHelper.makeCall(context, number, simSlot)
-                                }
-                            },
-                            onClose = { closeImmersive() }
-                        )
-                    }
-                    "contacttools" -> ContactToolsScreen()
                     "sys" -> SysScreen(onBack = { closeImmersive() })
                     // The three built-in tools moved out of System Tools into the
                     // Tools tab; they are ordinary immersive routes now, so back

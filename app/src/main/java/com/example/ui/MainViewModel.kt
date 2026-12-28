@@ -1093,7 +1093,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // per phone number, so a contact with four numbers used to become four
             // separate rows in the Contacts list. All of a person's numbers are now
             // folded into one entity using the same comma-joined convention
-            // `ContactTools.mergeGroup` already writes, so no Room migration is
+            // Legacy combined numbers are already stored comma-joined, so no Room migration is
             // needed. Every consumer goes through `ContactNumbers` to read the
             // field back apart into individual numbers.
             val grouped = runCatching { DeviceContacts.queryGrouped(context) }

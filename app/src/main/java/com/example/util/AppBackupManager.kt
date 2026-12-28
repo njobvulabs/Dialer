@@ -621,15 +621,13 @@ object AppBackupManager {
             var contactCount = 0
             val ctArr = root.optJSONArray("contacts")
             if (ctArr != null) {
-                val existingNums = ContactTools.run {
-                    repository.getContactsOnce().flatMap {
-                        it.phoneNumber.split(",").map { p -> normalize(p) }
-                    }.toSet()
-                }
+                val existingNums = repository.getContactsOnce().flatMap {
+                    it.phoneNumber.split(",").mapNotNull { p -> ContactNumbers.normalize(p) }
+                }.toSet()
                 for (i in 0 until ctArr.length()) {
                     val o = ctArr.getJSONObject(i)
                     val nums = o.optString("phoneNumber").split(",").map { it.trim() }
-                    if (nums.any { ContactTools.normalize(it) in existingNums }) continue
+                    if (nums.any { ContactNumbers.normalize(it) in existingNums }) continue
                     runCatching {
                         repository.insertContact(
                             ContactEntity(

@@ -26,8 +26,6 @@ object AppArtwork {
         "phone" to listOf(c(0xFF16A34A), c(0xFF047857)),
         "contacts" to listOf(c(0xFF0284C7), c(0xFF0369A1)),
         "messages" to listOf(c(0xFF7C3AED), c(0xFF5B21B6)),
-        "callstats" to listOf(c(0xFFF59E0B), c(0xFFB45309)),
-        "contacttools" to listOf(c(0xFF0D9488), c(0xFF0F766E)),
         // Apps
         "files" to listOf(c(0xFFF59E0B), c(0xFFD97706)),
         "archivemanager" to listOf(c(0xFF8B5CF6), c(0xFF6D28D9)),

@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.sp
  *
  * Two candidates for a Phase 2 tightening, deliberately NOT applied here:
  * - `titleLarge`/`titleMedium` are used as list-row headers in several screens
- *   (`CallHistoryScreen`, `CallStatsScreen`, `InCallScreen`, `VaultScreen`,
- *   `ContactToolsScreen`, `ContactsScreen`), where 22sp eats a lot of a row.
+ *   (`CallHistoryScreen`, `InCallScreen`, `VaultScreen`,
+ *   `ContactsScreen`), where 22sp eats a lot of a row.
  * - Display and headline roles are unused by any screen today; they are spelled out
  *   only so a future hero surface has a defined value instead of an accident.
  *

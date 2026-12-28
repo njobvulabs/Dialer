@@ -106,7 +106,6 @@ fun SettingsScreen(
     var smsRingtoneEnabled by remember { mutableStateOf(appPrefs.getBoolean("sms_ringtone_enabled", true)) }
     var showScreeningDialog by remember { mutableStateOf(false) }
     var showMissedDialog by remember { mutableStateOf(false) }
-    var showContactTools by remember { mutableStateOf(false) }
     var showBatteryDialog by remember { mutableStateOf(false) }
     var showKeepAliveDialog by remember { mutableStateOf(false) }
     var showBackupDialog by remember { mutableStateOf(false) }

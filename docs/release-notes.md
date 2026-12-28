@@ -7,6 +7,7 @@
 - Removed ODR “Support the app” / sponsor / trial-support rows from the Foss-equivalent build.
 - Removed mpvEx About-screen Donate section and NewPipe Donate drawer/About links/strings; donation URLs/resources are no longer exposed in the ported app UI.
 - Fixed WhatsGo/WhatsGo2 Settings > About not opening (use `ic_whatsgo_launcher_foreground` + required Material3 expressive imports) and made the Updates/Status 3-dots menu actionable (opens Status privacy settings) in both ports.
+- Removed **Call Stats** and **Contact Tools** apps permanently (catalog entries, routes, screens, utility, and artwork mappings).
 
 ## Version 2026-12-26
 - Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.

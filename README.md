@@ -63,8 +63,7 @@ NJ-Dialer and the phone's call log.
 
 Device contacts with several numbers appear as one person. Expand a contact with the chevron to
 see one action row per number, each with Call and Copy. Contact Details shows one block per
-number with per-number message and call actions. Contact Tools offers duplicate scan/merge and
-VCF backup/import.
+number with per-number message and call actions.
 
 SMS supports inbox, send, and receive across both SIM slots. Because NJ-Dialer is not the default
 SMS app, sent messages are stored locally in Room and merged with the system inbox. Bubbles show

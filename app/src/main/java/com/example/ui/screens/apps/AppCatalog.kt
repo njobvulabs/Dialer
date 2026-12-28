@@ -97,9 +97,7 @@ val WEB_APPS: List<AppItem> = listOf(
 private val LAUNCHER_CORE: List<AppItem> = listOf(
     AppItem("phone", "Phone", AppIcons.Phone, "Recents & keypad", "dial,keypad,recents", "Comms"),
     AppItem("contacts", "Contacts", AppIcons.Contacts, "Your contacts", "people,phonebook", "Comms"),
-    AppItem("messages", "Messages", AppIcons.Sms, "SMS", "sms,text,inbox", "Comms"),
-    AppItem("callstats", "Call Stats", AppIcons.BarChart, "Usage, talk time & top contacts", "statistics,usage,minutes", "Comms"),
-    AppItem("contacttools", "Contact Tools", AppIcons.MergeType, "Duplicates, backup & restore", "vcf,import,export,dedupe,merge", "Comms")
+    AppItem("messages", "Messages", AppIcons.Sms, "SMS", "sms,text,inbox", "Comms")
 )
 
 private val LAUNCHER_TAIL: List<AppItem> = listOf(

@@ -774,7 +774,7 @@ private fun groupKeyOf(number: String): String {
     return if (digits.length >= 3) digits else "raw:${number.trim()}"
 }
 
-/** An app contact can hold several comma-joined numbers (ContactTools.mergeGroup). */
+/** An app contact can hold several comma-joined numbers. */
 private fun ContactEntity.phoneNumbers(): List<String> = ContactNumbers.keys(phoneNumber)
 
 /** All call-log entries for one contact, newest first. */

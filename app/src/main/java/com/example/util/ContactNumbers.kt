@@ -5,7 +5,7 @@ package com.example.util
  *
  * A contact's field is **not** always a single number. Device contacts are
  * grouped per person (see `DeviceContacts.queryGrouped`) and carry every one of
- * that person's numbers joined into one comma-separated string; `ContactTools`
+ * that person's numbers joined into one comma-separated string; merge/backup tools
  * has written the same convention for a long time (VCF import, duplicate
  * merge), and backups round-trip it verbatim. So the field is a *list* and every
  * caller that compares or dials it has to go through here.
@@ -31,7 +31,7 @@ object ContactNumbers {
 
     /**
      * Every number in the field, in stored order, trimmed, with blanks dropped
-     * and duplicates removed. Split on both separators: `ContactTools.mergeGroup`
+     * and duplicates removed. Split on both separators because merge/import flows
      * writes `", "` but older rows and some VCF exports use `";"`.
      */
     fun list(phoneNumber: String): List<String> {
