@@ -23,7 +23,7 @@ FeurTok is an open-source standalone Android client built in the same minimalist
 - **Permanent Lock**: Freeze your currently blocked surfaces per settings session. You can still tighten restrictions later, but frozen blocks cannot be turned back off without reinstalling.
 - **Unlock Timer**: Set a daily (midnight refill) or weekly (Monday refill) time allowance for chosen blocked surfaces with a draggable monochrome countdown pill (**Pause** / **Skip**).
 - **Custom Navigation Bar & Landing Page**: Choose which bottom tabs (`FYP`, `Following`, `Search`, `Profile`) are visible and set your cold-start landing tab.
-- **Display, Playback & Privacy**: Hardware **Grayscale** mode, AMOLED `#0E0E0E` **Force pure dark**, **Background audio playback**, TikTok telemetry/analytics blocking, and automatic GitHub Releases update checks.
+- **Display, Playback & Privacy**: Hardware **Grayscale** mode, AMOLED `#0E0E0E` **Force pure dark**, **Background audio playback**, and TikTok telemetry/analytics blocking.
 
 ## Project Structure
 
@@ -47,8 +47,6 @@ FeurTok/
 │       │   │   ├── ExpressiveSwitch.kt   # Custom canvas-drawn monochrome switch
 │       │   │   ├── SettingsDialog.kt     # Full-screen overview + subpage settings UI
 │       │   │   └── FloatingTimerPill.kt  # Draggable session countdown pill
-│       │   ├── update/
-│       │   │   └── UpdateChecker.kt      # GitHub Releases version check
 │       │   └── web/
 │       │       └── FeurWebView.kt        # Background-capable WebView & JS bridge
 │       └── test/java/com/feurtok/app/core/
@@ -71,7 +69,7 @@ FeurTok/
 ### Option 2: Local Build (JDK 17/21 + Android SDK)
 ```bash
 ./gradlew testDebugUnitTest
-./gradlew assembleDebug -Pfeurtok.repo=<your-username>/FeurTok
+./gradlew assembleDebug
 ```
 
 ## Disclaimer

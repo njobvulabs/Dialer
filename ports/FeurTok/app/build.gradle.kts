@@ -10,7 +10,6 @@ android {
     defaultConfig {
         minSdk = 26
         consumerProguardFiles("proguard-rules.pro")
-        buildConfigField("String", "GITHUB_REPO", "\"${project.findProperty("feurtok.repo") ?: ""}\"")
         buildConfigField("String", "VERSION_NAME", "\"1.0.0\"")
     }
 

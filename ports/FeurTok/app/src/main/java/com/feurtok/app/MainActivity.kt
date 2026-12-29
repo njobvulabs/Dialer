@@ -49,7 +49,6 @@ import com.feurtok.app.ui.FloatingExitBubble
 import com.feurtok.app.ui.FloatingTimerPill
 import com.feurtok.app.ui.MonochromeTokens
 import com.feurtok.app.ui.SettingsDialog
-import com.feurtok.app.update.UpdateChecker
 import com.feurtok.app.web.FeurTokJsBridge
 import com.feurtok.app.web.FeurWebView
 import java.io.ByteArrayInputStream
@@ -81,7 +80,6 @@ class MainActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var activeTab: NavTab = NavTab.FYP
-    private var hasUpdateAvailable: Boolean = false
     private var isWatchModeOpen: Boolean = false
     private var documentStartHookHandler: ScriptHandler? = null
     private var loggedInUsername: String? = null
@@ -117,11 +115,6 @@ class MainActivity : AppCompatActivity() {
 
         if (!config.hasSeenOnboarding()) {
             showOnboardingCard()
-        } else if (config.snapshot().autoUpdateCheck) {
-            UpdateChecker.check(this, manual = false) {
-                hasUpdateAvailable = true
-                updateSettingsBadge()
-            }
         }
     }
 
@@ -1050,12 +1043,6 @@ class MainActivity : AppCompatActivity() {
             config = config,
             timerManager = timerManager,
             onApplyChanges = { applySettingsAndReload() },
-            onCheckUpdatesNow = {
-                UpdateChecker.check(this, manual = true) {
-                    hasUpdateAvailable = true
-                    updateSettingsBadge()
-                }
-            },
         ).show()
     }
 
@@ -1130,10 +1117,6 @@ class MainActivity : AppCompatActivity() {
         blockedOverlay.visibility = View.GONE
         searchEmptyOverlay.visibility = View.GONE
         profileOverlay.visibility = View.GONE
-    }
-
-    private fun updateSettingsBadge() {
-        settingsButton.text = if (hasUpdateAvailable) "Settings *" else "Settings"
     }
 
     private fun exitFullscreenVideo() {

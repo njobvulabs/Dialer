@@ -30,7 +30,6 @@ class SettingsDialog(
     private val config: FeurConfig,
     private val timerManager: UnlockTimerManager,
     private val onApplyChanges: () -> Unit,
-    private val onCheckUpdatesNow: () -> Unit,
 ) {
     private enum class Section {
         OVERVIEW,
@@ -40,7 +39,7 @@ class SettingsDialog(
         NAVIGATION_BAR,
         LANDING_PAGE,
         DISPLAY_PLAYBACK,
-        PRIVACY_UPDATES,
+        PRIVACY,
     }
 
     private var currentSection = Section.OVERVIEW
@@ -161,7 +160,7 @@ class SettingsDialog(
             Section.NAVIGATION_BAR -> "Navigation bar"
             Section.LANDING_PAGE -> "Landing page"
             Section.DISPLAY_PLAYBACK -> "Display and playback"
-            Section.PRIVACY_UPDATES -> "Privacy and updates"
+            Section.PRIVACY -> "Privacy"
         }
         headerContainer.addView(MonochromeTokens.makeHeadline(context, title))
 
@@ -173,7 +172,7 @@ class SettingsDialog(
             Section.NAVIGATION_BAR -> renderNavigationBar()
             Section.LANDING_PAGE -> renderLandingPage()
             Section.DISPLAY_PLAYBACK -> renderDisplayPlayback()
-            Section.PRIVACY_UPDATES -> renderPrivacyUpdates()
+            Section.PRIVACY -> renderPrivacy()
         }
 
         renderFooter()
@@ -274,10 +273,10 @@ class SettingsDialog(
         expGroup.addView(
             MonochromeTokens.makeNavRow(
                 context = context,
-                title = "Privacy and updates",
+                title = "Privacy",
                 summary = "$privacySummary - v${BuildConfig.VERSION_NAME}",
                 leadingGlyph = "i",
-            ) { navigateTo(Section.PRIVACY_UPDATES) }
+            ) { navigateTo(Section.PRIVACY) }
         )
         MonochromeTokens.sealGroup(context, expGroup)
         bodyContainer.addView(expGroup)
@@ -682,7 +681,7 @@ class SettingsDialog(
         bodyContainer.addView(playbackGroup)
     }
 
-    private fun renderPrivacyUpdates() {
+    private fun renderPrivacy() {
         val snap = config.snapshot()
         bodyContainer.addView(MonochromeTokens.makeSectionLabel(context, "Privacy"))
         val privGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -700,31 +699,6 @@ class SettingsDialog(
         )
         MonochromeTokens.sealGroup(context, privGroup)
         bodyContainer.addView(privGroup)
-
-        bodyContainer.addView(MonochromeTokens.makeSectionLabel(context, "Updates"))
-        val updGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        updGroup.addView(
-            MonochromeTokens.makeSwitchRow(
-                context = context,
-                title = "Automatic update check",
-                summary = "Check GitHub Releases on launch for newer FeurTok builds",
-                initialChecked = snap.autoUpdateCheck,
-            ) { checked ->
-                config.setAutoUpdateCheck(checked)
-                dirty = true
-                true
-            }
-        )
-        updGroup.addView(
-            MonochromeTokens.makeNavRow(
-                context = context,
-                title = "Check for updates now",
-                summary = "Installed version ${BuildConfig.VERSION_NAME}",
-                leadingGlyph = "U",
-            ) { onCheckUpdatesNow() }
-        )
-        MonochromeTokens.sealGroup(context, updGroup)
-        bodyContainer.addView(updGroup)
     }
 
     private fun renderFooter() {

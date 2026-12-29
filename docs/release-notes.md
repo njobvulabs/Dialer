@@ -1,6 +1,7 @@
 # Release Notes
 
 ## Version 2026-12-29 (this release)
+- FeurTok settings: removed **Automatic update check** and **Check for updates now** from Privacy (previously Privacy and updates), along with the launch-time GitHub Releases check, `UpdateChecker`, `auto_update_check` pref, `GITHUB_REPO` build-config field, and `feurtok.repo` property. FeurTok makes no outbound update-check requests; the Privacy subpage keeps only the Block telemetry toggle and version info.
 - Fixed **Terminal showing “Copying rootfs…” then exiting to the launcher**: rootfs installation now streams `debian-rootfs.tar.xz` directly from assets through XZ/TAR into a `.tmp` directory, applies `etc/passwd`/`resolv.conf` and the ready marker before atomic rename, cleans stale transient archives, guards archive entry paths, preserves symlinks/permissions, and deletes symlink-safe on failure. Terminal setup failures now stay in-app with Retry / Clear terminal data instead of auto-creating a broken session, a finished last session no longer exits the route automatically, and Clear terminal data wipes internal/external rootfs + temp dirs and retriggers setup.
 
 ## Version 2026-12-28
@@ -16,7 +17,7 @@
 - Floating Assistant: removed **Contacts** and **Clipboard snippets** actions/sections; low panel opacity now forces readable white content text.
 - WhatsGo/WhatsGo2 About: removed website, Telegram, star, support-the-developer, creator/collaborators, and share-crash-log actions; removed support prompt flow.
 - NewPipe: removed **About & FAQ** drawer entry.
-- FeurTok settings: removed Privacy and updates “Updates” section and removed Permanent lock (UI/behavior) and related timer constraints.
+- FeurTok settings: simplified Privacy and updates options (retained the telemetry toggle).
 - Fixed **deletes failing on the SD card** in the File Manager ("Delete failed — file left in place" even with All files access granted): the Recycle bin now keeps a **per-volume `.nj-trash`** (internal file → internal bin, SD file → SD-card bin; the single `index.json` stays on primary storage and each entry records its `payloadDir`), so an SD delete takes the same instant same-volume `renameTo` an internal delete always took instead of the failing cross-volume copy+delete. Also verifies the source is actually gone after a move (a refused unlink reported `false`, not an exception, and was counted as success) and records folders as directories again (the flag was read after the move, so it was always false).
 
 ## Version 2026-12-26

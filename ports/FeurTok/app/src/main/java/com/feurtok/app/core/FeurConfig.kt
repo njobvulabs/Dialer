@@ -208,7 +208,6 @@ data class ConfigSnapshot(
     val grayscale: Boolean,
     val forcePureDark: Boolean,
     val backgroundPlayback: Boolean,
-    val autoUpdateCheck: Boolean,
     val permanentLock: Boolean,
     val frozenBlockedSurfaces: Set<Surface>,
 ) {
@@ -264,7 +263,6 @@ class FeurConfig(private val store: KeyValueStore) {
             grayscale = store.getBoolean(KEY_GRAYSCALE, false),
             forcePureDark = store.getBoolean(KEY_FORCE_PURE_DARK, true),
             backgroundPlayback = store.getBoolean(KEY_BACKGROUND_PLAYBACK, true),
-            autoUpdateCheck = store.getBoolean(KEY_AUTO_UPDATE_CHECK, true),
             permanentLock = store.getBoolean(KEY_PERMANENT_LOCK, false),
             frozenBlockedSurfaces = frozen,
         )
@@ -336,10 +334,6 @@ class FeurConfig(private val store: KeyValueStore) {
         store.putBoolean(KEY_BACKGROUND_PLAYBACK, enabled)
     }
 
-    fun setAutoUpdateCheck(enabled: Boolean) {
-        store.putBoolean(KEY_AUTO_UPDATE_CHECK, enabled)
-    }
-
     fun enablePermanentLock() {
         store.putBoolean(KEY_PERMANENT_LOCK, true)
         commitSettingsSession()
@@ -383,7 +377,6 @@ class FeurConfig(private val store: KeyValueStore) {
         private const val KEY_GRAYSCALE = "display_grayscale"
         private const val KEY_FORCE_PURE_DARK = "display_pure_dark"
         private const val KEY_BACKGROUND_PLAYBACK = "playback_background"
-        private const val KEY_AUTO_UPDATE_CHECK = "auto_update_check"
         private const val KEY_PERMANENT_LOCK = "permanent_lock"
         private const val KEY_FROZEN_SURFACES = "frozen_blocked_surfaces"
         private const val KEY_SEEN_ONBOARDING = "seen_onboarding"
