@@ -20,7 +20,6 @@ FeurTok is an open-source standalone Android client built in the same minimalist
 - **YouTube-Style FYP & Pagination**: Browse your TikTok For You and Following feeds as clean monochrome thumbnail cards with duration badges, creator info, and titles. Pages stop cleanly after your chosen batch size (`8`, `12`, `16`, or `20` videos) until you explicitly tap **Muat Berikutnya**.
 - **Dedicated Non-Swipe Watch View**: Tapping a card (or opening a shared TikTok link) opens a distraction-free single-video player with scrub bar, speed control, loop toggle, no auto-advance, and a finite **Rekomendasi Selanjutnya** (Up Next) list below (portrait) or beside (landscape) the player.
 - **Individual Runtime Toggles**: Toggle Infinite Scroll protection, Auto-advance, LIVE, Shop/Explore, Ads, Strict FYP block, Up Next list, Comments, and Like/View counts from the monochrome Settings screen.
-- **Permanent Lock**: Freeze your currently blocked surfaces per settings session. You can still tighten restrictions later, but frozen blocks cannot be turned back off without reinstalling.
 - **Unlock Timer**: Set a daily (midnight refill) or weekly (Monday refill) time allowance for chosen blocked surfaces with a draggable monochrome countdown pill (**Pause** / **Skip**).
 - **Custom Navigation Bar & Landing Page**: Choose which bottom tabs (`FYP`, `Following`, `Search`, `Profile`) are visible and set your cold-start landing tab.
 - **Display, Playback & Privacy**: Hardware **Grayscale** mode, AMOLED `#0E0E0E` **Force pure dark**, **Background audio playback**, and TikTok telemetry/analytics blocking.
@@ -38,7 +37,7 @@ FeurTok/
 │       ├── main/java/com/feurtok/app/
 │       │   ├── MainActivity.kt           # Monochrome shell, WebView host, fullscreen player
 │       │   ├── core/
-│       │   │   ├── FeurConfig.kt         # Preferences, pagination config & Permanent Lock
+│       │   │   ├── FeurConfig.kt         # Preferences & pagination config
 │       │   │   ├── UnlockTimerManager.kt # Daily/weekly allowance & countdown logic
 │       │   │   ├── RequestFilter.kt      # Network ad/telemetry blocker & URL router
 │       │   │   └── TikTokScriptBuilder.kt # YouTube-style FYP grid, pagination & Watch view engine

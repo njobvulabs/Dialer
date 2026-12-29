@@ -41,9 +41,6 @@ data class TimerState(
 /**
  * Manages FeurTok's Unlock Timer: a bounded daily or weekly time allowance
  * during which selected blocked surfaces temporarily work again.
- *
- * Under Permanent Lock, the timer stays usable but can only be narrowed
- * (lower allowance, fewer unlocked surfaces, or daily -> weekly), never expanded.
  */
 class UnlockTimerManager(
     private val store: KeyValueStore,
@@ -85,11 +82,8 @@ class UnlockTimerManager(
         return current
     }
 
-    fun setEnabled(enabled: Boolean, permanentLock: Boolean, nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun setEnabled(enabled: Boolean, nowMs: Long = System.currentTimeMillis()): Boolean {
         val current = state(nowMs)
-        if (permanentLock && !current.enabled && enabled) {
-            return false
-        }
         store.putBoolean(KEY_ENABLED, enabled)
         if (!enabled && current.sessionRunning) {
             pauseSession(nowMs)
@@ -102,11 +96,8 @@ class UnlockTimerManager(
         return true
     }
 
-    fun setPeriod(period: RefillPeriod, permanentLock: Boolean, nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun setPeriod(period: RefillPeriod, nowMs: Long = System.currentTimeMillis()): Boolean {
         val current = state(nowMs)
-        if (permanentLock && current.period == RefillPeriod.WEEKLY && period == RefillPeriod.DAILY) {
-            return false
-        }
         store.putString(KEY_PERIOD, period.key)
         store.putLong(KEY_LAST_REFILL_KEY, computeRefillKey(period, nowMs))
         val capped = current.remainingMs.coerceAtMost(current.allowanceMinutes * 60_000L)
@@ -116,14 +107,10 @@ class UnlockTimerManager(
 
     fun setAllowanceMinutes(
         minutes: Int,
-        permanentLock: Boolean,
         nowMs: Long = System.currentTimeMillis(),
     ): Boolean {
         val clamped = minutes.coerceIn(MIN_ALLOWANCE_MINUTES, MAX_ALLOWANCE_MINUTES)
         val current = state(nowMs)
-        if (permanentLock && clamped > current.allowanceMinutes) {
-            return false
-        }
         store.putInt(KEY_ALLOWANCE_MIN, clamped)
         val maxMs = clamped * 60_000L
         val effective = current.effectiveRemainingMs(nowMs)
@@ -138,13 +125,9 @@ class UnlockTimerManager(
     fun toggleSurface(
         surface: Surface,
         include: Boolean,
-        permanentLock: Boolean,
         nowMs: Long = System.currentTimeMillis(),
     ): Boolean {
         val current = state(nowMs)
-        if (permanentLock && include && surface !in current.unlockedSurfaces) {
-            return false
-        }
         val updated = if (include) {
             current.unlockedSurfaces + surface
         } else {

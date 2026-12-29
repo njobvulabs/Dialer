@@ -61,7 +61,6 @@ enum class Surface(
     val title: String,
     val description: String,
     val defaultBlocked: Boolean,
-    val lockable: Boolean = true,
 ) {
     INFINITE_SCROLL(
         key = "infinite_scroll",
@@ -208,8 +207,6 @@ data class ConfigSnapshot(
     val grayscale: Boolean,
     val forcePureDark: Boolean,
     val backgroundPlayback: Boolean,
-    val permanentLock: Boolean,
-    val frozenBlockedSurfaces: Set<Surface>,
 ) {
     fun visibleTabs(): List<NavTab> {
         val visible = NavTab.entries.filter { it !in hiddenTabs }
@@ -224,20 +221,8 @@ data class ConfigSnapshot(
         }
         return preferred
     }
-
-    fun isSurfaceFrozen(surface: Surface): Boolean =
-        permanentLock && surface.lockable && surface in frozenBlockedSurfaces
 }
 
-/**
- * Manages FeurTok user preferences and Permanent Lock semantics.
- *
- * Permanent Lock follows FeurTube's session-snapshot model:
- * - Surfaces frozen in [frozenBlockedSurfaces] cannot be unblocked without reinstalling.
- * - New blocks toggled ON during an open settings session can still be toggled back OFF
- *   until [commitSettingsSession] is called (e.g., when tapping Done).
- * - Privacy/telemetry, layout, batch size, and display preferences stay reversible.
- */
 class FeurConfig(private val store: KeyValueStore) {
 
     fun snapshot(): ConfigSnapshot {
@@ -245,8 +230,6 @@ class FeurConfig(private val store: KeyValueStore) {
         val hidden = NavTab.entries.filter { isTabHidden(it) }.toSet()
         val landing = NavTab.fromKey(store.getString(KEY_LANDING_TAB, NavTab.FYP.key) ?: "")
             ?: NavTab.FYP
-        val frozenKeys = store.getStringSet(KEY_FROZEN_SURFACES, emptySet())
-        val frozen = frozenKeys.mapNotNull { Surface.fromKey(it) }.toSet()
         val batchSize = store.getInt(KEY_PAGE_BATCH_SIZE, DEFAULT_PAGE_BATCH_SIZE)
             .coerceIn(MIN_PAGE_BATCH_SIZE, MAX_PAGE_BATCH_SIZE)
 
@@ -263,24 +246,14 @@ class FeurConfig(private val store: KeyValueStore) {
             grayscale = store.getBoolean(KEY_GRAYSCALE, false),
             forcePureDark = store.getBoolean(KEY_FORCE_PURE_DARK, true),
             backgroundPlayback = store.getBoolean(KEY_BACKGROUND_PLAYBACK, true),
-            permanentLock = store.getBoolean(KEY_PERMANENT_LOCK, false),
-            frozenBlockedSurfaces = frozen,
         )
     }
 
     fun isBlocked(surface: Surface): Boolean =
         store.getBoolean(surfacePrefKey(surface), surface.defaultBlocked)
 
-    /**
-     * Updates a surface block toggle. Returns false if blocked by Permanent Lock.
-     */
-    fun setBlocked(surface: Surface, blocked: Boolean): Boolean {
-        val snap = snapshot()
-        if (!blocked && snap.isSurfaceFrozen(surface)) {
-            return false
-        }
+    fun setBlocked(surface: Surface, blocked: Boolean) {
         store.putBoolean(surfacePrefKey(surface), blocked)
-        return true
     }
 
     fun setFeedLayout(layout: FeedLayout) {
@@ -334,25 +307,6 @@ class FeurConfig(private val store: KeyValueStore) {
         store.putBoolean(KEY_BACKGROUND_PLAYBACK, enabled)
     }
 
-    fun enablePermanentLock() {
-        store.putBoolean(KEY_PERMANENT_LOCK, true)
-        commitSettingsSession()
-    }
-
-    /**
-     * Captures all currently blocked lockable surfaces into the permanent frozen set
-     * when Permanent Lock is active.
-     */
-    fun commitSettingsSession() {
-        if (!store.getBoolean(KEY_PERMANENT_LOCK, false)) return
-        val existingFrozen = store.getStringSet(KEY_FROZEN_SURFACES, emptySet())
-        val currentlyBlocked = Surface.entries
-            .filter { it.lockable && isBlocked(it) }
-            .map { it.key }
-            .toSet()
-        store.putStringSet(KEY_FROZEN_SURFACES, existingFrozen + currentlyBlocked)
-    }
-
     fun hasSeenOnboarding(): Boolean = store.getBoolean(KEY_SEEN_ONBOARDING, false)
 
     fun markOnboardingSeen() {
@@ -377,8 +331,6 @@ class FeurConfig(private val store: KeyValueStore) {
         private const val KEY_GRAYSCALE = "display_grayscale"
         private const val KEY_FORCE_PURE_DARK = "display_pure_dark"
         private const val KEY_BACKGROUND_PLAYBACK = "playback_background"
-        private const val KEY_PERMANENT_LOCK = "permanent_lock"
-        private const val KEY_FROZEN_SURFACES = "frozen_blocked_surfaces"
         private const val KEY_SEEN_ONBOARDING = "seen_onboarding"
     }
 }

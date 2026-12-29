@@ -1,6 +1,7 @@
 # Release Notes
 
 ## Version 2026-12-29 (this release)
+- FeurTok settings: removed **Permanent lock** from the Settings footer and removed its frozen-surface and Unlock Timer restrictions from `FeurConfig`/`UnlockTimerManager`; all surface blocks and Unlock Timer options are reversible.
 - FeurTok settings: removed **Automatic update check** and **Check for updates now** from Privacy (previously Privacy and updates), along with the launch-time GitHub Releases check, `UpdateChecker`, `auto_update_check` pref, `GITHUB_REPO` build-config field, and `feurtok.repo` property. FeurTok makes no outbound update-check requests; the Privacy subpage keeps only the Block telemetry toggle and version info.
 - Fixed **Terminal showing “Copying rootfs…” then exiting to the launcher**: rootfs installation now streams `debian-rootfs.tar.xz` directly from assets through XZ/TAR into a `.tmp` directory, applies `etc/passwd`/`resolv.conf` and the ready marker before atomic rename, cleans stale transient archives, guards archive entry paths, preserves symlinks/permissions, and deletes symlink-safe on failure. Terminal setup failures now stay in-app with Retry / Clear terminal data instead of auto-creating a broken session, a finished last session no longer exits the route automatically, and Clear terminal data wipes internal/external rootfs + temp dirs and retriggers setup.
 

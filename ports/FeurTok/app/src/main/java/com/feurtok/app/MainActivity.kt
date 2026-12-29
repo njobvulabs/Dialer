@@ -1147,7 +1147,7 @@ class MainActivity : AppCompatActivity() {
         MonochromeTokens.showMonochromeCard(
             context = this,
             title = "Welcome to FeurTok",
-            body = "Your TikTok FYP is transformed into a YouTube-style thumbnail grid with explicit pagination - zero infinite scrolling, zero auto-advance, and an intentional Watch view with Up Next recommendations.\n\nTap Settings in the top bar (or long-press the first bottom tab) to adjust batch size, layout, Unlock timer, or Permanent lock.",
+            body = "Your TikTok FYP is transformed into a YouTube-style thumbnail grid with explicit pagination - zero infinite scrolling, zero auto-advance, and an intentional Watch view with Up Next recommendations.\n\nTap Settings in the top bar (or long-press the first bottom tab) to adjust batch size, layout, or Unlock timer.",
             primaryLabel = "Start browsing",
             secondaryLabel = "Open settings",
             onPrimary = {},

@@ -23,7 +23,7 @@ import com.feurtok.app.core.VideoLinkBehavior
 /**
  * Full-screen Material 3 Expressive monochrome settings dialog for FeurTok.
  * Mirrors FeurTube's overview + subpage navigation, adds YouTube-style FYP &
- * Pagination controls, live nav-bar preview, Unlock Timer, and Permanent Lock.
+ * Pagination controls, live nav-bar preview, and Unlock Timer.
  */
 class SettingsDialog(
     private val context: Context,
@@ -122,7 +122,6 @@ class SettingsDialog(
 
     private fun closeAndApplyIfDirty() {
         if (dirty) {
-            config.commitSettingsSession()
             dialog.dismiss()
             onApplyChanges()
         } else {
@@ -181,22 +180,6 @@ class SettingsDialog(
     private fun renderOverview() {
         val snap = config.snapshot()
         val timer = timerManager.state()
-
-        if (snap.permanentLock) {
-            bodyContainer.addView(
-                MonochromeTokens.makeBody(
-                    context,
-                    "Permanent lock is active. Frozen blocks cannot be turned off without reinstalling.",
-                ).apply {
-                    setPadding(
-                        MonochromeTokens.dp(context, 4f),
-                        0,
-                        MonochromeTokens.dp(context, 4f),
-                        MonochromeTokens.dp(context, 8f),
-                    )
-                }
-            )
-        }
 
         bodyContainer.addView(MonochromeTokens.makeSectionLabel(context, "Intentional FYP"))
         val fypGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -349,23 +332,16 @@ class SettingsDialog(
         val group = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
         for (surface in Surface.entries) {
-            val frozen = snap.isSurfaceFrozen(surface)
-            val description = if (frozen) {
-                "${surface.description} (frozen by Permanent lock)"
-            } else {
-                surface.description
-            }
             group.addView(
                 MonochromeTokens.makeSwitchRow(
                     context = context,
                     title = surface.title,
-                    summary = description,
+                    summary = surface.description,
                     initialChecked = surface in snap.blockedSurfaces,
-                    enabled = !frozen,
                 ) { checked ->
-                    val ok = config.setBlocked(surface, checked)
-                    if (ok) dirty = true
-                    ok
+                    config.setBlocked(surface, checked)
+                    dirty = true
+                    true
                 }
             )
         }
@@ -380,16 +356,14 @@ class SettingsDialog(
 
         bodyContainer.addView(MonochromeTokens.makeSectionLabel(context, "Allowance"))
         val enableGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val canToggleEnable = !(snap.permanentLock && !timer.enabled)
         enableGroup.addView(
             MonochromeTokens.makeSwitchRow(
                 context = context,
                 title = "Enable unlock timer",
                 summary = "Temporarily allow chosen blocked surfaces within a bounded allowance",
                 initialChecked = timer.enabled,
-                enabled = canToggleEnable,
             ) { checked ->
-                val ok = timerManager.setEnabled(checked, snap.permanentLock, now)
+                val ok = timerManager.setEnabled(checked, now)
                 if (ok) {
                     dirty = true
                     render()
@@ -475,16 +449,14 @@ class SettingsDialog(
         bodyContainer.addView(MonochromeTokens.makeSectionLabel(context, "Refill schedule"))
         val periodGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         for (period in RefillPeriod.entries) {
-            val disabledByLock = snap.permanentLock && timer.period == RefillPeriod.WEEKLY && period == RefillPeriod.DAILY
             periodGroup.addView(
                 MonochromeTokens.makeRadioRow(
                     context = context,
                     title = period.label,
                     summary = period.description,
                     selected = timer.period == period,
-                    enabled = !disabledByLock,
                 ) {
-                    if (timerManager.setPeriod(period, snap.permanentLock, System.currentTimeMillis())) {
+                    if (timerManager.setPeriod(period, System.currentTimeMillis())) {
                         dirty = true
                         render()
                     }
@@ -498,16 +470,14 @@ class SettingsDialog(
         val durGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         for (minutes in UnlockTimerManager.PRESET_MINUTES) {
             val label = if (minutes >= 60) "${minutes / 60}h" else "${minutes}m"
-            val disabledByLock = snap.permanentLock && minutes > timer.allowanceMinutes
             durGroup.addView(
                 MonochromeTokens.makeRadioRow(
                     context = context,
                     title = label,
-                    summary = if (disabledByLock) "Locked (can only shorten under Permanent lock)" else "",
+                    summary = "",
                     selected = timer.allowanceMinutes == minutes,
-                    enabled = !disabledByLock,
                 ) {
-                    if (timerManager.setAllowanceMinutes(minutes, snap.permanentLock, System.currentTimeMillis())) {
+                    if (timerManager.setAllowanceMinutes(minutes, System.currentTimeMillis())) {
                         dirty = true
                         render()
                     }
@@ -522,17 +492,15 @@ class SettingsDialog(
         for (surface in Surface.entries) {
             val isCurrentlyBlocked = surface in snap.blockedSurfaces
             val inTimer = surface in timer.unlockedSurfaces
-            val disabledByLock = snap.permanentLock && !inTimer
-            val enabled = isCurrentlyBlocked && !disabledByLock
             surfGroup.addView(
                 MonochromeTokens.makeSwitchRow(
                     context = context,
                     title = surface.title,
                     summary = if (!isCurrentlyBlocked) "Not blocked" else surface.description,
                     initialChecked = inTimer,
-                    enabled = enabled,
+                    enabled = isCurrentlyBlocked,
                 ) { checked ->
-                    val ok = timerManager.toggleSurface(surface, checked, snap.permanentLock, System.currentTimeMillis())
+                    val ok = timerManager.toggleSurface(surface, checked, System.currentTimeMillis())
                     if (ok) dirty = true
                     ok
                 }
@@ -689,7 +657,7 @@ class SettingsDialog(
             MonochromeTokens.makeSwitchRow(
                 context = context,
                 title = "Block telemetry",
-                summary = "Cancel TikTok analytics and tracking log uploads (stays reversible under Permanent lock)",
+                summary = "Cancel TikTok analytics and tracking log uploads",
                 initialChecked = snap.blockTelemetry,
             ) { checked ->
                 config.setBlockTelemetry(checked)
@@ -702,36 +670,6 @@ class SettingsDialog(
     }
 
     private fun renderFooter() {
-        val snap = config.snapshot()
-        val gap = MonochromeTokens.dp(context, 8f)
-
-        if (!snap.permanentLock) {
-            val lockBtn = MonochromeTokens.makePillButton(
-                context,
-                "Permanent lock",
-                MonochromeTokens.ButtonStyle.TONAL,
-            ) {
-                MonochromeTokens.showMonochromeCard(
-                    context = context,
-                    title = "Enable permanent lock?",
-                    body = "Your currently blocked surfaces will be frozen for this installation. You can still turn additional blocks on later, but frozen blocks cannot be turned off without reinstalling FeurTok.",
-                    primaryLabel = "Enable lock",
-                    secondaryLabel = "Cancel",
-                    onPrimary = {
-                        config.enablePermanentLock()
-                        dirty = true
-                        render()
-                    },
-                )
-            }
-            footerContainer.addView(
-                lockBtn,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = gap
-                },
-            )
-        }
-
         val doneBtn = MonochromeTokens.makePillButton(
             context,
             "Done",
