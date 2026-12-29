@@ -13,6 +13,8 @@
 - Floating Assistant: removed **Contacts** and **Clipboard snippets** actions/sections; low panel opacity now forces readable white content text.
 - WhatsGo/WhatsGo2 About: removed website, Telegram, star, support-the-developer, creator/collaborators, and share-crash-log actions; removed support prompt flow.
 - NewPipe: removed **About & FAQ** drawer entry.
+- FeurTok settings: removed Privacy and updates “Updates” section and removed Permanent lock (UI/behavior) and related timer constraints.
+- Fixed **deletes failing on the SD card** in the File Manager ("Delete failed — file left in place" even with All files access granted): the Recycle bin now keeps a **per-volume `.nj-trash`** (internal file → internal bin, SD file → SD-card bin; the single `index.json` stays on primary storage and each entry records its `payloadDir`), so an SD delete takes the same instant same-volume `renameTo` an internal delete always took instead of the failing cross-volume copy+delete. Also verifies the source is actually gone after a move (a refused unlink reported `false`, not an exception, and was counted as success) and records folders as directories again (the flag was read after the move, so it was always false).
 
 ## Version 2026-12-26
 - Removed the GeckoView WhatsApp / WhatsApp 2 web apps permanently (`GeckoWebActivity`, `GeckoWebActivity2`, `:whatsapp`, `:whatsapp2`, `KeepAliveWhatsapp1Service`, `KeepAliveWhatsapp2Service`, `ic_brand_whatsapp.xml`, WhatsApp catalog/artwork entries, WhatsApp-specific WebView bridges/diagnostics, and stale persisted WhatsApp IDs). Native ports `WhatsGo` and `WhatsGo2` and general browser URL loading remain intact.

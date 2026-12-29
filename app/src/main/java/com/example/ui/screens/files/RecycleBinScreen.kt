@@ -276,7 +276,7 @@ fun RecycleBinScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
-                        val n = withContext(Dispatchers.IO) { RecycleBin.emptyBin() }
+                        val n = withContext(Dispatchers.IO) { RecycleBin.emptyBin(context) }
                         confirmEmpty = false
                         afterMutation()
                         Toast.makeText(

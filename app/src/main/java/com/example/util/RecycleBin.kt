@@ -14,24 +14,39 @@ import java.util.UUID
  * One mis-tap on the wrong row destroyed the file permanently — the confirm dialog
  * said "This action cannot be undone", which is an admission, not a design.
  *
- * Layout, under the internal-storage root:
+ * Layout, one `.nj-trash` per storage volume:
  * ```
- *   .nj-trash/index.json          the entry list
- *   .nj-trash/b_<millis>/<id>/<original name>
+ *   <volume>/.nj-trash/index.json          the entry list (always on primary)
+ *   <volume>/.nj-trash/b_<millis>/<id>/<original name>
  * ```
- * The bin is deliberately a **single internal bin** even now that the File Manager
- * browses an external SD card: trashing a file that lives on internal storage is a
- * same-volume rename, while an SD file is a cross-volume copy+delete (the fallback
- * path below), so no per-volume `.nj-trash` is kept on the card.
+ * The index lives on internal storage only; each entry records the absolute
+ * `payloadDir` its files were moved into, which is on **the same volume as the
+ * deleted file** (internal file -> internal bin, SD-card file -> SD-card bin).
+ *
+ * Why per-volume (2026-12-29): trashing an SD file used to copy it across to the
+ * internal bin and then unlink the source. That cross-volume copy is the one
+ * SD-specific step in the whole delete path, and it is what failed on device —
+ * the copy threw (most plausibly ENOSPC: a 50 GB bin quota inside a 32 GB phone,
+ * or an unreadable child while walking a folder), the whole item was counted as
+ * failed, and the File Manager toasted "Delete failed — file left in place".
+ * Internal deletes never hit it because they take the same-volume `renameTo`.
+ * A same-volume bin makes an SD delete take that exact proven path too: a rename
+ * reads nothing and needs no free space, so trashing a 2 GB video folder is
+ * instant instead of reading 2 GB across volumes.
  *
  * Each entry gets its **own** directory rather than sharing one bucket, because the
  * quota eviction deletes the oldest *entry*, and a shared bucket would take its
  * neighbours with it.
-
+ *
  * Three rules that matter on this device:
- *  - **Rename first.** Same-volume trashing is a rename; the copy+delete path is only
- *    a fallback (and is what an SD-card delete takes). Trashing a 2 GB video folder
- *    must not read 2 GB when a rename would do.
+ *  - **Rename first, and never cross volumes while trashing.** The bin sits on the
+ *    source's own volume so a rename always applies; copy+delete survives only as
+ *    a fallback for exotic filesystems where the rename refuses.
+ *  - **The source must actually be gone.** `File.delete()`/`deleteRecursively()`
+ *    return `false` instead of throwing when a volume refuses the unlink, and the
+ *    copy had already succeeded — counting that as success showed "Moved to
+ *    Recycle bin" over a file that was still there. A leftover file now rolls the
+ *    copy back and reports failure honestly.
  *  - **Quota-enforced.** An unbounded bin on a 32 GB phone is just a slower disk
  *    full, so after each delete the oldest entries are evicted until the bin fits.
  *  - **Atomic index.** Written temp-then-rename. A half-written index would orphan
@@ -48,7 +63,13 @@ object RecycleBin {
     /** 50 GB by default. */
     const val DEFAULT_QUOTA_MB = 51200L
 
-    /** One trashed item. [sizeBytes] is -1 when a directory walk hit its cap. */
+    /**
+     * One trashed item. [sizeBytes] is -1 when a directory walk hit its cap.
+     *
+     * [payloadDir] is the absolute path of this entry's holder directory on the
+     * source's own volume (empty only for legacy rows written before 2026-12-29,
+     * which always lived in the primary bin).
+     */
     data class Entry(
         val id: String,
         val name: String,
@@ -56,7 +77,8 @@ object RecycleBin {
         val sizeBytes: Long,
         val deletedAt: Long,
         val bucket: String,
-        val originPath: String
+        val originPath: String,
+        val payloadDir: String = ""
     ) {
         val partialSize: Boolean get() = sizeBytes < 0
         val displaySize: Long get() = if (sizeBytes < 0) 0L else sizeBytes
@@ -70,6 +92,24 @@ object RecycleBin {
     )
 
     fun binRoot(): File = File(Environment.getExternalStorageDirectory(), BIN_DIR)
+
+    /**
+     * The bin that lives on **the same volume as [src]**, so trashing is a rename
+     * and never a cross-volume copy (see the class doc). [roots] is the storage
+     * root list resolved once per batch — enumerating volumes per file would be
+     * wasted work in a multi-select delete.
+     */
+    private fun binRootFor(src: File, roots: List<StorageRoot>): File {
+        val primary = binRoot()
+        val p = src.absolutePath
+        val prim = primary.parentFile?.absolutePath?.trimEnd('/') ?: return primary
+        if (p == prim || p.startsWith("$prim/")) return primary
+        val match = roots.firstOrNull { r ->
+            val rp = r.root.absolutePath.trimEnd('/')
+            rp != prim && (p == rp || p.startsWith("$rp/"))
+        } ?: return primary
+        return File(match.root, BIN_DIR)
+    }
 
     private fun indexFile() = File(binRoot(), INDEX)
 
@@ -113,7 +153,8 @@ object RecycleBin {
                     sizeBytes = o.optLong("sizeBytes"),
                     deletedAt = o.optLong("deletedAt"),
                     bucket = bucket,
-                    originPath = o.optString("originPath")
+                    originPath = o.optString("originPath"),
+                    payloadDir = o.optString("payloadDir")
                 )
             }.toMutableList()
         }.getOrDefault(mutableListOf())
@@ -132,6 +173,7 @@ object RecycleBin {
                     .put("deletedAt", it.deletedAt)
                     .put("bucket", it.bucket)
                     .put("originPath", it.originPath)
+                    .put("payloadDir", it.payloadDir)
             )
         }
         runCatching {
@@ -167,8 +209,15 @@ object RecycleBin {
         }
 
     /** Where an entry's payload currently lives inside the bin. */
-    fun payloadFile(entry: Entry) =
-        File(File(File(binRoot(), entry.bucket), entry.id), entry.name)
+    fun payloadFile(entry: Entry) = File(holderDir(entry), entry.name)
+
+    /**
+     * The entry's holder directory: its recorded [Entry.payloadDir], or the
+     * legacy primary-bin layout for rows written before per-volume bins.
+     */
+    private fun holderDir(entry: Entry): File =
+        if (entry.payloadDir.isNotBlank()) File(entry.payloadDir)
+        else File(File(binRoot(), entry.bucket), entry.id)
 
     // -------------------------------------------------------------- trashing
 
@@ -197,30 +246,40 @@ object RecycleBin {
         var failed = 0
         val evicted = mutableListOf<String>()
         val created = mutableListOf<Entry>()
+        // One volume enumeration for the whole batch, plus every bin this batch
+        // touched so their empty bucket dirs can be pruned at the end.
+        val roots = runCatching { StorageHelper.getStorageRoots(context) }.getOrDefault(emptyList())
+        val touchedBins = linkedSetOf(binRoot())
 
         files.forEach { src ->
+            val srcIsDir = src.isDirectory
             if (!src.exists()) {
                 failed++
                 return@forEach
             }
-            // Never let the bin trash itself — that would delete the index out
-            // from under the entries we are about to write.
-            if (src.canonicalPathSafe() == binRoot().canonicalPathSafe()) {
+            // Never let the bin trash itself — that would delete the index (or an
+            // SD payload) out from under the entries we are about to write.
+            val bin = binRootFor(src, roots)
+            touchedBins.add(bin)
+            val srcCanon = src.canonicalPathSafe()
+            if (srcCanon.isUnder(bin) || srcCanon.isUnder(binRoot())) {
                 failed++
                 return@forEach
             }
             val id = "${UUID.randomUUID()}"
-            val holder = File(File(binRoot(), bucket), id)
+            val holder = File(File(bin, bucket), id)
             val target = File(holder, src.name)
             val moved = try {
                 if (!holder.mkdirs()) {
                     failed++
                     return@forEach
                 }
-                // Same volume: a rename is instant. The copy path is the fallback
-                // for cross-volume or exotic filesystems.
+                // Same volume: a rename is instant and needs no free space. The
+                // bin sits on the source's volume, so an SD delete takes exactly
+                // the path an internal delete has always taken. Copy+delete is
+                // only for exotic filesystems where the rename refuses.
                 if (!src.renameTo(target)) {
-                    if (src.isDirectory) {
+                    if (srcIsDir) {
                         src.copyRecursively(target, overwrite = false)
                         src.deleteRecursively()
                     } else {
@@ -237,14 +296,29 @@ object RecycleBin {
                 failed++
                 return@forEach
             }
+            // delete()/deleteRecursively() report a refused unlink with `false`
+            // instead of throwing, and by then the copy has already succeeded —
+            // without this check a file that stayed put was still counted as
+            // trashed, and the user saw "Moved to Recycle bin" over a file that
+            // was still there. Roll the copy back and report failure honestly.
+            if (src.exists() && !srcIsDir) {
+                runCatching { holder.deleteRecursively() }
+                failed++
+                return@forEach
+            }
+            // A directory whose recursive delete left children behind keeps the
+            // (complete) bin copy: it is now the only whole copy, so rolling it
+            // back would lose the children that were already unlinked. The row
+            // stays restorable from the bin.
             val entry = Entry(
                 id = id,
                 name = src.name,
-                isDirectory = src.isDirectory,
+                isDirectory = srcIsDir,
                 sizeBytes = measureSize(target),
                 deletedAt = now,
                 bucket = bucket,
-                originPath = src.absolutePath
+                originPath = src.absolutePath,
+                payloadDir = holder.absolutePath
             )
             index.add(entry)
             created.add(entry)
@@ -273,7 +347,7 @@ object RecycleBin {
         }
 
         writeIndex(index)
-        pruneEmptyBucketDirs()
+        touchedBins.forEach { pruneEmptyBucketDirs(it) }
         return TrashResult(trashed, failed, evicted) to created
     }
 
@@ -317,7 +391,7 @@ object RecycleBin {
         }.getOrDefault(false)
         if (ok) {
             writeIndex(readIndex().filterNot { it.id == entry.id })
-            pruneEmptyBucketDirs()
+            pruneBucket(payload.parentFile ?: return ok)
         }
         return ok
     }
@@ -331,30 +405,50 @@ object RecycleBin {
 
     /** Permanently remove one entry (the bin's own "delete forever" row). */
     fun deleteForever(entry: Entry): Boolean = synchronized(indexLock) {
+        val holder = holderDir(entry)
         val removed = removePayload(entry)
         writeIndex(readIndex().filterNot { it.id == entry.id })
-        pruneEmptyBucketDirs()
+        pruneBucket(holder)
         removed
     }
 
-    /** Empty the whole bin. Returns how many entries were dropped. */
-    fun emptyBin(): Int = synchronized(indexLock) {
+    /**
+     * Empty the whole bin — every volume's `.nj-trash`, since payloads now live
+     * on their source's volume. Returns how many entries were dropped.
+     */
+    fun emptyBin(context: Context): Int = synchronized(indexLock) {
         val index = readIndex()
         index.forEach { removePayload(it) }
         writeIndex(emptyList())
-        runCatching { binRoot().listFiles()?.forEach { it.deleteRecursively() } }
+        val bins = linkedSetOf(binRoot())
+        runCatching {
+            StorageHelper.getStorageRoots(context).forEach { bins.add(File(it.root, BIN_DIR)) }
+        }
+        bins.forEach { b -> runCatching { b.deleteRecursively() } }
         index.size
     }
 
     private fun removePayload(entry: Entry): Boolean {
-        val holder = File(File(binRoot(), entry.bucket), entry.id)
+        val holder = holderDir(entry)
         return runCatching { if (holder.exists()) holder.deleteRecursively() else true }
             .getOrDefault(false)
     }
 
-    private fun pruneEmptyBucketDirs() {
+    /** Drop the entry's bucket dir once its holder is gone (keeps bins tidy). */
+    private fun pruneBucket(holder: File) {
         runCatching {
-            binRoot().listFiles()?.forEach { f ->
+            val bucket = holder.parentFile ?: return
+            if (bucket.isDirectory && bucket.name.startsWith("b_") &&
+                (bucket.listFiles()?.isEmpty() ?: true)
+            ) {
+                bucket.delete()
+            }
+        }
+    }
+
+    private fun pruneEmptyBucketDirs(root: File) {
+        runCatching {
+            root.listFiles()?.forEach { f ->
                 if (f.isDirectory && f.name.startsWith("b_") &&
                     (f.listFiles()?.isEmpty() ?: true)
                 ) {
@@ -407,4 +501,10 @@ object RecycleBin {
     }
 
     private fun File.canonicalPathSafe(): String = runCatching { canonicalPath }.getOrDefault(absolutePath)
+
+    /** Path-boundary test: [this] is [parent] itself or lives beneath it. */
+    private fun String.isUnder(parent: File): Boolean {
+        val p = parent.canonicalPathSafe().trimEnd('/')
+        return this == p || this.startsWith("$p/")
+    }
 }
