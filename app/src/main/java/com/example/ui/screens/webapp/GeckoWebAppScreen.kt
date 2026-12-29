@@ -84,11 +84,28 @@ import java.io.File
  */
 object GeckoWebAppHolder {
     private val sessions = java.util.concurrent.ConcurrentHashMap<String, GeckoSession>()
+    private val sessionSpecs = mutableMapOf<String, Pair<String, Boolean>>()
 
     fun sessionFor(appId: String, context: Context, url: String, desktop: Boolean): GeckoSession {
-        sessions[appId]?.let { return it }
+        val profileDir = CustomWebApps.profileDirFor(appId)
+        val normalizedUrl = profileDir?.let { CustomWebApps.normalizeUrl(url) } ?: url
+        sessions[appId]?.let { existing ->
+            if (sessionSpecs[appId]?.first == normalizedUrl && sessionSpecs[appId]?.second == desktop) {
+                return existing
+            }
+            runCatching { existing.close() }
+            sessions.remove(appId)
+            sessionSpecs.remove(appId)
+        }
         synchronized(this) {
-            sessions[appId]?.let { return it }
+            sessions[appId]?.let { existing ->
+                if (sessionSpecs[appId]?.first == normalizedUrl && sessionSpecs[appId]?.second == desktop) {
+                    return existing
+                }
+                runCatching { existing.close() }
+                sessions.remove(appId)
+                sessionSpecs.remove(appId)
+            }
             val session = GeckoSession(
                 GeckoSessionSettings.Builder()
                     .usePrivateMode(false)
@@ -100,16 +117,17 @@ object GeckoWebAppHolder {
                     )
                     .build()
             )
-            val profileDir = CustomWebApps.profileDirFor(appId)
             session.open(WebAppEngine.get(context.applicationContext, profileDir))
-            session.loadUri(profileDir?.let { CustomWebApps.normalizeUrl(url) } ?: url)
+            session.loadUri(normalizedUrl)
             sessions[appId] = session
+            sessionSpecs[appId] = Pair(normalizedUrl, desktop)
             return session
         }
     }
 
     fun release(appId: String) {
         val session = sessions.remove(appId) ?: return
+        sessionSpecs.remove(appId)
         runCatching { session.close() }
     }
 
