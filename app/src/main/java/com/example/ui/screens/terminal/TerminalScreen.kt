@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import java.io.File
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -76,6 +77,7 @@ fun TerminalScreen(onBack: () -> Unit) {
     var isInstalling by remember { mutableStateOf(false) }
     var installProgress by remember { mutableStateOf(0f) }
     var installStatus by remember { mutableStateOf("") }
+    var setupRetry by remember { mutableStateOf(0) }
     var textSize by remember { mutableStateOf(TerminalManager.getTerminalFontSize(context)) }
     var scaleFactor by remember { mutableStateOf(TerminalManager.getTerminalScale(context)) }
     var resetZoom by remember { mutableStateOf(false) }
@@ -136,13 +138,13 @@ fun TerminalScreen(onBack: () -> Unit) {
         view.setTextSize((textSize * scaleFactor).coerceIn(9f, 32f).toInt())
     }
 
-    fun closeTab(id: Int) {
+    fun closeTab(id: Int, exitWhenEmpty: Boolean = true) {
         val idx = tabs.indexOfFirst { it.id == id }
         if (idx < 0) return
         val removed = tabs.removeAt(idx)
         removed.session.finishIfRunning()
         if (tabs.isEmpty()) {
-            onBack()
+            if (exitWhenEmpty) onBack() else activeTabId = -1
             return
         }
         if (activeTabId == id) {
@@ -156,15 +158,41 @@ fun TerminalScreen(onBack: () -> Unit) {
     fun handleSessionFinished(finished: TerminalSession) {
         if (closing.get()) return
         val tab = tabs.firstOrNull { it.session === finished } ?: return
-        closeTab(tab.id)
+        if (tabs.size <= 1) {
+            val code = finished.exitStatus
+            installStatus = if (code == 0) {
+                "Terminal session ended."
+            } else {
+                "Terminal session exited (code $code)."
+            }
+        }
+        closeTab(tab.id, exitWhenEmpty = false)
     }
 
-    fun createSession(): TerminalSession {
-        val termManager = TerminalManager
-        val prootPath = termManager.prootPath(context)
-        val prootArgs = termManager.buildProotArgs(context)
-        val args = arrayListOf(prootPath).apply { addAll(prootArgs.split(" ")) }.toTypedArray()
-        val env = termManager.buildEnv(context)
+    fun createSession(): TerminalSession? {
+        val prootPath = TerminalManager.prootPath(context)
+        val prootLoader = TerminalManager.loaderPath(context)
+        val prootFile = File(prootPath)
+        val loaderFile = File(prootLoader)
+        val rootfs = TerminalManager.rootfsDir(context)
+        when {
+            !prootFile.exists() || !prootFile.canExecute() -> {
+                installStatus = "Missing proot binary: $prootPath"
+                return null
+            }
+            !loaderFile.exists() -> {
+                installStatus = "Missing proot loader: $prootLoader"
+                return null
+            }
+            !File(rootfs, "bin/bash").exists() -> {
+                installStatus = "Terminal system is incomplete. Use Clear terminal data and retry."
+                return null
+            }
+        }
+
+        val prootArgs = TerminalManager.buildProotArgs(context)
+        val args = arrayListOf(prootPath).apply { addAll(prootArgs.split(" ").filter { it.isNotBlank() }) }.toTypedArray()
+        val env = TerminalManager.buildEnv(context)
 
         return TerminalSession(
             prootPath,
@@ -219,10 +247,10 @@ fun TerminalScreen(onBack: () -> Unit) {
     }
 
     fun addNewTab() {
+        val newSession = createSession() ?: return
         val id = nextTabId
         nextTabId += 1
         val title = if (id == 0) "Terminal" else "Terminal ${id + 1}"
-        val newSession = createSession()
         tabs.add(TermTab(id, newSession, title))
         activeTabId = id
         terminalViewRef.view?.attachSession(newSession)
@@ -236,20 +264,22 @@ fun TerminalScreen(onBack: () -> Unit) {
         applyTextSize()
     }
 
-    LaunchedEffect(key) {
+    LaunchedEffect(key, setupRetry) {
         val termManager = TerminalManager
         if (!termManager.isInstalled(context)) {
             isInstalling = true
+            installProgress = 0f
+            installStatus = "Preparing terminal..."
             val success = termManager.ensureInstalled(
                 context,
                 onStatus = { status -> mainHandler.post { installStatus = status } },
                 onProgress = { progress -> mainHandler.post { installProgress = progress } }
             )
+            isInstalling = false
             if (success) {
-                isInstalling = false
                 if (tabs.isEmpty()) addNewTab()
-            } else {
-                installStatus = "Installation failed"
+            } else if (installStatus.isBlank() || installStatus == "Preparing terminal...") {
+                installStatus = "Terminal setup failed. Use Clear terminal data and retry."
             }
         } else {
             if (tabs.isEmpty()) addNewTab()
@@ -457,6 +487,28 @@ fun TerminalScreen(onBack: () -> Unit) {
                         Text(text = "${installProgress.toInt()}%", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+            } else if (tabs.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = installStatus.ifBlank { "Terminal is not running." },
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                        TextButton(onClick = {
+                            installStatus = ""
+                            setupRetry += 1
+                        }) { Text("Retry") }
+                        TextButton(onClick = { showClearTerminalDataDialog = true }) { Text("Clear terminal data") }
+                    }
+                }
             } else {
                 AndroidView(
                     factory = { ctx ->
@@ -575,7 +627,12 @@ fun TerminalScreen(onBack: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { clearTerminalData(context); showClearTerminalDataDialog = false }) { Text("Yes") }
+                TextButton(onClick = {
+                    clearTerminalData(context)
+                    installStatus = ""
+                    setupRetry += 1
+                    showClearTerminalDataDialog = false
+                }) { Text("Yes") }
             }
         )
     }
@@ -859,14 +916,20 @@ private fun clearTerminalData(context: Context) {
         .putFloat("terminal_scale", 1.0f)
         .putBoolean("terminal_extra_keys", true)
         .apply()
+    val previousRootfsDir = TerminalManager.rootfsDir(context)
     TerminalManager.setRootfsStorageType(context, "internal")
-    val rootfsDir = TerminalManager.rootfsDir(context)
-    val markerFile = File(rootfsDir, ".nj_rootfs_ready")
-    if (markerFile.exists()) {
-        markerFile.delete()
+    val internalRootfsDir = TerminalManager.rootfsDir(context)
+    TerminalManager.deleteRecursively(previousRootfsDir)
+    if (internalRootfsDir != previousRootfsDir) {
+        TerminalManager.deleteRecursively(internalRootfsDir)
     }
-    val rootfsDirOld = File(rootfsDir.parent, "debian-rootfs")
-    if (rootfsDirOld.exists() && rootfsDirOld != rootfsDir) {
+    TerminalManager.deleteRecursively(File(context.filesDir, "debian-rootfs.tmp"))
+    val sdCard = Environment.getExternalStorageDirectory()
+    if (sdCard != null && sdCard.exists()) {
+        TerminalManager.deleteRecursively(File(sdCard, "debian-rootfs.tmp"))
+    }
+    val rootfsDirOld = File(internalRootfsDir.parent, "debian-rootfs")
+    if (rootfsDirOld.exists() && rootfsDirOld != internalRootfsDir && rootfsDirOld != previousRootfsDir) {
         TerminalManager.deleteRecursively(rootfsDirOld)
     }
 }

@@ -11,7 +11,6 @@ import org.tukaani.xz.XZInputStream
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.FileWriter
 
@@ -122,129 +121,67 @@ object TerminalManager {
             return@withContext true
         }
 
-        val archiveFile = File(context.filesDir, ARCHIVE_FILE_NAME)
-        val tempDir = File(context.filesDir, ROOTFS_DIR_NAME + ".tmp")
+        val parent = (dir.parentFile ?: context.filesDir).also { it.mkdirs() }
+        val tempDir = File(parent, ROOTFS_DIR_NAME + ".tmp")
+        val staleArchive = File(context.filesDir, ARCHIVE_FILE_NAME)
 
         try {
-            onStatus("Copying rootfs from assets...")
-            copyFromAssets(context, archiveFile) { progress ->
-                onProgress(progress.coerceIn(0f, 100f))
-            }
-
-            onStatus("Extracting rootfs...")
-            onProgress(0f)
-            extractRootfs(archiveFile, dir, tempDir) { progress ->
-                onProgress(progress.coerceIn(0f, 100f))
-            }
-
-            File(dir, READY_MARKER).writeText(SETUP_VERSION)
-            setupPasswd(dir)
-            setupResolvConf(dir)
-            onStatus("Rootfs ready")
-            onProgress(100f)
-            true
-        } catch (e: Exception) {
-            onStatus("Error: ${e.message}")
-            false
-        } finally {
-            archiveFile.delete()
             deleteRecursively(tempDir)
-        }
-    }
+            deleteRecursively(dir)
+            staleArchive.delete()
+            tempDir.mkdirs()
 
-    private suspend fun copyFromAssets(
-        context: Context,
-        dest: File,
-        onProgress: (Float) -> Unit
-    ) {
-        val assetManager = context.assets
-        val input = assetManager.open(ARCHIVE_FILE_NAME)
-        val totalSize = input.available().toLong()
-        var copied = 0L
+            onStatus("Extracting terminal system...")
+            onProgress(0f)
+            extractRootfsFromAssets(context, tempDir) { progress ->
+                onProgress(progress.coerceIn(0f, 100f))
+            }
 
-        input.use { `in` ->
-            dest.outputStream().use { output ->
-                val buffer = ByteArray(BUFFER_SIZE)
-                while (true) {
-                    val count = `in`.read(buffer)
-                    if (count == -1) break
-                    output.write(buffer, 0, count)
-                    copied += count
-                    if (totalSize > 0) {
-                        onProgress((copied.toFloat() / totalSize * 100f).coerceIn(0f, 100f))
-                    }
+            setupPasswd(tempDir)
+            setupResolvConf(tempDir)
+            File(tempDir, READY_MARKER).writeText(SETUP_VERSION)
+
+            if (!tempDir.renameTo(dir)) {
+                deleteRecursively(dir)
+                if (!tempDir.renameTo(dir)) {
+                    copyDirectory(tempDir, dir)
+                    deleteRecursively(tempDir)
                 }
             }
+
+            onStatus("Rootfs ready")
+            onProgress(100f)
+            isInstalled(context)
+        } catch (t: Throwable) {
+            deleteRecursively(tempDir)
+            deleteRecursively(dir)
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            onStatus("Error: ${t.message ?: t.javaClass.simpleName}")
+            false
+        } finally {
+            staleArchive.delete()
         }
     }
 
-    private fun extractRootfs(
-        archiveFile: File,
+    private fun extractRootfsFromAssets(
+        context: Context,
         destDir: File,
-        tempDir: File,
         onProgress: (Float) -> Unit
     ) {
-        deleteRecursively(destDir)
-        destDir.mkdirs()
-        tempDir.mkdirs()
-
-        FileInputStream(archiveFile).use { fis ->
-            BufferedInputStream(fis, BUFFER_SIZE).use { bis ->
-                XZInputStream(bis).use { xzis ->
+        val archiveSize = try {
+            context.assets.openFd(ARCHIVE_FILE_NAME).use { it.length }.takeIf { it > 0L }
+        } catch (_: Exception) {
+            null
+        }
+        context.assets.open(ARCHIVE_FILE_NAME).use { raw ->
+            CountingInputStream(BufferedInputStream(raw, BUFFER_SIZE)).use { counted ->
+                XZInputStream(counted).use { xzis ->
                     TarArchiveInputStream(xzis).use { tis ->
-                        var entry = tis.nextEntry
-                        var entryCount = 0
-                        while (entry != null) {
-                            entryCount++
-                            val name = entry.name.replace('\\', '/')
-                            val stripped = if (name.contains('/')) {
-                                name.substringAfter('/', "")
-                            } else {
-                                ""
+                        extractTar(tis, destDir) {
+                            val total = archiveSize
+                            if (total != null) {
+                                onProgress((counted.bytesRead.toFloat() / total.toFloat() * 100f).coerceIn(0f, 99f))
                             }
-                            if (stripped.isNotEmpty()) {
-                                val targetFile = File(destDir, stripped)
-                                val canonicalDest = destDir.canonicalPath
-                                val canonicalTarget = targetFile.canonicalPath
-                                if (!canonicalTarget.startsWith(canonicalDest)) {
-                                    throw SecurityException("Path traversal attempt: $name")
-                                }
-
-                                if (entry.isDirectory) {
-                                    targetFile.mkdirs()
-                                } else if (entry.isSymbolicLink) {
-                                    val linkTarget = entry.linkName
-                                    targetFile.parentFile?.mkdirs()
-                                    Os.symlink(linkTarget, targetFile.absolutePath)
-                                } else if (entry.isLink) {
-                                    val linkTarget = entry.linkName
-                                    val strippedLink = if (linkTarget.contains('/')) {
-                                        linkTarget.substringAfter('/', "")
-                                    } else {
-                                        linkTarget
-                                    }
-                                    val linkTargetFile = File(destDir, strippedLink)
-                                    targetFile.parentFile?.mkdirs()
-                                    Os.link(linkTargetFile.absolutePath, targetFile.absolutePath)
-                                } else {
-                                    targetFile.parentFile?.mkdirs()
-                                    FileOutputStream(targetFile).use { fos ->
-                                        BufferedOutputStream(fos, BUFFER_SIZE).use { bos ->
-                                            val buffer = ByteArray(BUFFER_SIZE)
-                                            while (true) {
-                                                val count = tis.read(buffer)
-                                                if (count == -1) break
-                                                bos.write(buffer, 0, count)
-                                            }
-                                        }
-                                    }
-                                    val mode = entry.mode and 0x1FF
-                                    if (mode != 0) {
-                                        Os.chmod(targetFile.absolutePath, mode)
-                                    }
-                                }
-                            }
-                            entry = tis.nextEntry
                         }
                         onProgress(100f)
                     }
@@ -253,11 +190,122 @@ object TerminalManager {
         }
     }
 
+    private fun extractTar(
+        tis: TarArchiveInputStream,
+        destDir: File,
+        onEntry: () -> Unit
+    ) {
+        val canonicalDest = destDir.canonicalPath
+        var entry = tis.nextEntry
+        while (entry != null) {
+            val name = entry.name.replace('\\', '/')
+            val stripped = when {
+                name == "debian-aarch64" || name == "debian-aarch64/" -> ""
+                name.startsWith("debian-aarch64/") -> name.removePrefix("debian-aarch64/")
+                name.contains('/') -> name.substringAfter('/', "")
+                else -> ""
+            }
+            if (stripped.isNotEmpty()) {
+                val targetFile = File(destDir, stripped)
+                val canonicalTarget = targetFile.canonicalPath
+                if (canonicalTarget != canonicalDest && !canonicalTarget.startsWith(canonicalDest + File.separator)) {
+                    throw SecurityException("Path traversal attempt: $name")
+                }
+
+                if (entry.isDirectory) {
+                    targetFile.mkdirs()
+                } else if (entry.isSymbolicLink) {
+                    targetFile.parentFile?.mkdirs()
+                    runCatching { Os.remove(targetFile.absolutePath) }
+                    Os.symlink(entry.linkName, targetFile.absolutePath)
+                } else if (entry.isLink) {
+                    val linkTarget = entry.linkName.replace('\\', '/')
+                    val strippedLink = when {
+                        linkTarget.startsWith("debian-aarch64/") -> linkTarget.removePrefix("debian-aarch64/")
+                        linkTarget.contains('/') -> linkTarget.substringAfter('/', "")
+                        else -> linkTarget
+                    }
+                    val linkTargetFile = File(destDir, strippedLink)
+                    targetFile.parentFile?.mkdirs()
+                    runCatching { Os.remove(targetFile.absolutePath) }
+                    Os.link(linkTargetFile.absolutePath, targetFile.absolutePath)
+                } else {
+                    targetFile.parentFile?.mkdirs()
+                    FileOutputStream(targetFile).use { fos ->
+                        BufferedOutputStream(fos, BUFFER_SIZE).use { bos ->
+                            val buffer = ByteArray(BUFFER_SIZE)
+                            while (true) {
+                                val count = tis.read(buffer)
+                                if (count == -1) break
+                                bos.write(buffer, 0, count)
+                            }
+                        }
+                    }
+                    val mode = entry.mode and 0x1FF
+                    if (mode != 0) {
+                        runCatching { Os.chmod(targetFile.absolutePath, mode) }
+                    }
+                }
+            }
+            onEntry()
+            entry = tis.nextEntry
+        }
+    }
+
+    private fun copyDirectory(src: File, dst: File) {
+        val st = runCatching { Os.lstat(src.absolutePath) }.getOrNull()
+        val mode = st?.st_mode ?: 0
+        val isSymlink = st != null && android.system.OsConstants.S_ISLNK(mode)
+        val isDir = if (st != null) android.system.OsConstants.S_ISDIR(mode) else src.isDirectory
+        if (isSymlink) {
+            dst.parentFile?.mkdirs()
+            runCatching { Os.remove(dst.absolutePath) }
+            Os.symlink(Os.readlink(src.absolutePath), dst.absolutePath)
+            return
+        }
+        if (isDir) {
+            dst.mkdirs()
+            src.listFiles()?.forEach { child -> copyDirectory(child, File(dst, child.name)) }
+            runCatching { Os.chmod(dst.absolutePath, mode and 0x1FF) }
+        } else {
+            dst.parentFile?.mkdirs()
+            src.inputStream().use { input -> dst.outputStream().use { output -> input.copyTo(output) } }
+            val perm = if (mode != 0) (mode and 0x1FF) else if (src.canExecute()) 0x1ED else 0x1A4
+            runCatching { Os.chmod(dst.absolutePath, perm) }
+        }
+    }
+
+    private class CountingInputStream(private val input: java.io.InputStream) : java.io.InputStream() {
+        var bytesRead: Long = 0L
+            private set
+
+        override fun read(): Int {
+            val value = input.read()
+            if (value >= 0) bytesRead++
+            return value
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val count = input.read(b, off, len)
+            if (count > 0) bytesRead += count
+            return count
+        }
+
+        override fun close() {
+            input.close()
+        }
+    }
+
     fun deleteRecursively(file: File) {
-        if (file.isDirectory) {
+        val st = runCatching { Os.lstat(file.absolutePath) }.getOrNull() ?: run {
+            file.delete()
+            return
+        }
+        val mode = st.st_mode
+        if (android.system.OsConstants.S_ISDIR(mode)) {
             file.listFiles()?.forEach { deleteRecursively(it) }
         }
-        file.delete()
+        runCatching { Os.remove(file.absolutePath) }
     }
 
     private fun setupPasswd(rootfsDir: File) {
