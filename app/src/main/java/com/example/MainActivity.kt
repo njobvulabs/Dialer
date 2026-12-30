@@ -430,7 +430,41 @@ fun MainAppContent(viewModel: MainViewModel) {
 
     var isBrowserFullscreen by remember { mutableStateOf(false) }
 
+    var externalMediaSession by rememberSaveable { mutableStateOf(false) }
+
+    fun closeExternalMediaSession() {
+        externalMediaSession = false
+        immersiveReturnId = null
+        toolReturnToFiles = false
+        browserInitialUrl = null
+        isBrowserFullscreen = false
+        galleryViewerOpen = false
+        activeVideoFile = null
+        activeVideoPlaylist = emptyList()
+        activeStreamVideoUrl?.let { com.example.util.SambaMediaStream.stop() }
+        activeStreamVideoUrl = null
+        activeImageFile = null
+        activeImagePlaylist = emptyList()
+        activeImageIndex = 0
+        activeAudioFile = null
+        editorImageFile = null
+        editorImageUri = null
+        editorImageName = null
+        immersiveAppId = null
+        mainScreen = 0
+        viewModel.setLastScreen(0)
+        viewModel.setLastAppId(null)
+        viewModel.setLastVideoFile(null)
+        viewModel.setLastImageFile(null)
+        viewModel.setLastAudioFile(null)
+        finish()
+    }
+
     fun closeImmersive() {
+        if (externalMediaSession) {
+            closeExternalMediaSession()
+            return
+        }
         val returnTo = immersiveReturnId
         val returnToFiles = toolReturnToFiles
         immersiveReturnId = null
@@ -445,6 +479,10 @@ fun MainAppContent(viewModel: MainViewModel) {
     }
 
     fun returnToLauncherFromLock() {
+        if (externalMediaSession) {
+            closeExternalMediaSession()
+            return
+        }
         immersiveReturnId = null
         toolReturnToFiles = false
         browserInitialUrl = null
@@ -793,6 +831,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         editorImageName = null
         immersiveAppId = null
         mainScreen = 0
+        externalMediaSession = true
         when (kind) {
             com.example.util.ExternalMediaOpen.KIND_IMAGE -> activeImageFile = file
             com.example.util.ExternalMediaOpen.KIND_VIDEO -> {
@@ -916,8 +955,12 @@ fun MainAppContent(viewModel: MainViewModel) {
         ImageViewerScreen(
             imageFile = activeImageFile!!,
             onBack = {
-                activeImageFile = null
-                activeImagePlaylist = emptyList()
+                if (externalMediaSession) {
+                    closeExternalMediaSession()
+                } else {
+                    activeImageFile = null
+                    activeImagePlaylist = emptyList()
+                }
             },
             onEdit = {
                 immersiveReturnId = null
@@ -934,12 +977,13 @@ fun MainAppContent(viewModel: MainViewModel) {
             videoFile = activeVideoFile!!,
             playlist = activeVideoPlaylist,
             onBack = {
-                activeVideoFile = null
-                activeVideoPlaylist = emptyList()
-                // Restore the surface the video was opened from (Screen Recorder,
-                // Camera, Downloads, File Manager, ...). If it came from the Video
-                // tab itself, leave immersiveAppId = "video" so Back stays there.
-                if (immersiveReturnId != null || toolReturnToFiles) closeImmersive()
+                if (externalMediaSession) {
+                    closeExternalMediaSession()
+                } else {
+                    activeVideoFile = null
+                    activeVideoPlaylist = emptyList()
+                    if (immersiveReturnId != null || toolReturnToFiles) closeImmersive()
+                }
             }
         )
     } else if (activeStreamVideoUrl != null) {
