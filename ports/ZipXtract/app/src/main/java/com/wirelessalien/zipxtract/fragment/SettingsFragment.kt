@@ -17,19 +17,15 @@
 
 package com.wirelessalien.zipxtract.fragment
 
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.edit
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.fragment.app.FragmentTransaction
 import androidx.preference.ListPreference
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
@@ -50,33 +46,6 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preference, rootKey)
-
-        val aboutPreference = findPreference<Preference>("key_about")
-        if (aboutPreference != null) {
-            aboutPreference.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener {
-                    val fragmentManager = parentFragmentManager
-                    val newFragment = AboutFragment()
-
-                    // Show the fragment fullscreen.
-                    val transaction = fragmentManager.beginTransaction()
-                    transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    transaction.add(android.R.id.content, newFragment)
-                        .addToBackStack(null)
-                        .commit()
-
-                    true
-                }
-        }
-
-        val privacyKey = findPreference<Preference>("key_privacy_policy")
-        if (privacyKey != null) {
-            privacyKey.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener {
-                    openUrl("https://sites.google.com/view/privacy-policy-zipxtract/home")
-                    true
-                }
-        }
 
 //        val keyRootAccess = findPreference<SwitchPreferenceCompat>("root_enabled") as SwitchPreferenceCompat
 //        keyRootAccess.setOnPreferenceChangeListener { _, newValue ->
@@ -181,11 +150,6 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 //            }
 //        }
 //    }
-
-    private fun openUrl(url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-        startActivity(intent)
-    }
 
     override fun onResume() {
         super.onResume()

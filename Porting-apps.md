@@ -362,6 +362,7 @@ Port-specific lessons:
 - Launch via `Class.forName("com.wirelessalien.zipxtract.activity.MainActivity", false, context.classLoader)` + `FLAG_ACTIVITY_NEW_TASK`; log `simpleName: message` to tag `ZipXtractLaunch` and toast on failure.
 - Icon tile uses full-square `drawable-nodpi/ic_ported_zipxtract.png` in `fullBleedLogos` (raw legacy `mipmap/ic_launcher.png` has transparent rounded corners).
 - Upstream GPLv3 license file is `ports/ZipXtract/License` (capital `L`).
+- Settings **About** and **Privacy Policy** entries were removed from `res/xml/preference.xml` and `SettingsFragment.kt` (2026-12-30), and unused `AboutFragment.kt`, `fragment_about.xml` and `ic_privacy_policy.xml` were deleted. `@string/privacy_policy` is kept for `layout_permission_request.xml` (`tv_privacy_policy` in `MainFragment.kt`); do not re-add the settings rows on upstream sync.
 
 ## Final pre-PR checklist
 
