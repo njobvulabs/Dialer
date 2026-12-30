@@ -54,3 +54,6 @@ project(":feurtok").projectDir = file("ports/FeurTok/app")
 
 include(":opendocument")
 project(":opendocument").projectDir = file("ports/OpenDocument/app")
+
+include(":zipxtract")
+project(":zipxtract").projectDir = file("ports/ZipXtract/app")

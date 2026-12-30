@@ -43,6 +43,18 @@ This application includes a vendored copy of NewPipe source under
 NewPipe contributors/TeamNewPipe. Modifications in this repository adapt it for
 embedded host launching and build compatibility.
 
+## ZipXtract
+
+Source: https://github.com/WirelessAlien/ZipXtract
+License: GNU General Public License v3.0 (see `ports/ZipXtract/LICENSE`)
+
+This application includes a vendored copy of ZipXtract source under
+`ports/ZipXtract/` (`com.wirelessalien.zipxtract`) for in-app launcher
+integration (extraction/creation of zip/tar/7z/rar archives plus the bundled
+zstd/7-Zip-JBinding/libarchive native libraries). The donation UI was removed
+like the other ported modules; upstream license/notice in
+`ports/ZipXtract/LICENSE`.
+
 ## Bing wallpapers
 
 Launcher Bing wallpapers fetch daily image metadata and images from Microsoft Bing

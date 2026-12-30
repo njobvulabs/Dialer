@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~  Copyright (C) 2023  WirelessAlien <https://github.com/WirelessAlien>
+  ~
+  ~     This program is free software: you can redistribute it and/or modify
+  ~     it under the terms of the GNU General Public License as published by
+  ~     the Free Software Foundation, either version 3 of the License, or
+  ~     any later version.
+  ~
+  ~     This program is distributed in the hope that it will be useful,
+  ~     but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~     GNU General Public License for more details.
+  ~
+  ~     You should have received a copy of the GNU General Public License
+  ~     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.wirelessalien.zipxtract.preference.LongClickablePreference
+        android:key="key_extract_path"
+        android:title="@string/extract_path"
+        android:icon="@drawable/ic_folder_2"
+        android:summary="@string/extract_path_summary"/>
+
+    <com.wirelessalien.zipxtract.preference.LongClickablePreference
+        android:key="key_archive_path"
+        android:title="@string/archive_path"
+        android:icon="@drawable/ic_folder_2"
+        android:summary="@string/archive_path_summary"/>
+
+    <SwitchPreferenceCompat
+        android:key="fast_search"
+        android:title="@string/fast_search"
+        android:summary="@string/fast_search_summary"
+        android:defaultValue="false"
+        android:icon="@drawable/ic_search"/>
+
+    <SwitchPreferenceCompat
+        android:key="show_hidden_files"
+        android:title="@string/show_hidden_files"
+        android:summary="@string/show_hidden_files_summary"
+        android:defaultValue="false"
+        android:icon="@drawable/ic_folder"/>
+
+    <SwitchPreferenceCompat
+        android:key="expand_advanced_options"
+        android:title="@string/expand_advanced_options"
+        android:summary="@string/expand_advanced_options_summary"
+        android:defaultValue="false"
+        android:icon="@drawable/ic_settings"/>
+
+    <PreferenceCategory
+        android:title="@string/external_intents_category">
+
+        <ListPreference
+            android:key="key_open_with_extract_mode"
+            android:title="@string/open_with_extract_mode_title"
+            android:entries="@array/open_with_extract_mode_entries"
+            android:entryValues="@array/open_with_extract_mode_values"
+            android:defaultValue="default_folder"
+            android:icon="@drawable/ic_folder_2"
+            app:useSimpleSummaryProvider="true"/>
+
+        <SwitchPreferenceCompat
+            android:key="key_open_with_ask_extract_path"
+            android:title="@string/open_with_ask_extract_path_title"
+            android:summary="@string/open_with_ask_extract_path_summary"
+            android:defaultValue="false"/>
+
+        <SwitchPreferenceCompat
+            android:key="key_send_intent_only_archive"
+            android:title="@string/send_intent_only_archive_title"
+            android:summary="@string/send_intent_only_archive_summary"
+            android:defaultValue="false"/>
+
+        <ListPreference
+            android:key="key_shared_archive_action"
+            android:title="@string/shared_archive_action_title"
+            android:entries="@array/shared_archive_action_entries"
+            android:entryValues="@array/shared_archive_action_values"
+            android:defaultValue="ask"
+            app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory>
+
+        <Preference
+            android:key="key_about"
+            android:title="@string/about"
+            android:icon="@drawable/ic_info"/>
+
+        <Preference
+            android:key="key_privacy_policy"
+            android:title="@string/privacy_policy"
+            android:icon="@drawable/ic_privacy_policy"/>
+    </PreferenceCategory>
+</PreferenceScreen>
