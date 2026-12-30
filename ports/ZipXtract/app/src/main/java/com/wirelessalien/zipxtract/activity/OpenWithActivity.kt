@@ -148,13 +148,13 @@ class OpenWithActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
                 .setTitle(getString(R.string.crash_log))
                 .setView(dialogBinding.root)
-                .setPositiveButton(getString(R.string.copy_text)) { _, _ ->
+                .setPositiveButton(getString(R.string.zipxtract_copy_text)) { _, _ ->
                     val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("ZipXtract Crash Log", crashLog.toString())
                     clipboard.setPrimaryClip(clip)
                     Toast.makeText(this@OpenWithActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
                 }
-                .setNegativeButton(getString(R.string.close), null)
+                .setNegativeButton(getString(R.string.zipxtract_close), null)
                 .show()
             crashLogFile.delete()
         }
@@ -173,7 +173,7 @@ class OpenWithActivity : AppCompatActivity() {
     private fun processFileAndCheckEncryption(uri: Uri) {
         val progressDialog = MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.copying_files))
-            .setView(R.layout.dialog_progress)
+            .setView(R.layout.zipxtract_dialog_progress)
             .setCancelable(false)
             .show()
 
@@ -235,7 +235,7 @@ class OpenWithActivity : AppCompatActivity() {
             if (file.isAbsolute) file.absolutePath
             else File(android.os.Environment.getExternalStorageDirectory(), extractPath).absolutePath
         } else {
-            File(android.os.Environment.getExternalStorageDirectory(), getString(R.string.app_name)).absolutePath
+            File(android.os.Environment.getExternalStorageDirectory(), getString(R.string.zipxtract_app_name)).absolutePath
         }
     }
 
@@ -301,7 +301,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.choose_extract_location_title))
             .setView(container)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 handled = true
                 when (radioGroup.checkedRadioButtonId) {
                     radioCurrent.id -> onResolved(resolvedSourceDir, false)
@@ -335,7 +335,7 @@ class OpenWithActivity : AppCompatActivity() {
                     else -> onResolved(null, true)
                 }
             }
-            .setNegativeButton(getString(R.string.cancel)) { _, _ ->
+            .setNegativeButton(getString(R.string.zipxtract_cancel)) { _, _ ->
                 handled = true
                 finish()
             }
@@ -430,7 +430,7 @@ class OpenWithActivity : AppCompatActivity() {
     private fun handleSingleSendIntent(uri: Uri) {
         val progressDialog = MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.copying_files))
-            .setView(R.layout.dialog_progress)
+            .setView(R.layout.zipxtract_dialog_progress)
             .setCancelable(false)
             .show()
 
@@ -493,7 +493,7 @@ class OpenWithActivity : AppCompatActivity() {
     private fun handleMultipleSendIntent(uris: List<Uri>) {
         val progressDialog = MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.copying_files))
-            .setView(R.layout.dialog_progress)
+            .setView(R.layout.zipxtract_dialog_progress)
             .setCancelable(false)
             .show()
 
@@ -539,7 +539,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.select_archive_type_title))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val selectedChipId = chipGroup.checkedChipId
                 if (selectedChipId != View.NO_ID) {
                     val selectedChip = chipGroup.findViewById<Chip>(selectedChipId)
@@ -576,7 +576,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = passwordEditText.text.toString()
                 handleFileExtraction(filePath, password, destinationPath, useAppNameDir)
             }
@@ -723,7 +723,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = passwordEditText.text.toString()
                 startRarExtractionService(filePath, password, destinationPath, useAppNameDir)
                 finish()
@@ -749,7 +749,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = passwordEditText.text.toString()
                 startMultiZipExtractionService(filePath, password, destinationPath, useAppNameDir)
                 finish()
@@ -775,7 +775,7 @@ class OpenWithActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = passwordEditText.text.toString()
                 startMulti7zExtractionService(filePath, password, destinationPath, useAppNameDir)
                 finish()

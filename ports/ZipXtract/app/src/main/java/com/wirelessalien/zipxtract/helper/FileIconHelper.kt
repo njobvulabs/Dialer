@@ -215,7 +215,7 @@ object FileIconHelper {
                     fileExtension.visibility = View.GONE
                 } else {
                     val onContainerColor = ContextCompat.getColor(context, R.color.file_on_generic_container)
-                    fileIcon.setImageResource(R.drawable.ic_image)
+                    fileIcon.setImageResource(R.drawable.zipxtract_ic_image)
                     fileIcon.imageTintList = ColorStateList.valueOf(onContainerColor)
                     fileIcon.setPadding(defaultPaddingPx, defaultPaddingPx, defaultPaddingPx, defaultPaddingPx)
                     fileIcon.visibility = View.VISIBLE

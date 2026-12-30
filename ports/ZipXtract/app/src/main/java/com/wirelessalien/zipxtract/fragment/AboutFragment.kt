@@ -69,7 +69,7 @@ class AboutFragment : DialogFragment() {
             val shareIntent = Intent(Intent.ACTION_SEND)
             shareIntent.type = "text/plain"
             shareIntent.putExtra(Intent.EXTRA_TEXT, shareUrl)
-            startActivity(Intent.createChooser(shareIntent, getString(R.string.share)))
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.zipxtract_share)))
         }
 
         binding.privacyPolicyLink.setOnClickListener {

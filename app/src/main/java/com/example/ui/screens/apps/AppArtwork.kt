@@ -68,7 +68,7 @@ object AppArtwork {
         "whatsgo2" to listOf(c(0xFF25D366), c(0xFF075E54)),
         "feurtok" to listOf(c(0xFF111111), c(0xFF2B2B2B)),
         "opendocument" to listOf(c(0xFF2563EB), c(0xFF1E3A8A)),
-        "zipxtract" to listOf(c(0xFFEA580C), c(0xFF9A3412)),
+        "zipxtract" to listOf(c(0xFF234766), c(0xFF152E43)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),

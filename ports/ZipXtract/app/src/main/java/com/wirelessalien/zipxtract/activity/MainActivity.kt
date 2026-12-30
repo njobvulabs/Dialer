@@ -58,7 +58,7 @@ import com.google.android.material.search.SearchView
 import com.wirelessalien.zipxtract.R
 import com.wirelessalien.zipxtract.adapter.QuickSearchResultAdapter
 import com.wirelessalien.zipxtract.constant.ServiceConstants
-import com.wirelessalien.zipxtract.databinding.ActivityMainBinding
+import com.wirelessalien.zipxtract.databinding.ZipxtractActivityMainBinding
 import com.wirelessalien.zipxtract.databinding.DialogCrashLogBinding
 import com.wirelessalien.zipxtract.fragment.ArchiveFragment
 import com.wirelessalien.zipxtract.fragment.MainFragment
@@ -80,7 +80,7 @@ import java.io.IOException
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
+    private lateinit var binding: ZipxtractActivityMainBinding
     private lateinit var searchHistoryManager: SearchHistoryManager
     private lateinit var quickSearchResultAdapter: QuickSearchResultAdapter
     private var isSearchSubmitted = false
@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        binding = ZipxtractActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         searchHistoryManager = SearchHistoryManager(this)
@@ -223,20 +223,20 @@ class MainActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this, R.style.MaterialDialog)
                 .setTitle(getString(R.string.crash_log))
                 .setView(dialogBinding.root)
-                .setPositiveButton(getString(R.string.copy_text)) { _, _ ->
+                .setPositiveButton(getString(R.string.zipxtract_copy_text)) { _, _ ->
                     val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("ZipXtract Crash Log", crashLog.toString())
                     clipboard.setPrimaryClip(clip)
                     Toast.makeText(this@MainActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
                 }
-                .setNegativeButton(getString(R.string.close), null)
+                .setNegativeButton(getString(R.string.zipxtract_close), null)
                 .show()
             crashLogFile.delete()
         }
 
         setSupportActionBar(binding.toolbar)
 
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string.home))
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string.zipxtract_home))
         binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string.archive))
 
         binding.tabLayout.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {

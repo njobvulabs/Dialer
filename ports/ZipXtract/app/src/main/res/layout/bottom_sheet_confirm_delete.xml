@@ -26,7 +26,7 @@
             android:layout_height="32dp"
             android:src="@drawable/ic_delete_forever"
             app:tint="?attr/colorError"
-            android:contentDescription="@string/delete" />
+            android:contentDescription="@string/zipxtract_delete" />
 
         <TextView
             android:id="@+id/textDeleteTitle"
@@ -69,7 +69,7 @@
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/cancel" />
+            android:text="@string/zipxtract_cancel" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConfirmDelete"
@@ -81,6 +81,6 @@
             android:textColor="?attr/colorOnErrorContainer"
             app:icon="@drawable/ic_delete_forever"
             app:iconTint="?attr/colorOnErrorContainer"
-            android:text="@string/delete" />
+            android:text="@string/zipxtract_delete" />
     </LinearLayout>
 </LinearLayout>

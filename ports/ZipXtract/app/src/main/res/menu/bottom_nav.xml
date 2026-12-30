@@ -21,7 +21,7 @@
     <item
         android:id="@+id/home"
         android:icon="@drawable/home_selector"
-        android:title="@string/home" />
+        android:title="@string/zipxtract_home" />
 
     <item
         android:id="@+id/archive"

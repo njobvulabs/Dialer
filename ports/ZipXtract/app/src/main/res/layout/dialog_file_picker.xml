@@ -59,7 +59,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:src="@drawable/ic_add"
+                android:src="@drawable/zipxtract_ic_add"
                 app:tint="?attr/colorOnSurface"
                 />
         </RelativeLayout>
@@ -163,7 +163,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
                 android:layout_toStartOf="@id/btnSelect"
-                android:text="@string/cancel"/>
+                android:text="@string/zipxtract_cancel"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelect"
@@ -172,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
                 android:layout_alignParentEnd="true"
-                android:text="@string/add" />
+                android:text="@string/zipxtract_add" />
         </RelativeLayout>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

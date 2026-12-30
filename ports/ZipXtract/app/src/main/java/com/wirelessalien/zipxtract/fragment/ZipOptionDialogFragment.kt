@@ -222,7 +222,7 @@ class ZipOptionDialogFragment : DialogFragment() {
                 com.wirelessalien.zipxtract.R.style.MaterialDialog
             )
                 .setMessage(getString(com.wirelessalien.zipxtract.R.string.settings_info_text))
-                .setPositiveButton(getString(com.wirelessalien.zipxtract.R.string.ok)) { _, _ ->
+                .setPositiveButton(getString(com.wirelessalien.zipxtract.R.string.zipxtract_ok)) { _, _ ->
                 }
                 .show()
         }

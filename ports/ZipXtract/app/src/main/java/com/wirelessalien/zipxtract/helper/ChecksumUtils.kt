@@ -82,8 +82,8 @@ object ChecksumUtils {
                     binding.compareChecksumLayout.error = null
                     binding.compareResult.text =
                         when {
-                            checksumToCompare.equals(md5, ignoreCase = true) -> context.getString(R.string.md5)
-                            checksumToCompare.equals(sha1, ignoreCase = true) -> context.getString(R.string.sha1)
+                            checksumToCompare.equals(md5, ignoreCase = true) -> context.getString(R.string.zipxtract_md5)
+                            checksumToCompare.equals(sha1, ignoreCase = true) -> context.getString(R.string.zipxtract_sha1)
                             else -> context.getString(R.string.sha256)
                         }
                 } else {

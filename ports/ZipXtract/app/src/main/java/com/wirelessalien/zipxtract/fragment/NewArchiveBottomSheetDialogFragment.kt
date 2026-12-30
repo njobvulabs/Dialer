@@ -157,11 +157,11 @@ class NewArchiveBottomSheetDialogFragment : BottomSheetDialogFragment() {
                     binding.ongoingTaskProgress.text = "${task.progress}%"
                 } else {
                     binding.ongoingCircularProgress.isIndeterminate = true
-                    binding.ongoingTaskProgress.text = if (task.progress == 100) "100%" else getString(R.string.in_progress)
+                    binding.ongoingTaskProgress.text = if (task.progress == 100) "100%" else getString(R.string.zipxtract_in_progress)
                 }
 
                 binding.btnOngoingCancel.visibility = View.VISIBLE
-                binding.btnOngoingCancel.text = getString(R.string.cancel)
+                binding.btnOngoingCancel.text = getString(R.string.zipxtract_cancel)
                 binding.btnOngoingCancel.setOnClickListener {
                     val currentListener = listener
                     if (currentListener != null) {

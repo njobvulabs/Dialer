@@ -226,7 +226,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
                                 getString(R.string.open_folder),
                                 Snackbar.LENGTH_LONG
                             )
-                                .setAction(getString(R.string.ok)) {
+                                .setAction(getString(R.string.zipxtract_ok)) {
                                     navigateToParentDir(File(dirPath))
                                 }
                                 .show()
@@ -729,7 +729,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             intent.setDataAndType(uri, mime)
 
-            startActivity(Intent.createChooser(intent, getString(R.string.open_with)))
+            startActivity(Intent.createChooser(intent, getString(R.string.zipxtract_open_with)))
             bottomSheetDialog.dismiss()
         }
 
@@ -795,7 +795,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -811,7 +811,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startRarExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -827,7 +827,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startMulti7zExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -843,7 +843,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startMultiZipExtractionService(file, password.ifBlank { null }, destinationPath)
             }

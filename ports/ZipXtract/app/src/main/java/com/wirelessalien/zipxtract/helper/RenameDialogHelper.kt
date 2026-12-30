@@ -64,7 +64,7 @@ object RenameDialogHelper {
             .setTitle(R.string.rename_t)
             .setView(binding.root)
             .setPositiveButton(R.string.rename_t, null)
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.zipxtract_cancel, null)
             .create()
 
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)

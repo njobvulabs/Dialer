@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                app:icon="@drawable/ic_add"
+                app:icon="@drawable/zipxtract_ic_add"
                 android:visibility="gone"
                 style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"/>
         </RelativeLayout>
@@ -113,7 +113,7 @@
             app:boxCornerRadiusTopEnd="10dp"
             app:boxCornerRadiusTopStart="10dp"
             app:endIconMode="clear_text"
-            app:startIconDrawable="@drawable/ic_search">
+            app:startIconDrawable="@drawable/zipxtract_ic_search">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/searchDirectoryInput"
@@ -180,7 +180,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
                 android:layout_toStartOf="@id/btnSelect"
-                android:text="@string/cancel"/>
+                android:text="@string/zipxtract_cancel"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelect"
@@ -189,7 +189,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
                 android:layout_alignParentEnd="true"
-                android:text="@string/select" />
+                android:text="@string/zipxtract_select" />
         </RelativeLayout>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

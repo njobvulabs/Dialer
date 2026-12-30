@@ -46,14 +46,14 @@ embedded host launching and build compatibility.
 ## ZipXtract
 
 Source: https://github.com/WirelessAlien/ZipXtract
-License: GNU General Public License v3.0 (see `ports/ZipXtract/LICENSE`)
+License: GNU General Public License v3.0 (see `ports/ZipXtract/License`)
 
 This application includes a vendored copy of ZipXtract source under
 `ports/ZipXtract/` (`com.wirelessalien.zipxtract`) for in-app launcher
 integration (extraction/creation of zip/tar/7z/rar archives plus the bundled
 zstd/7-Zip-JBinding/libarchive native libraries). The donation UI was removed
 like the other ported modules; upstream license/notice in
-`ports/ZipXtract/LICENSE`.
+`ports/ZipXtract/License`.
 
 ## Bing wallpapers
 

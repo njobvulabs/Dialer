@@ -3,8 +3,8 @@
     <string name="compression_level">Рівень стиснення</string>
     <string name="enter_password">Введіть пароль</string>
     <string name="zip_creation_failed">Не вдалося архівувати ZIP-файл</string>
-    <string name="permission_denied">У дозволі відмовлено</string>
-    <string name="cancel">Скасувати</string>
+    <string name="zipxtract_permission_denied">У дозволі відмовлено</string>
+    <string name="zipxtract_cancel">Скасувати</string>
     <string name="extraction_failed">Не вдалося видобути</string>
     <string name="sevenz_creation_success">7z-файл успішно заархівовано</string>
     <string name="max_available_thread">0 для максимальної кількості доступних потоків</string>
@@ -22,13 +22,13 @@
 \nДля користувачів з менш потужними пристроями можна використовувати альтернативу, наприклад, ZIP_STANDARD. Однак зауважте, що цей метод не забезпечує такий самий рівень безпеки, як AES.
 \n
 \nЯкщо безпека є для вас першочерговим завданням, ми наполегливо рекомендуємо використовувати AES, попри його довший час обробки.</string>
-    <string name="ok">Гаразд</string>
+    <string name="zipxtract_ok">Гаразд</string>
     <string name="zip_creation_success">ZIP-файл успішно заархівовано</string>
     <string name="open_folder">Відкрити теку</string>
     <string name="extraction_success">Файл успішно розпаковано</string>
     <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
     <string name="no_password">Немає пароля</string>
-    <string name="share">Поділитися посиланням на застосунок</string>
+    <string name="zipxtract_share">Поділитися посиланням на застосунок</string>
     <string name="sevenz_creation_failed">Не вдалося архівувати 7z-файл</string>
     <string name="compress_sevenz">Архівувати в 7z</string>
     <string name="thread_count">Кількість потоків</string>
@@ -49,20 +49,20 @@
     <string name="copy_move_files_notification_name">Копіювати / перемістити файли</string>
     <string name="extract_archive_notification_name">Розпакувати архів</string>
     <string name="archive">Архів</string>
-    <string name="home">Головна</string>
+    <string name="zipxtract_home">Головна</string>
     <string name="show_hide_selected_files">Показати / Приховати вибрані файли</string>
     <string name="background">Тло</string>
-    <string name="open_with">Відкрити за допомогою</string>
+    <string name="zipxtract_open_with">Відкрити за допомогою</string>
     <string name="compress_with">Стиснути за допомогою:</string>
     <string name="confirm_delete">Підтвердження видалення</string>
     <string name="confirm_delete_message">Ви впевнені, що хочете видалити цей елемент?</string>
-    <string name="delete">Видалити</string>
+    <string name="zipxtract_delete">Видалити</string>
     <string name="file_path">Шлях</string>
     <string name="file_size">Розмір</string>
     <string name="last_modified">Востаннє змінено</string>
     <string name="file_info">Інформація про файл</string>
     <string name="multi_part_extract">Багатокомпонентне витягнення:</string>
-    <string name="copy_text">Копіювати</string>
+    <string name="zipxtract_copy_text">Копіювати</string>
     <string name="info_tip">Корисна порада</string>
     <string name="access_denied">У доступі відмовлено</string>
     <string name="no_files_to_archive">Файли для архівування не вибрано</string>
@@ -78,8 +78,8 @@
     <string name="move">Перейти до</string>
     <string name="copy_to">Копіювати в</string>
     <string name="action_settings">Налаштування</string>
-    <string name="select_all">Вибрати все</string>
-    <string name="search">Пошук</string>
+    <string name="zipxtract_select_all">Вибрати все</string>
+    <string name="zipxtract_search">Пошук</string>
     <string name="order">Порядок</string>
     <string name="grant_access">Надати доступ</string>
     <string name="storage_access_permission_text">Для належної роботи цього застосунку потрібен доступ до пам\'яті вашого пристрою. Надайте необхідні дозволи.</string>
@@ -95,11 +95,11 @@
     <string name="ascending">За зростанням</string>
     <string name="descending">За спаданням</string>
     <string name="sort_by">Сортувати за</string>
-    <string name="name">Назва</string>
+    <string name="zipxtract_name">Назва</string>
     <string name="size">Розмір</string>
     <string name="time_of_creation">Змінено</string>
     <string name="extension">Розширення файлів</string>
-    <string name="close">Закрити</string>
+    <string name="zipxtract_close">Закрити</string>
     <string name="extract_path">Тека видобутих файлів</string>
     <string name="archive_path">Тека з архівними файлами</string>
     <string name="archive_path_summary">Змінення папки за замовчуванням для архівованих файлів.\nЗа замовчуванням є поточною папкою</string>
@@ -108,7 +108,7 @@
     <string name="compression_success">Успішно стиснуто</string>
     <string name="archive_success">Файл успішно заархівовано</string>
     <string name="tar_creation_success">Файл TAR успішно заархівовано</string>
-    <string name="file_deleted">Видалено</string>
+    <string name="zipxtract_file_deleted">Видалено</string>
     <string name="operation_cancelled">Операцію скасовано</string>
     <string name="tar_creation_failed">Не вдалося архівувати TAR-файл</string>
     <string name="compression_failed">Не вдалося стиснути</string>
@@ -122,9 +122,9 @@
     <string name="please_enter_value_between_0_and_22">Введіть значення між 0 і 22</string>
     <string name="archiving_started_in_background">Архівування розпочато на фоні</string>
     <string name="no_compression">Немає стиснення</string>
-    <string name="remove">Прибрати</string>
+    <string name="zipxtract_remove">Прибрати</string>
     <string name="preview_archive">Архів новин</string>
-    <string name="add">Додати</string>
+    <string name="zipxtract_add">Додати</string>
     <string name="directory_selection_disabled">Складання не можна вибрати, вибрати файли всередині нього.</string>
     <string name="select_file">Виберіть файл…</string>
     <string name="select_files">(%d)</string>
@@ -155,7 +155,7 @@
     <string name="please_wait">Будь ласка, зачекайте…</string>
     <string name="compare">Порівняти</string>
     <string name="file_does_not_exist">Файл не існує</string>
-    <string name="select">Вибрати</string>
+    <string name="zipxtract_select">Вибрати</string>
     <string name="automatic_threads">Максимальна кількість потоків</string>
     <string name="automatic_threads_subtitle">Використовує максимум процесора для найвищої швидкості</string>
     <string name="automatic_threads_warning">Попередження: Використовуються всі ядра процесора. Пристрій може перестати відповідати під час архівування.</string>

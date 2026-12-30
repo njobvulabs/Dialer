@@ -104,7 +104,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
-                    android:text="@string/cancel"
+                    android:text="@string/zipxtract_cancel"
                     android:textColor="?attr/colorError" />
 
                 <com.google.android.material.button.MaterialButton

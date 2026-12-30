@@ -14,13 +14,13 @@
 \n
 \nSi la sécurité fait partie de vos priorités, nous vous recommandons grandement d\'utiliser le chiffrement AES, malgré son processus de travail plus long.</string>
     <string name="no_password">Pas de mot de passe</string>
-    <string name="ok">OK</string>
-    <string name="cancel">Annuler</string>
-    <string name="permission_denied">Permission refusée</string>
+    <string name="zipxtract_ok">OK</string>
+    <string name="zipxtract_cancel">Annuler</string>
+    <string name="zipxtract_permission_denied">Permission refusée</string>
     <string name="zip_creation_failed">Erreur d\'archivage fichier ZIP</string>
     <string name="open_folder">Ouvrir dossier</string>
     <string name="extraction_success">Fichier extrait avec succès</string>
-    <string name="share">Partager le lien vers l\'application</string>
+    <string name="zipxtract_share">Partager le lien vers l\'application</string>
     <string name="enter_password">Entrez le mot de passe</string>
     <string name="extraction_failed">Échec de l\'extraction</string>
     <string name="zip_creation_success">Fichier ZIP archivé avec succès</string>
@@ -38,10 +38,10 @@
     <string name="root">Root</string>
     <string name="directory_empty">Le dossier est vide</string>
     <string name="paste">Coller</string>
-    <string name="home">Accueil</string>
+    <string name="zipxtract_home">Accueil</string>
     <string name="action_settings">Réglages</string>
-    <string name="select_all">Sélectionnez</string>
-    <string name="search">Recherche</string>
+    <string name="zipxtract_select_all">Sélectionnez</string>
+    <string name="zipxtract_search">Recherche</string>
     <string name="order">Ordre</string>
     <string name="ascending">Ascendant</string>
     <string name="descending">Descendant</string>
@@ -66,17 +66,17 @@
     <string name="archive">Archive</string>
     <string name="show_hide_selected_files">Afficher/Hide Sélection de fichiers</string>
     <string name="background">Arrière-plan</string>
-    <string name="open_with">Ouvrir avec</string>
+    <string name="zipxtract_open_with">Ouvrir avec</string>
     <string name="compress_with">Compresser avec:</string>
     <string name="confirm_delete">Supprimer la confirmation</string>
     <string name="confirm_delete_message">Êtes-vous sûr de vouloir supprimer cet item?</string>
-    <string name="delete">Supprimer</string>
+    <string name="zipxtract_delete">Supprimer</string>
     <string name="file_path">Sentier</string>
     <string name="file_size">Taille</string>
     <string name="last_modified">Dernière modification</string>
     <string name="file_info">Information de fichier</string>
     <string name="multi_part_extract">Extraction en plusieurs parties:</string>
-    <string name="copy_text">Copie</string>
+    <string name="zipxtract_copy_text">Copie</string>
     <string name="info_tip">Conseil utile</string>
     <string name="privacy_policy">Politique de vie privée</string>
     <string name="info_tip_description">● Fichiers et dossiers longue pression ou cliquez sur les icônes fichier/dossier pour les sélectionner pour l\'archivage.\n\n● Cliquez sur un fichier pour afficher le menu d\'extraction pour choisir les options d\'extraction.\n\n● Les fichiers extraits à l\'aide du menu « Open With » de l\'OS sont stockés dans Stockage interne/ZipXtract par défaut. Modifiez ceci dans les paramètres de l\'application.\n\n● L\'emplacement par défaut pour l\'archivage ou l\'extraction des archives (dans l\'application) est le répertoire parent du ou des fichiers respectifs. Cela peut être modifié dans les paramètres de l\'application.</string>
@@ -84,11 +84,11 @@
     <string name="move">Avancez</string>
     <string name="copy_to">Copier vers</string>
     <string name="sort_by">Trier par</string>
-    <string name="name">Nom</string>
+    <string name="zipxtract_name">Nom</string>
     <string name="size">Taille</string>
     <string name="time_of_creation">Modifié</string>
     <string name="extension">Extension de fichiers</string>
-    <string name="close">Fermer</string>
+    <string name="zipxtract_close">Fermer</string>
     <string name="extract_path">Dossier de fichiers extraits</string>
     <string name="archive_path">Fichiers archivés dossier</string>
     <string name="archive_path_summary">Modifier le dossier d\'extrait par défaut.\nPar défaut est \"dossier parent\"</string>
@@ -97,7 +97,7 @@
     <string name="compression_success">Compression réussie</string>
     <string name="archive_success">Fichier archivé avec succès</string>
     <string name="tar_creation_success">Fichier TAR archivé avec succès</string>
-    <string name="file_deleted">Supprimé</string>
+    <string name="zipxtract_file_deleted">Supprimé</string>
     <string name="operation_cancelled">Opération annulée</string>
     <string name="tar_creation_failed">Erreur d\'archivage du fichier TAR</string>
     <string name="compression_failed">Compression échouée</string>
@@ -122,9 +122,9 @@
     <string name="please_enter_value_between_0_and_22">Entrez une valeur entre 0 et 22</string>
     <string name="archiving_started_in_background">Archivage a commencé en arrière-plan</string>
     <string name="no_compression">Pas de compression</string>
-    <string name="remove">Retirer</string>
+    <string name="zipxtract_remove">Retirer</string>
     <string name="preview_archive">Précédent Archive</string>
-    <string name="add">Add</string>
+    <string name="zipxtract_add">Add</string>
     <string name="directory_selection_disabled">Le dossier ne peut pas être sélectionné, sélectionnez les fichiers à l\'intérieur.</string>
     <string name="select_file">Sélectionner Fichier…</string>
     <string name="select_files">Ajouter (%d)</string>
@@ -144,7 +144,7 @@
     <string name="invalid_archive_type">Type d\'archive invalide</string>
     <string name="updating_archive">Mise à jour de l\'archive…</string>
     <string name="update_archive_service">Mettre à jour Archive</string>
-    <string name="select">Sélectionner</string>
+    <string name="zipxtract_select">Sélectionner</string>
     <string name="refresh">Actualiser</string>
     <string name="select_directory">Sélectionner Répertoire…</string>
     <string name="output_path">Piste de sortie</string>

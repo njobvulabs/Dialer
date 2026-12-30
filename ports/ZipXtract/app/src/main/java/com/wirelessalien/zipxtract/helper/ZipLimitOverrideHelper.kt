@@ -68,7 +68,7 @@ object ZipLimitOverrideHelper {
                 }
                 ContextCompat.startForegroundService(context, intent)
             }
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.zipxtract_cancel, null)
             .show()
     }
 }

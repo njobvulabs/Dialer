@@ -134,6 +134,28 @@ Examples:
 - Keep host `${applicationId}.fileprovider` authority stable; use `tools:replace` or a unique port authority and patch hardcoded references.
 - Remove/neutralize exported VIEW/SEND intent filters that would hijack host/file handling.
 
+### Android resource (`res/`) collisions — required
+
+`android.nonTransitiveRClass=false` (required by vendored ports) also means R fields are non-transitive, **and resource merging itself is non-namespaced**: all modules and AAR dependencies merge by `(resource type, base name)`. Duplicate names do **not** fail the build — the higher-priority source silently wins and the losing module's `R.layout.foo` points at someone else's XML. Names like `activity_main`, `fragment_main`, `dialog_progress`, `ic_search`, `ic_launcher`, `ic_add`, `ic_share`, `app_name`, `ok`, `cancel`, `search`, `file_paths` collide very easily between two ports.
+
+- **Prefix every port's colliding base resource names with `<port>_` before merging into host.** Check layouts, drawables, mipmaps, xml, strings (and menus/anim/etc.), plus library AAR resources (`merger.xml` `<dataSet>` includes external AAR sources).
+- **How to find collisions:** list `res/<type>/<basename>` (and `<values>` entry names per type) across all non-`$Generated` `<dataSet><source path>` roots in host `app/build/intermediates/incremental/debug/mergeDebugResources/merger.xml` (rebuild/merge first) and report any key claimed by both the port's config and another config. Re-run after renaming; expected leftovers are only explicit `tools:override="true"` upstream overrides.
+- **Rename base files AND references:**
+  - Rename files (`res/layout/activity_main.xml` -> `res/layout/zipxtract_activity_main.xml`, all densities for drawables/mipmaps). Update `@type/name` in XML/manifest and `R.type.name` in code. Only rename `<string name="...">` for string collisions — do not regex-replace `name="ok"` across `<plurals>`/`<string-array>`/`<attr>` blindly.
+  - Regex guard `(?<![\w.])R\.<type>\.<name>\b` protects `android.R` and foreign `pkg.R`, **but also skips** `com.myco.R.string.ok` (dot before `R`). Grep `com.<portpackage>.R.` explicitly afterwards and fix those manually.
+  - Check `getIdentifier("name", "type", ...)` callers and `com.<portpackage>.R` / raw resource name lookups.
+  - **Layout file rename renames the generated ViewBinding class.** E.g. `activity_main.xml` -> `zipxtract_activity_main.xml` changes `ActivityMainBinding` to `ZipxtractActivityMainBinding` and `fragment_main.xml` renames `FragmentMainBinding`. Update all imports/usages (or keep class names aligned with the new layout names). Layouts inflated via `R.layout.x` (no ViewBinding) have no binding class to rename.
+  - Leave explicit `tools:override="true"` overrides (like `abc_decor_view_status_guard`) alone unless you intend to change them.
+- **Clear stale caches after resource renames, not just `assembleDebug`:** merged resources, R/symbol jars, generated ViewBinding stubs, and dex archives can serve stale references or drop classes while `assembleDebug` reports `BUILD SUCCESSFUL`. Delete:
+  - Host: `app/build/.transforms` and `app/build/intermediates/{merged_res,packaged_res,merged_res_blame_folder,incremental,compile_and_runtime_r_class_jar,runtime_symbol_list,symbol_list_with_package_name,local_only_symbol_list,dex,project_dex_archive,sub_project_dex_archive,external_libs_dex_archive,external_libs_dex_archive_with_art_profile,external_file_lib_dex_archives,dex_archive_input_jar_hashes,dex_number_of_buckets_file}` (delete matching glob dirs with a script).
+  - Port module `build/`: `.transforms`, `intermediates/.transforms`, `intermediates/merged_res`, `intermediates/compile_and_runtime_r_class_jar`, `intermediates/runtime_library_classes_dir`, `intermediates/javac`, `intermediates/java_res`, `kotlin`, `generated`.
+  - **Preserve native libs caches** (`intermediates/merged_native_libs`, `intermediates/stripped_native_libs`, `intermediates/merged_jni_libs`, `intermediates/cxx` if present) so multi-megabyte AAR `.so` strip/extract and CMake builds aren't redone.
+- **Verify in the APK, not just compile:**
+  - `aapt2 dump xmltree --file res/layout/<port>_<name>.xml app/build/outputs/apk/debug/app-debug.apk` — confirm root view and widgets belong to the port, not another port.
+  - `javap -c -p` on the port's binding class — confirm `inflate` loads `R$layout.<new_name>`.
+  - `aapt2 dump resources` — confirm host `string/app_name` is still `"nj-dialer"` and port strings exist under prefixed names.
+  - Dex completeness check — parse `L...;` definitions from every `classes*.dex` (`zipfile` + dex `class_defs` header parse) and assert 0 missing and 0 duplicate classes against every `.class` in `runtime_library_classes_dir`.
+
 ## 6. Host dependency + bootstrap
 
 ### Add dependency
@@ -239,6 +261,9 @@ Use `--no-configuration-cache` only when cache is stale/misleading.
 | Port `Application` class crashes or fights host on startup | ACRA/ProcessPhoenix/uncaught-exception handler/static singleton assumes standalone app process | Add embedded init path (`ensureEmbedded(host)`), guard process-specific init, never replace host crash handler, make init idempotent, use host `applicationContext` |
 | Fullscreen/video goes black or returns to host on rotation | Port activity missing `android:configChanges` for orientation/size changes; Android recreates activity and tears down player state | Add needed `android:configChanges` (e.g. `orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden`) to the port activity while keeping port UI/logic intact |
 | Android 13+ notification/download issues in port | Missing `POST_NOTIFICATIONS` or foreground-service type/permission expectations | Keep required manifest permissions/service types; request runtime notification permission from host flow when needed |
+| Port crashes on launch inside another app's layout/widget (e.g. `org.schabi.newpipe...` or unexpected `ToolbarSearchInputTheme`/`Resources.NotFoundException` under port theme) | Non-namespaced resource collision: generic `layout/activity_main` (or drawable/xml) shared between two ports, one port's XML silently wins | Rename port's colliding base resources with `<port>_` prefix (file + `R`/`@` refs + ViewBinding class names), fix qualified `pkg.R.*` refs, clear stale res/R/dex caches, verify merged APK layout with `aapt2 dump xmltree` |
+| `ClassNotFoundException` (activity/binding/`FileAdapter`) on phone while `assembleDebug` succeeded | Stale incremental `.transforms`/`project_dex_archive`/module dex caches missing port classes | Delete host + port dex/`.transforms`/`runtime_library_classes_dir` caches and rebuild `--no-configuration-cache`; verify every port `runtime_library_classes_dir` `.class` is in APK dex |
+| `Resources$NotFoundException` on `string`/`xml`/`drawable` right after porting | Renamed `R` entry missed in XML/fully-qualified `pkg.R` reference, or stale `merged_res` cache | Fix remaining `@type/old_name` / `pkg.R.type.old_name` refs and clear `merged_res`/`packaged_res` caches |
 
 ## 9. Runtime smoke checklist
 
@@ -322,14 +347,31 @@ Port-specific lessons:
 - Remove the ODR "Support the app" / sponsor / trial-support rows in the Foss-equivalent build.
 - Keep upstream MPL-2.0 license and version `7.18.0` notice in `docs/THIRD_PARTY_NOTICES.md`.
 
+## Reference (current port: ZipXtract)
+
+Key files:
+- `ports/ZipXtract/app/build.gradle` - Groovy `com.android.library` + Kotlin Android conversion (Java 17, `compileSdk = 37`, `minSdk = 26`, `targetSdk = 36`, `consumerProguardFiles`, `zstd-jni@aar` + `sevenzipjbinding` + `libarchive` AARs).
+- `ports/ZipXtract/app/src/main/AndroidManifest.xml` - neutralized permissions/application attrs, `exported=false` activities with port themes `AppTheme`/`AppTheme.Transparent`.
+- `ports/ZipXtract/app/src/main/java/com/wirelessalien/zipxtract/fragment/MainFragment.kt` (from `src/ps`), `ArchiveFragment.kt` - FileProvider patched to `requireContext().packageName + ".fileprovider"`.
+- `app/src/main/java/com/example/MainActivity.kt` / `AppCatalog.kt` / `AppArtwork.kt` - launch case, tile, full-bleed icon (`ic_ported_zipxtract.png`).
+
+Port-specific lessons:
+- **Resource collision crash (2026-12-30):** `layout/activity_main` collided with NewPipe's `activity_main`, so ZipXtract inflated NewPipe's `FocusAwareDrawerLayout` and crashed in `NewPipeEditText`/`ToolbarSearchInputTheme` under `AppTheme`. Fixed by prefixing 29 ZipXtract resource base names with `zipxtract_` (layouts, drawables, mipmaps `ic_launcher*` except non-colliding `background`/`monochrome`, `xml` `backup_rules`/`data_extraction_rules`/`file_paths`, 22 strings) and renaming `ActivityMainBinding` -> `ZipxtractActivityMainBinding` and `FragmentMainBinding` -> `ZipxtractFragmentMainBinding`. Keep the `zipxtract_` prefix on new resources; if syncing upstream, re-check collisions rather than reintroducing bare `activity_main`/`ic_*`/`string` names.
+- `FileProvider` authority must be `requireContext().packageName + ".fileprovider"` (host plain `androidx.core.content.FileProvider`), never `${BuildConfig.APPLICATION_ID}.provider` (`${applicationId}.provider` belongs to OpenDocument's distinct `OdrFileProvider` class).
+- Manifest merger keys `<provider>` by `android:name` class, so ZipXtract uses the shared host `androidx.core.content.FileProvider` at `${applicationId}.fileprovider` with no provider entry in the port manifest.
+- Launch via `Class.forName("com.wirelessalien.zipxtract.activity.MainActivity", false, context.classLoader)` + `FLAG_ACTIVITY_NEW_TASK`; log `simpleName: message` to tag `ZipXtractLaunch` and toast on failure.
+- Icon tile uses full-square `drawable-nodpi/ic_ported_zipxtract.png` in `fullBleedLogos` (raw legacy `mipmap/ic_launcher.png` has transparent rounded corners).
+- Upstream GPLv3 license file is `ports/ZipXtract/License` (capital `L`).
+
 ## Final pre-PR checklist
 
 - [ ] Source copied under `ports/<app>/` with license files.
 - [ ] Only required modules included.
 - [ ] Manifest conflicts neutralized.
+- [ ] `res/` base-name collisions checked across host + all ports + AARs; colliding port names prefixed and merged APK XML verified.
 - [ ] Host bootstrap added and idempotent.
 - [ ] Launcher entry/icon/launch route added.
 - [ ] `gradle :app:compileDebugKotlin` passes.
-- [ ] `gradle :app:assembleDebug` passes.
+- [ ] `gradle :app:assembleDebug` passes and APK dex verified to contain every port class (0 missing, 0 duplicates).
 - [ ] Device smoke test done.
 - [ ] Docs + third-party notices updated.

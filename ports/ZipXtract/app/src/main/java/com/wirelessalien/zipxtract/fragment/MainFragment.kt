@@ -82,7 +82,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialSharedAxis
-import com.wirelessalien.zipxtract.BuildConfig
 import com.wirelessalien.zipxtract.R
 import com.wirelessalien.zipxtract.activity.SettingsActivity
 import com.wirelessalien.zipxtract.adapter.FileAdapter
@@ -105,7 +104,7 @@ import com.wirelessalien.zipxtract.databinding.BottomSheetCompressorArchiveBindi
 import com.wirelessalien.zipxtract.databinding.BottomSheetOptionBinding
 import com.wirelessalien.zipxtract.databinding.BottomSheetStorageSelectionBinding
 import com.wirelessalien.zipxtract.databinding.DialogFileInfoBinding
-import com.wirelessalien.zipxtract.databinding.FragmentMainBinding
+import com.wirelessalien.zipxtract.databinding.ZipxtractFragmentMainBinding
 import com.wirelessalien.zipxtract.databinding.ItemStorageSelectionBinding
 import com.wirelessalien.zipxtract.databinding.LayoutPermissionRequestBinding
 import com.wirelessalien.zipxtract.databinding.PasswordInputDialogBinding
@@ -187,7 +186,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
     private val fileOperationViewModel: FileOperationViewModel by activityViewModels()
     private lateinit var eProgressBar: LinearProgressIndicator
     private lateinit var aProgressBar: LinearProgressIndicator
-    private lateinit var binding: FragmentMainBinding
+    private lateinit var binding: ZipxtractFragmentMainBinding
     private var fileLoadingJob: Job? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var storageInfoJob: Job? = null
@@ -214,7 +213,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             // Permission granted
         } else {
             // Permission denied
-            Toast.makeText(requireContext(), getString(R.string.permission_denied), Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.zipxtract_permission_denied), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -238,7 +237,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = FragmentMainBinding.inflate(inflater, container, false)
+        binding = ZipxtractFragmentMainBinding.inflate(inflater, container, false)
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val isDialogShown = sharedPreferences.getBoolean("isInfoDialogShown", false)
@@ -339,7 +338,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
                         if (dirPath.isNotEmpty()) {
                             Snackbar.make(binding.root, getString(R.string.open_folder), Snackbar.LENGTH_LONG)
                                 .setAnchorView(binding.mainFab)
-                                .setAction(getString(R.string.ok)) {
+                                .setAction(getString(R.string.zipxtract_ok)) {
                                     navigateToPath(dirPath)
                                 }
                                 .show()
@@ -397,7 +396,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
                         if (dirPath != null) {
                             Snackbar.make(binding.root, getString(R.string.open_folder), Snackbar.LENGTH_LONG)
                                 .setAnchorView(binding.mainFab)
-                                .setAction(getString(R.string.ok)) {
+                                .setAction(getString(R.string.zipxtract_ok)) {
                                     navigateToPath(dirPath)
                                 }
                                 .show()
@@ -816,7 +815,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.info_tip))
             .setMessage(getString(R.string.info_tip_description))
-            .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { dialog, _ ->
                 sharedPreferences.edit {
                     putBoolean("isInfoDialogShown", true)
                 }
@@ -1205,7 +1204,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             updateAdapterWithFullList()
         } else {
             Toast.makeText(requireContext(),
-                getString(R.string.permission_denied), Toast.LENGTH_SHORT).show()
+                getString(R.string.zipxtract_permission_denied), Toast.LENGTH_SHORT).show()
             requireActivity().finish()
         }
     }
@@ -1241,7 +1240,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
                 updateAdapterWithFullList()
             } else {
                 // Permission denied
-                Toast.makeText(requireContext(), getString(R.string.permission_denied), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.zipxtract_permission_denied), Toast.LENGTH_SHORT).show()
                 requireActivity().finish()
             }
         } else {
@@ -1251,7 +1250,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
                 updateAdapterWithFullList()
             } else {
                 // Permission denied
-                Toast.makeText(requireContext(), getString(R.string.permission_denied), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.zipxtract_permission_denied), Toast.LENGTH_SHORT).show()
                 requireActivity().finish()
             }
         }
@@ -1565,7 +1564,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         }
 
         binding.btnOpenWith.setOnClickListener {
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
+            val uri = FileProvider.getUriForFile(requireContext().applicationContext, requireContext().packageName + ".fileprovider", file)
             val mime: String = getMimeType(uri.toString())
 
             // Open file with user selected app
@@ -1573,7 +1572,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             intent.setDataAndType(uri, mime)
 
-            startActivity(Intent.createChooser(intent, getString(R.string.open_with)))
+            startActivity(Intent.createChooser(intent, getString(R.string.zipxtract_open_with)))
             bottomSheetDialog.dismiss()
         }
 
@@ -1594,7 +1593,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         }
 
         binding.btnShare.setOnClickListener {
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
+            val uri = FileProvider.getUriForFile(requireContext().applicationContext, requireContext().packageName + ".fileprovider", file)
             val mime: String = getMimeType(uri.toString())
 
             val intent = Intent(Intent.ACTION_SEND)
@@ -1839,7 +1838,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         }
 
         binding.btnShare.setOnClickListener {
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
+            val uri = FileProvider.getUriForFile(requireContext().applicationContext, requireContext().packageName + ".fileprovider", file)
             val mime: String = getMimeType(uri.toString())
 
             val intent = Intent(Intent.ACTION_SEND)
@@ -1853,7 +1852,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
 
         binding.btnOpenWith.setOnClickListener {
 
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
+            val uri = FileProvider.getUriForFile(requireContext().applicationContext, requireContext().packageName + ".fileprovider", file)
             val mime: String = getMimeType(uri.toString())
 
             // Open file with user selected app
@@ -1861,7 +1860,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             intent.setDataAndType(uri, mime)
 
-            startActivity(Intent.createChooser(intent, getString(R.string.open_with)))
+            startActivity(Intent.createChooser(intent, getString(R.string.zipxtract_open_with)))
             bottomSheetDialog.dismiss()
         }
 
@@ -1886,7 +1885,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -1902,7 +1901,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startRarExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -1918,7 +1917,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startMulti7zExtractionService(file, password.ifBlank { null }, destinationPath)
             }
@@ -1934,7 +1933,7 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startMultiZipExtractionService(file, password.ifBlank { null }, destinationPath)
             }

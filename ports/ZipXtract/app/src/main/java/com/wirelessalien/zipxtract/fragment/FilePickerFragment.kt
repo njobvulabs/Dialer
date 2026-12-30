@@ -125,10 +125,10 @@ class FilePickerFragment : BottomSheetDialogFragment(), FilePickerAdapter.OnItem
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.add_folder_confirmation_title))
                 .setMessage(getString(R.string.add_folder_confirmation_message, folder.name))
-                .setNegativeButton(resources.getString(R.string.cancel)) { dialog, _ ->
+                .setNegativeButton(resources.getString(R.string.zipxtract_cancel)) { dialog, _ ->
                     dialog.dismiss()
                 }
-                .setPositiveButton(resources.getString(R.string.add)) { _, _ ->
+                .setPositiveButton(resources.getString(R.string.zipxtract_add)) { _, _ ->
                     listener?.onFilesSelected(listOf(folder))
                     dismiss()
                 }
@@ -181,7 +181,7 @@ class FilePickerFragment : BottomSheetDialogFragment(), FilePickerAdapter.OnItem
         if (selectedCount > 0) {
             binding.btnSelect.text = getString(R.string.select_files, selectedCount)
         } else {
-            binding.btnSelect.text = getString(R.string.add)
+            binding.btnSelect.text = getString(R.string.zipxtract_add)
         }
     }
 

@@ -18,19 +18,19 @@
 
     <item
         android:id="@+id/menu_action_unselect_all"
-        android:icon="@drawable/ic_close"
+        android:icon="@drawable/zipxtract_ic_close"
         app:showAsAction="always"
-        android:title="@string/close" />
+        android:title="@string/zipxtract_close" />
 
     <item
         android:id="@+id/menu_action_select_all"
-        android:title="@string/select_all"
-        android:icon="@drawable/ic_select_all"
+        android:title="@string/zipxtract_select_all"
+        android:icon="@drawable/zipxtract_ic_select_all"
         app:showAsAction="always" />
 
     <item
         android:id="@+id/menu_action_invert_selection"
-        android:title="@string/invert_selection"
+        android:title="@string/zipxtract_invert_selection"
         android:icon="@drawable/ic_invert_selection"
         app:showAsAction="always" />
 
@@ -52,7 +52,7 @@
 
     <item
         android:id="@+id/menu_action_delete"
-        android:title="@string/delete"
+        android:title="@string/zipxtract_delete"
         app:showAsAction="ifRoom" />
 
 </menu>

@@ -1440,11 +1440,21 @@ fun MainAppContent(viewModel: MainViewModel) {
                         }
                         "zipxtract" -> {
                             runCatching {
-                                val intent = android.content.Intent(context, Class.forName("com.wirelessalien.zipxtract.activity.MainActivity"))
+                                val cls = Class.forName(
+                                    "com.wirelessalien.zipxtract.activity.MainActivity",
+                                    false,
+                                    context.classLoader
+                                )
+                                val intent = android.content.Intent(context, cls)
                                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                                 context.startActivity(intent)
                             }.onFailure {
-                                android.widget.Toast.makeText(context, "ZipXtract unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                                android.util.Log.e("ZipXtractLaunch", "Failed to launch ZipXtract", it)
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "ZipXtract unavailable: ${it.javaClass.simpleName}: ${it.message}",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
                             }
                         }
                         else -> {

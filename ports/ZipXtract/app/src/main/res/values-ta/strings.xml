@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cancel">ரத்துசெய்</string>
+    <string name="zipxtract_cancel">ரத்துசெய்</string>
     <string name="extract">பிரித்தெடுக்கவும்</string>
     <string name="create_zip">காப்பக சிப்</string>
     <string name="no_file_selected">எந்தக் கோப்பும் தேர்வு செய்யப் படவில்லை</string>
@@ -19,29 +19,29 @@
     <string name="encryption_strength">குறியாக்க வலிமை</string>
     <string name="_ten">இயல்புநிலை 64KB</string>
     <string name="settings_info_text">கோப்புகளுக்கான இயல்புநிலை குறியாக்க முறை AES ஆகும், இது உயர் மட்ட பாதுகாப்பை வழங்குகிறது. இருப்பினும், AES குறியாக்கம் நேரத்தை எடுத்துக்கொள்ளும் என்பதை நினைவில் கொள்க, குறிப்பாக குறைந்த-இறுதி சாதனங்களில்.\n\n குறைந்த சக்திவாய்ந்த சாதனங்களைக் கொண்ட பயனர்களுக்கு, zip_standard போன்ற மாற்று பயன்படுத்தப்படலாம். இருப்பினும், இந்த முறை AES இன் அதே அளவிலான பாதுகாப்பை வழங்காது என்பதை நினைவில் கொள்க.\n\n பாதுகாப்பு உங்கள் முதன்மை அக்கறையாக இருந்தால், AES அதன் நீண்ட செயலாக்க நேரம் இருந்தபோதிலும் பயன்படுத்த நாங்கள் கடுமையாகப் பரிந்துரைக்கிறோம்.</string>
-    <string name="ok">சரி</string>
+    <string name="zipxtract_ok">சரி</string>
     <string name="enter_password">கடவுச்சொல்லை உள்ளிடவும்</string>
     <string name="zip_creation_success">சிப் கோப்பு வெற்றிகரமாக காப்பகப்படுத்தப்பட்டது</string>
     <string name="zip_creation_failed">சிப் கோப்பை காப்பகப்படுத்தும் பிழை</string>
     <string name="open_folder">திறந்த கோப்புறை</string>
     <string name="copied_to_clipboard">கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது</string>
-    <string name="permission_denied">இசைவு மறுக்கப்பட்டது</string>
+    <string name="zipxtract_permission_denied">இசைவு மறுக்கப்பட்டது</string>
     <string name="extraction_failed">பிரித்தெடுத்தல் தோல்வியடைந்தது</string>
     <string name="no_password">கடவுச்சொல் இல்லை</string>
     <string name="extraction_success">கோப்பு வெற்றிகரமாக பிரித்தெடுக்கப்பட்டது</string>
-    <string name="share">பயன்பாட்டு இணைப்பைப் பகிரவும்</string>
+    <string name="zipxtract_share">பயன்பாட்டு இணைப்பைப் பகிரவும்</string>
     <string name="sevenz_creation_success">7Z கோப்பு வெற்றிகரமாக காப்பகப்படுத்தப்பட்டது</string>
-    <string name="open_with">உடன் திறந்திருக்கும்</string>
+    <string name="zipxtract_open_with">உடன் திறந்திருக்கும்</string>
     <string name="compress_with">இதனுடன் அமுக்க:</string>
     <string name="confirm_delete">உறுதிப்படுத்தலை நீக்கு</string>
     <string name="confirm_delete_message">இந்த உருப்படியை நீக்க விரும்புகிறீர்களா?</string>
-    <string name="delete">நீக்கு</string>
+    <string name="zipxtract_delete">நீக்கு</string>
     <string name="file_path">பாதை</string>
     <string name="file_size">அளவு</string>
     <string name="last_modified">கடைசியாக மாற்றப்பட்டது</string>
     <string name="file_info">கோப்பு செய்தி</string>
     <string name="multi_part_extract">பல பகுதி சாறு:</string>
-    <string name="copy_text">நகலெடு</string>
+    <string name="zipxtract_copy_text">நகலெடு</string>
     <string name="info_tip">பயனுள்ள உதவிக்குறிப்பு</string>
     <string name="copying_files">நகலெடுக்கும்…</string>
     <string name="moving_files">நகரும்…</string>
@@ -79,21 +79,21 @@
     <string name="paste">ஒட்டு</string>
     <string name="storage">சேமிப்பு</string>
     <string name="archive">காப்பகம்</string>
-    <string name="home">வீடு</string>
+    <string name="zipxtract_home">வீடு</string>
     <string name="show_hide_selected_files">தேர்ந்தெடுக்கப்பட்ட கோப்புகளைக் காட்டவும்/மறைக்கவும்</string>
     <string name="copy_to">நகலெடுக்கவும்</string>
     <string name="action_settings">அமைப்புகள்</string>
-    <string name="select_all">அனைத்தையும் தெரிவுசெய்</string>
-    <string name="search">தேடல்</string>
+    <string name="zipxtract_select_all">அனைத்தையும் தெரிவுசெய்</string>
+    <string name="zipxtract_search">தேடல்</string>
     <string name="order">ஒழுங்கு</string>
     <string name="ascending">ஏறுதல்</string>
     <string name="descending">இறங்கு</string>
     <string name="sort_by">வரிசைப்படுத்தவும்</string>
-    <string name="name">பெயர்</string>
+    <string name="zipxtract_name">பெயர்</string>
     <string name="size">அளவு</string>
     <string name="time_of_creation">மாற்றியமைக்கப்பட்ட</string>
     <string name="extension">நீட்டிப்பு</string>
-    <string name="close">மூடு</string>
+    <string name="zipxtract_close">மூடு</string>
     <string name="extract_path">பிரித்தெடுக்கப்பட்ட கோப்புகள் கோப்புறை</string>
     <string name="archive_path">காப்பகப்படுத்தப்பட்ட கோப்புகள் கோப்புறை</string>
     <string name="archive_path_summary">இயல்புநிலை சாறு கோப்புறையை மாற்றவும்.\n இயல்புநிலை \"பெற்றோர் கோப்புறை\"</string>
@@ -102,7 +102,7 @@
     <string name="compression_success">சுருக்க வெற்றிகரமாக</string>
     <string name="archive_success">வெற்றிகரமாக காப்பகப்படுத்தப்பட்ட கோப்பு</string>
     <string name="tar_creation_success">தார் கோப்பு வெற்றிகரமாக காப்பகப்படுத்தப்பட்டது</string>
-    <string name="file_deleted">நீக்கப்பட்டது</string>
+    <string name="zipxtract_file_deleted">நீக்கப்பட்டது</string>
     <string name="operation_cancelled">செயல்பாடு ரத்து செய்யப்பட்டது</string>
     <string name="tar_creation_failed">தார் கோப்பை காப்பகப்படுத்தும் பிழை</string>
     <string name="unsupported_compression_format">இந்தச் சுருக்க வடிவம் ஆதரிக்கப்படவில்லை.</string>
@@ -114,6 +114,6 @@
     <string name="passwords_do_not_match">கடவுச்சொற்கள் பொருந்தவில்லை</string>
     <string name="wrong_password">தவறான கடவுச்சொல்</string>
     <string name="file_already_exists">கோப்பு ஏற்கனவே உள்ளது</string>
-    <string name="select">தேர்ந்தெடு</string>
+    <string name="zipxtract_select">தேர்ந்தெடு</string>
     <string name="compression_settings">சுருக்க அமைப்புகள்</string>
 </resources>

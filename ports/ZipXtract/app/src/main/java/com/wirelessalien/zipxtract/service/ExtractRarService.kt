@@ -185,7 +185,7 @@ class ExtractRarService : Service() {
             .setSmallIcon(R.drawable.ic_notification_icon)
             .setProgress(100, progress, progress == 0)
             .setOngoing(true)
-            .addAction(R.drawable.ic_close, getString(R.string.cancel), cancelPendingIntent)
+            .addAction(R.drawable.zipxtract_ic_close, getString(R.string.zipxtract_cancel), cancelPendingIntent)
 
         return builder.build()
     }
@@ -220,7 +220,7 @@ class ExtractRarService : Service() {
         } else {
             parentDir = if (useAppNameDir) {
                 val rootDir = File(Environment.getExternalStorageDirectory().absolutePath)
-                File(rootDir, getString(R.string.app_name)).apply {
+                File(rootDir, getString(R.string.zipxtract_app_name)).apply {
                     if (!exists()) {
                         mkdirs()
                     }

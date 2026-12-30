@@ -364,11 +364,11 @@ class SevenZipFragment : Fragment(), ArchiveItemAdapter.OnItemClickListener, Fil
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 archivePassword = dialogBinding.passwordInput.text.toString().ifEmpty { null }
                 openArchiveAndLoad(askPasswordOnFailure = false)
             }
-            .setNegativeButton(getString(R.string.cancel)) { _, _ ->
+            .setNegativeButton(getString(R.string.zipxtract_cancel)) { _, _ ->
                 Toast.makeText(
                     requireContext(),
                     getString(R.string.error_opening_archive, openError),
@@ -655,10 +655,10 @@ class SevenZipFragment : Fragment(), ArchiveItemAdapter.OnItemClickListener, Fil
         MaterialAlertDialogBuilder(context, R.style.MaterialDialog)
             .setTitle(getString(R.string.update_mode))
             .setView(dialogBinding.root)
-            .setNegativeButton(resources.getString(R.string.cancel)) { dialog, _ ->
+            .setNegativeButton(resources.getString(R.string.zipxtract_cancel)) { dialog, _ ->
                 dialog.dismiss()
             }
-            .setPositiveButton(resources.getString(R.string.add)) { _, _ ->
+            .setPositiveButton(resources.getString(R.string.zipxtract_add)) { _, _ ->
                 addFilesToArchive(files, selectedMode)
             }
             .show()
@@ -684,8 +684,8 @@ class SevenZipFragment : Fragment(), ArchiveItemAdapter.OnItemClickListener, Fil
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(dialogBinding.root)
-            .setPositiveButton(getString(R.string.ok), null)
-            .setNegativeButton(getString(R.string.cancel), null)
+            .setPositiveButton(getString(R.string.zipxtract_ok), null)
+            .setNegativeButton(getString(R.string.zipxtract_cancel), null)
             .show()
         // Set after show() so an empty password keeps the dialog open.
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
@@ -855,7 +855,7 @@ class SevenZipFragment : Fragment(), ArchiveItemAdapter.OnItemClickListener, Fil
         MaterialAlertDialogBuilder(requireContext(), R.style.MaterialDialog)
             .setTitle(getString(R.string.enter_password))
             .setView(binding.root)
-            .setPositiveButton(getString(R.string.ok)) { _, _ ->
+            .setPositiveButton(getString(R.string.zipxtract_ok)) { _, _ ->
                 val password = binding.passwordInput.text.toString()
                 startExtractionService(items, password.ifBlank { null }, destinationPath)
             }
@@ -941,7 +941,7 @@ class SevenZipFragment : Fragment(), ArchiveItemAdapter.OnItemClickListener, Fil
         val activity = activity as? AppCompatActivity
         activity?.findViewById<View>(R.id.tabLayout)?.visibility = View.VISIBLE
         activity?.supportActionBar?.setDisplayHomeAsUpEnabled(false)
-        activity?.supportActionBar?.title = getString(R.string.app_name)
+        activity?.supportActionBar?.title = getString(R.string.zipxtract_app_name)
     }
 
     override fun onDestroy() {

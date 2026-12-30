@@ -277,7 +277,7 @@ class ExtractArchiveService : Service() {
             .setSmallIcon(R.drawable.ic_notification_icon)
             .setProgress(100, progress, progress == 0)
             .setOngoing(true)
-            .addAction(R.drawable.ic_close, getString(R.string.cancel), cancelPendingIntent)
+            .addAction(R.drawable.zipxtract_ic_close, getString(R.string.zipxtract_cancel), cancelPendingIntent)
 
         return builder.build()
     }
@@ -330,7 +330,7 @@ class ExtractArchiveService : Service() {
                 }
             } else if (useAppNameDir) {
                 val rootDir = File(Environment.getExternalStorageDirectory().absolutePath)
-                parentDir = File(rootDir, getString(R.string.app_name))
+                parentDir = File(rootDir, getString(R.string.zipxtract_app_name))
                 if (!parentDir.exists()) {
                     parentDir.mkdirs()
                 }
@@ -763,7 +763,7 @@ class ExtractArchiveService : Service() {
             }
         } else if (useAppNameDir) {
             val rootDir = File(Environment.getExternalStorageDirectory().absolutePath)
-            parentDir = File(rootDir, getString(R.string.app_name))
+            parentDir = File(rootDir, getString(R.string.zipxtract_app_name))
             if (!parentDir.exists()) {
                 parentDir.mkdirs()
             }
@@ -902,7 +902,7 @@ class ExtractArchiveService : Service() {
                 }
             } else if (useAppNameDir) {
                 val rootDir = File(Environment.getExternalStorageDirectory().absolutePath)
-                parentDir = File(rootDir, getString(R.string.app_name))
+                parentDir = File(rootDir, getString(R.string.zipxtract_app_name))
                 if (!parentDir.exists()) {
                     parentDir.mkdirs()
                 }

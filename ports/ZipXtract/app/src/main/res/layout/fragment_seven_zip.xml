@@ -48,7 +48,7 @@
         app:boxCornerRadiusTopEnd="10dp"
         app:boxCornerRadiusTopStart="10dp"
         app:endIconMode="clear_text"
-        app:startIconDrawable="@drawable/ic_search">
+        app:startIconDrawable="@drawable/zipxtract_ic_search">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/searchArchiveInput"
@@ -124,7 +124,7 @@
             android:layout_alignParentEnd="true"
             android:layout_marginEnd="10dp"
             style="@style/Widget.Material3.Button.TonalButton"
-            android:text="@string/add"/>
+            android:text="@string/zipxtract_add"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancel_btn"
@@ -132,6 +132,6 @@
             android:layout_height="wrap_content"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_toStartOf="@id/fab_add_file"
-            android:text="@string/cancel"/>
+            android:text="@string/zipxtract_cancel"/>
     </RelativeLayout>
 </RelativeLayout>
