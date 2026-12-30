@@ -363,6 +363,7 @@ Port-specific lessons:
 - Icon tile uses full-square `drawable-nodpi/ic_ported_zipxtract.png` in `fullBleedLogos` (raw legacy `mipmap/ic_launcher.png` has transparent rounded corners).
 - Upstream GPLv3 license file is `ports/ZipXtract/License` (capital `L`).
 - Settings **About** and **Privacy Policy** entries were removed from `res/xml/preference.xml` and `SettingsFragment.kt` (2026-12-30), and unused `AboutFragment.kt`, `fragment_about.xml` and `ic_privacy_policy.xml` were deleted. `@string/privacy_policy` is kept for `layout_permission_request.xml` (`tv_privacy_policy` in `MainFragment.kt`); do not re-add the settings rows on upstream sync.
+- User-facing **Share** button `btnShare` was removed (2026-12-30) from `bottom_sheet_option.xml` and `bottom_sheet_compressor_archive.xml` (`btnFileInfo` `layout_toEndOf` now `@id/btnOpenWith`), its click handlers removed from `MainFragment.kt` and `ArchiveFragment.kt` (and `btnShare` `View.GONE` line from `SevenZipFragment.kt`, plus `src/ps`/`src/foss` `MainFragment.kt` kept consistent), and unused `res/drawable/zipxtract_ic_share.xml` deleted; do not re-add it on upstream sync. Incoming shares (`OpenWithActivity` `ACTION_SEND`/`ACTION_SEND_MULTIPLE` handling and `key_shared_archive_action` setting) are separate and stay.
 
 ## Final pre-PR checklist
 

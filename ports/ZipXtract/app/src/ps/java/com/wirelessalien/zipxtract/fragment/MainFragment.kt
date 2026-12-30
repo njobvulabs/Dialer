@@ -1593,19 +1593,6 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             }
         }
 
-        binding.btnShare.setOnClickListener {
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
-            val mime: String = getMimeType(uri.toString())
-
-            val intent = Intent(Intent.ACTION_SEND)
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.type = mime
-            intent.putExtra(Intent.EXTRA_STREAM, uri)
-
-            startActivity(Intent.createChooser(intent, getString(R.string.share_file)))
-            bottomSheetDialog.dismiss()
-        }
-
         binding.btnDelete.setOnClickListener {
             DeletionSafetyHelper.showDeleteConfirmationSheet(requireContext(), listOf(file)) {
                 bottomSheetDialog.dismiss()
@@ -1836,19 +1823,6 @@ class MainFragment : Fragment(), FileAdapter.OnItemClickListener, FileAdapter.On
             ) {
                 refreshAfterRename()
             }
-        }
-
-        binding.btnShare.setOnClickListener {
-            val uri = FileProvider.getUriForFile(requireContext().applicationContext, "${BuildConfig.APPLICATION_ID}.provider", file)
-            val mime: String = getMimeType(uri.toString())
-
-            val intent = Intent(Intent.ACTION_SEND)
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.type = mime
-            intent.putExtra(Intent.EXTRA_STREAM, uri)
-
-            startActivity(Intent.createChooser(intent, getString(R.string.share_file)))
-            bottomSheetDialog.dismiss()
         }
 
         binding.btnOpenWith.setOnClickListener {

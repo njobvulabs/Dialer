@@ -132,17 +132,6 @@
                     android:text="@string/zipxtract_open_with" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnShare"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:contentDescription="@string/share_file"
-                    android:tooltipText="@string/share_file"
-                    tools:targetApi="o"
-                    style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                    app:icon="@drawable/zipxtract_ic_share"/>
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFileInfo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
