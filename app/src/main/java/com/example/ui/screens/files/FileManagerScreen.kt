@@ -84,11 +84,6 @@ import java.util.*
 enum class ViewMode { LIST, GRID, COMPACT }
 enum class ClipboardOp { COPY, MOVE }
 
-private val ARCHIVE_MANAGER_EXTENSIONS = setOf("zip", "tar", "gz", "tgz", "tbz", "rar", "7z")
-
-private fun isArchiveManagerFile(item: MediaItem): Boolean =
-    !item.isDirectory && item.file.extension.lowercase() in ARCHIVE_MANAGER_EXTENSIONS
-
 // FileObserver is deprecated in favour of the StorageManager APIs, but those need
 // per-file change events to be polled anyway, and a single inotify watch is far
 // cheaper than the 2 s directory re-list this replaced.
@@ -133,7 +128,6 @@ fun FileManagerScreen(
     onOpenMedia: (File, String) -> Unit,
     onOpenVault: () -> Unit = {},
     onExtractText: (File) -> Unit = {},
-    onOpenArchiveManager: (List<File>) -> Unit = {},
     onExit: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -494,10 +488,6 @@ fun FileManagerScreen(
             runFileOp("Compress") { StorageHelper.zipFiles(payload, zipFile) }
             exitSelection()
         }
-        fun openArchiveSelected() {
-            onOpenArchiveManager(selectedItems.map { it.file })
-            exitSelection()
-        }
         fun openVaultSelected() {
             exitSelection()
             onOpenVault()
@@ -585,14 +575,6 @@ fun FileManagerScreen(
                                     leadingIcon = { Icon(AppIcons.FolderZip, contentDescription = null) }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Open Archive Manager") },
-                                    onClick = {
-                                        showSelectionActionsMenu = false
-                                        openArchiveSelected()
-                                    },
-                                    leadingIcon = { Icon(AppIcons.Archive, contentDescription = null) }
-                                )
-                                DropdownMenuItem(
                                     text = { Text("Open Encrypted Vault") },
                                     onClick = {
                                         showSelectionActionsMenu = false
@@ -617,9 +599,6 @@ fun FileManagerScreen(
                         }
                         IconButton(onClick = { compressSelected() }) {
                             Icon(AppIcons.FolderZip, contentDescription = "Compress to ZIP")
-                        }
-                        IconButton(onClick = { openArchiveSelected() }) {
-                            Icon(AppIcons.Archive, contentDescription = "Open Archive Manager")
                         }
                         IconButton(onClick = { openVaultSelected() }) {
                             Icon(AppIcons.Lock, contentDescription = "Open Encrypted Vault")
@@ -1392,12 +1371,6 @@ var showMenu by remember { mutableStateOf(false) }
                 onExtractText(item.file)
                 selectedFileForAction = null
             },
-            onOpenArchiveManager = if (isArchiveManagerFile(item)) {
-                {
-                    onOpenArchiveManager(listOf(item.file))
-                    selectedFileForAction = null
-                }
-            } else null,
             runOp = ::runFileOp
         )
     }
@@ -1662,7 +1635,6 @@ fun FileActionsDialog(
     onRename: (String) -> Unit,
     onDelete: () -> Unit,
     onExtractText: (() -> Unit)? = null,
-    onOpenArchiveManager: (() -> Unit)? = null,
     // Delegates a mutating operation to the screen's IO runner so archive
     // work never happens on the main thread just because it was started here.
     runOp: (label: String, block: () -> Boolean) -> Unit = { _, b -> b() }
@@ -1804,20 +1776,6 @@ fun FileActionsDialog(
                         Icon(AppIcons.ContentCut, contentDescription = null)
                         Spacer(modifier = Modifier.width(12.dp))
                         Text("Move / Cut", modifier = Modifier.weight(1f))
-                    }
-
-                    if (onOpenArchiveManager != null) {
-                        TextButton(
-                            onClick = {
-                                onOpenArchiveManager()
-                                onDismiss()
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(AppIcons.Archive, contentDescription = null)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text("Open in Archive Manager", modifier = Modifier.weight(1f))
-                        }
                     }
 
                     // ZIP / Archive Operations

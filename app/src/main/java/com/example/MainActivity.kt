@@ -388,7 +388,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -491,7 +491,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     // OCR "Take Photo" routes through the in-app camera, then returns here.
     var ocrCaptureRequested by remember { mutableStateOf(false) }
     var ocrPendingFile by remember { mutableStateOf<java.io.File?>(null) }
-    var archivePendingFiles by remember { mutableStateOf<List<java.io.File>>(emptyList()) }
     var scanPdfCaptureRequested by remember { mutableStateOf(false) }
 
     // Route share-sheet taps / web-app long-press downloads into the downloader.
@@ -973,11 +972,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             toolReturnToFiles = true
                             immersiveAppId = "ocr"
                         },
-                        onOpenArchiveManager = { files ->
-                            archivePendingFiles = files
-                            toolReturnToFiles = true
-                            immersiveAppId = "archivemanager"
-                        },
                         onExit = ::closeImmersive
                     )
                     "web" -> GeckoBrowserScreen(
@@ -1113,20 +1107,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             editorImageFile = null
                             editorImageUri = null
                             editorImageName = null
-                            closeImmersive()
-                        }
-                    )
-                    "archivemanager" -> com.example.ui.screens.archivemanager.ArchiveManagerScreen(
-                        viewModel = viewModel,
-                        pendingFiles = archivePendingFiles,
-                        onPendingConsumed = { archivePendingFiles = emptyList() },
-                        onOpenFiles = {
-                            archivePendingFiles = emptyList()
-                            immersiveReturnId = "archivemanager"
-                            immersiveAppId = "files"
-                        },
-                        onClose = {
-                            archivePendingFiles = emptyList()
                             closeImmersive()
                         }
                     )

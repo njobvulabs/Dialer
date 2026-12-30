@@ -28,7 +28,6 @@ object AppArtwork {
         "messages" to listOf(c(0xFF7C3AED), c(0xFF5B21B6)),
         // Apps
         "files" to listOf(c(0xFFF59E0B), c(0xFFD97706)),
-        "archivemanager" to listOf(c(0xFF8B5CF6), c(0xFF6D28D9)),
         "web" to listOf(c(0xFF0EA5E9), c(0xFF0369A1)),
         "camera" to listOf(c(0xFF475569), c(0xFF1E293B)),
         "audio" to listOf(c(0xFFEC4899), c(0xFFBE185D)),

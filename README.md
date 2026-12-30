@@ -87,9 +87,9 @@ under Settings → Appearance & Interface → Media thumbnails. Settings → Mai
 clear the preview cache and shows its size.
 
 Supported text/code/document files open in the **OpenDocument Reader** ported app, which renders
-them with its own document viewer. Archives open in the **Archive Manager**, which extracts ZIP,
-TAR, GZ, TGZ, TBZ, and 7z, including password-protected ZIP/7z. It can create ZIP/7z archives.
-RAR is recognised but cannot be extracted by the bundled library.
+them with its own document viewer. File Manager can compress selections to ZIP and extract
+ZIP/TAR/GZ/TGZ/TBZ archives from its per-file menu. The **ZipXtract** ported app handles archive
+management, including 7z and RAR extraction.
 
 Every user-facing file delete moves the file to the **Recycle Bin** instead of unlinking it. You
 can restore, delete forever, or empty the bin. Undo appears immediately after a delete. If
