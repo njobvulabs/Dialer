@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
 
     /** URL handed over from a share-sheet tap or a web-app long-press download. */
     private val externalDownloaderUrl = androidx.compose.runtime.mutableStateOf<String?>(null)
+    private val externalMediaRequest = androidx.compose.runtime.mutableStateOf<Pair<String, String>?>(null)
     private val pendingShortcut = androidx.compose.runtime.mutableStateOf<PendingShortcut?>(null)
     private data class PendingCall(val number: String, val simSlot: Int, val name: String?)
     private data class PendingShortcut(
@@ -172,6 +173,18 @@ class MainActivity : ComponentActivity() {
         if (intent.action == "com.example.action.OPEN_SHORTCUT" || intent.action == com.example.util.ShortcutUtil.SHORTCUT_ACTION) return
         if (intent.getBooleanExtra(EXTRA_OPEN_VNC, false)) {
             externalOpenVnc.value = true
+        }
+        if (intent.action == com.example.util.ExternalMediaOpen.ACTION_OPEN_MEDIA) {
+            val path = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_PATH)
+                ?.takeIf { it.isNotBlank() }
+            if (path != null) {
+                val file = File(path)
+                val mime = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_MIME).orEmpty()
+                if (file.isFile && com.example.util.ExternalMediaOpen.kindFor(file.extension, mime) != null) {
+                    externalMediaRequest.value = file.absolutePath to mime
+                }
+            }
+            return
         }
         val fromShare = intent.getStringExtra(Intent.EXTRA_TEXT)
         val explicit = intent.getStringExtra(EXTRA_OPEN_DOWNLOADER)
@@ -752,6 +765,45 @@ fun MainAppContent(viewModel: MainViewModel) {
             // Previously this fell off the end of the if/else chain and the tap did
             // nothing at all, so hand it to whatever else can handle it.
             openWithExternalApp(file, mimeType)
+        }
+    }
+
+    LaunchedEffect(externalMediaRequest.value) {
+        val req = externalMediaRequest.value ?: return@LaunchedEffect
+        externalMediaRequest.value = null
+        val file = File(req.first)
+        if (!file.isFile) return@LaunchedEffect
+        val mime = req.second.ifBlank { com.example.util.StorageHelper.getMimeType(file) }
+        val kind = com.example.util.ExternalMediaOpen.kindFor(file.extension, mime) ?: return@LaunchedEffect
+        immersiveReturnId = null
+        toolReturnToFiles = false
+        browserInitialUrl = null
+        isBrowserFullscreen = false
+        galleryViewerOpen = false
+        activeVideoFile = null
+        activeVideoPlaylist = emptyList()
+        activeStreamVideoUrl?.let { com.example.util.SambaMediaStream.stop() }
+        activeStreamVideoUrl = null
+        activeImageFile = null
+        activeImagePlaylist = emptyList()
+        activeImageIndex = 0
+        activeAudioFile = null
+        editorImageFile = null
+        editorImageUri = null
+        editorImageName = null
+        immersiveAppId = null
+        mainScreen = 0
+        when (kind) {
+            com.example.util.ExternalMediaOpen.KIND_IMAGE -> activeImageFile = file
+            com.example.util.ExternalMediaOpen.KIND_VIDEO -> {
+                activeVideoPlaylist = siblingVideos(file)
+                activeVideoFile = file
+                immersiveAppId = "video"
+            }
+            com.example.util.ExternalMediaOpen.KIND_AUDIO -> {
+                activeAudioFile = file
+                immersiveAppId = "audio"
+            }
         }
     }
 

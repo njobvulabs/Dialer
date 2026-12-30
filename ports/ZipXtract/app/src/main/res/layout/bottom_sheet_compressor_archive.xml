@@ -138,7 +138,7 @@
                     android:layout_marginEnd="4dp"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_alignParentStart="true"
-                    android:text="@string/zipxtract_open_with" />
+                    android:text="@string/btn_open" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnDelete"

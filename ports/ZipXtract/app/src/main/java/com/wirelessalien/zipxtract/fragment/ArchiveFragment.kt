@@ -82,6 +82,7 @@ import com.wirelessalien.zipxtract.helper.ChecksumUtils
 import com.wirelessalien.zipxtract.helper.EncryptionCheckHelper
 import com.wirelessalien.zipxtract.helper.FileOperationsDao
 import com.wirelessalien.zipxtract.helper.MultipartArchiveHelper
+import com.wirelessalien.zipxtract.helper.OpenFileHelper
 import com.wirelessalien.zipxtract.helper.PathUtils
 import com.wirelessalien.zipxtract.helper.Searchable
 import com.wirelessalien.zipxtract.helper.StorageHelper
@@ -700,19 +701,7 @@ class ArchiveFragment : Fragment(), FileAdapter.OnItemClickListener, Searchable 
         }
 
         binding.btnOpenWith.setOnClickListener {
-            val uri = FileProvider.getUriForFile(
-                requireContext().applicationContext,
-                requireContext().packageName + ".fileprovider",
-                file
-            )
-            val mime: String = getMimeType(uri.toString())
-
-            // Open file with user selected app
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.setDataAndType(uri, mime)
-
-            startActivity(Intent.createChooser(intent, getString(R.string.zipxtract_open_with)))
+            OpenFileHelper.open(requireContext(), file, getMimeType(file.absolutePath))
             bottomSheetDialog.dismiss()
         }
 
