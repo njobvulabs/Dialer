@@ -1,0 +1,1 @@
+Bildschirm live im Browser, Videoplayer oder VNC-Client zeigen

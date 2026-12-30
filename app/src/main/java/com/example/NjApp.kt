@@ -77,6 +77,10 @@ class NjApp : Application() {
 
         runCatching { com.example.util.NewPipeBootstrap.ensure(this) }
             .onFailure { Log.e(TAG, "NewPipe bootstrap failed", it) }
+        if (processName(this) == packageName) {
+            runCatching { info.dvkr.screenstream.ScreenStreamBootstrap.ensure(this) }
+                .onFailure { Log.e(TAG, "ScreenStream bootstrap failed", it) }
+        }
         if (!blackBoxInitialized) return
         runCatching { BlackBoxCore.get().doCreate() }
             .onFailure { Log.e(TAG, "BlackBox doCreate failed", it) }

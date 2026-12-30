@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.settings.CHANNEL_NOTIFICATION_SETTINGS" />
+        </intent>
+    </queries>
+
+    <application>
+
+        <activity
+            android:name="info.dvkr.screenstream.SingleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ScreenStream.Starting"
+            android:taskAffinity="${applicationId}.screenstream"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name="info.dvkr.screenstream.tile.TileActionService"
+            android:exported="false"
+            android:icon="@drawable/ic_tile_24dp"
+            android:label="@string/screenstream_app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

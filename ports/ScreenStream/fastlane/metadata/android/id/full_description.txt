@@ -1,0 +1,37 @@
+Bagikan seluruh layar atau satu aplikasi jika Android menawarkan pilihan tersebut. Beberapa orang dapat menonton secara bersamaan di komputer, ponsel, dan tablet.
+
+Berbagi lewat koneksi langsung di browser (MJPEG)
+
+Penonton membuka link atau memindai kode QR untuk menonton di browser.
+
+• Tidak perlu aplikasi tambahan atau akun.
+• Pangkas, putar, cerminkan, atau ubah ukuran gambar saat streaming.
+• Pantau koneksi penonton, frekuensi frame, dan trafik keluar.
+• Batasi akses dengan PIN. Bagikan link dan kode QR hanya kepada penonton Anda.
+• Tanpa audio atau enkripsi. Gunakan jaringan tepercaya atau VPN.
+
+Pemutar dan server media (RTSP)
+
+• Dalam mode server, pemutar seperti VLC terhubung langsung ke perangkat Anda. Gunakan jaringan tepercaya karena tidak ada sandi atau enkripsi.
+• Dalam mode klien, kirim satu stream ke server media seperti MediaMTX. Anda dapat login dan mengenkripsi koneksi.
+• Tambahkan audio mikrofon, audio internal, atau keduanya. Kedua opsi memerlukan izin akses mikrofon.
+• Audio internal memerlukan Android 10 atau yang lebih baru dan hanya dapat direkam jika Android dan aplikasi yang memutar audio mengizinkannya.
+
+Berbagi lewat aplikasi penampil (VNC)
+
+Penonton memasukkan alamat dan sandi di klien VNC untuk menyaksikan siaran langsung.
+
+• Kompatibel dengan klien seperti TigerVNC, AVNC, minimalVNC, dan Berbagi Layar di Mac.
+• Mendukung RFB 3.3 dan 3.8 dengan pengodean Raw dan ZRLE.
+• Penonton dapat terhubung sebelum Anda mulai dan tetap terhubung di antara sesi streaming.
+• Sesuaikan gambar dan pantau statistik secara real time saat streaming.
+• Hanya untuk menonton. Tanpa audio atau kontrol jarak jauh.
+• Gunakan jaringan tepercaya atau aktifkan enkripsi jika klien VNC Anda mendukung X509Plain (TLS).
+
+Persyaratan
+
+• Izinkan akses ke jaringan lokal jika diminta.
+• MJPEG, VNC, dan RTSP dalam mode server berfungsi tanpa internet jika penonton dapat terhubung langsung ke perangkat Anda, misalnya melalui jaringan Wi-Fi yang sama.
+• Anda mungkin perlu mengizinkan koneksi VPN, hotspot, dan tethering USB di setelan mode yang dipilih.
+• Wi-Fi tamu dan beberapa jaringan seluler dapat memblokir koneksi langsung.
+• Setiap penonton tambahan yang terhubung langsung menggunakan lebih banyak bandwidth.

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App and shared actions -->
+    <string name="app_action_back">ተመለስ</string>
+    <string name="app_action_close">ዝጋ</string>
+    <string name="app_action_exit">ውጣ</string>
+
+    <!-- Stream screen -->
+    <string name="app_stream_switching_modes">በማዘጋጀት ላይ…</string>
+    <string name="app_module_error_title">የሆነ ችግር ተፈጥሯል</string>
+    <string name="app_module_error_restart">ሁነታውን ዳግም አስጀምር</string>
+
+    <string name="app_exit_dialog_title">ከScreenStream መውጣት ይፈልጋሉ?</string>
+    <string name="app_exit_dialog_message">ንቁ ስርጭት ካለ ይቆማል።</string>
+
+    <!-- Streaming method chooser -->
+    <string name="app_method_label">የስርጭት ዘዴ</string>
+    <string name="app_method_choose">የስርጭት ዘዴ ይምረጡ</string>
+    <string name="app_method_details">ዝርዝሮች</string>
+    <string name="app_method_details_description">የ%1$s ዝርዝሮች</string>
+    <string name="app_method_benefits">ጥቅሞች</string>
+    <string name="app_method_things_to_know">ማወቅ ያለብዎት</string>
+
+    <!-- App settings -->
+    <string name="app_settings_title">የመተግበሪያ ቅንብሮች</string>
+
+    <string name="app_pref_language">የመተግበሪያ ቋንቋ</string>
+    <string name="app_pref_language_summary">ለዚህ መተግበሪያ ቋንቋ ይምረጡ</string>
+    <string name="app_pref_language_system_default">የሥርዓት ነባሪ</string>
+
+    <string name="app_pref_dark_theme">ጨለማ ገጽታ</string>
+    <string name="app_pref_dark_theme_summary">ጨለማ ገጽታ መቼ ጥቅም ላይ እንደሚውል</string>
+    <!-- Keep item order aligned with Always, Battery Saver/Follow system, Never. -->
+    <string-array name="app_pref_dark_theme_options_battery_saver">
+        <item>ሁልጊዜ</item>
+        <item>በባትሪ ቆጣቢ መሠረት</item>
+        <item>በጭራሽ</item>
+    </string-array>
+    <string-array name="app_pref_dark_theme_options_follow_system">
+        <item>ሁልጊዜ</item>
+        <item>ሥርዓቱን ተከተል</item>
+        <item>በጭራሽ</item>
+    </string-array>
+
+    <string name="app_pref_dynamic_color">ተለዋዋጭ ቀለም</string>
+    <string name="app_pref_dynamic_color_summary">የሥርዓት ቀለሞችን ይጠቀሙ</string>
+
+    <string name="app_pref_notifications">የመተግበሪያ ማሳወቂያዎች</string>
+    <string name="app_pref_notifications_summary">ማሳወቂያዎችን በሥርዓት ቅንብሮች ውስጥ ያስተዳድሩ</string>
+    <string name="app_pref_notifications_open_error">የማሳወቂያ ቅንብሮችን መክፈት አልተቻለም</string>
+
+    <string name="app_pref_add_tile">ሰቅን ወደ ፈጣን ቅንብሮች ያክሉ</string>
+    <string name="app_pref_add_tile_summary">መተግበሪያውን ይክፈቱ ወይም ንቁ ስርጭትን ያቁሙ</string>
+    <string name="app_pref_tile_already_added">ሰቁ ወደ ፈጣን ቅንብሮች አስቀድሞ ታክሏል</string>
+    <string name="app_pref_add_tile_error">ሰቁን ወደ ፈጣን ቅንብሮች ማከል አልተቻለም</string>
+
+    <string name="app_pref_save_error">ቅንብሩን ማስቀመጥ አልተቻለም</string>
+
+    <!-- About -->
+    <string name="app_about_title">ስለ</string>
+    <string name="app_about_version">ስሪት፡ %1$s</string>
+    <string name="app_about_developer">በDmytro Kryvoruchko የተሠራ</string>
+
+    <string name="app_about_rate_app">መተግበሪያ ደረጃ ይስጡ</string>
+    <string name="app_about_source_code">ምንጭ ኮድ</string>
+    <string name="app_about_terms_and_conditions">ውሎች እና ሁኔታዎች</string>
+    <string name="app_about_privacy_policy">የግላዊነት ፖሊሲ</string>
+    <string name="app_about_privacy_options">የግላዊነት አማራጮች</string>
+    <string name="app_about_license">ፈቃድ</string>
+    <string name="app_about_open_link_error">አገናኙን መክፈት አልተቻለም</string>
+    <string name="app_about_privacy_options_open_error">የግላዊነት አማራጮችን መክፈት አልተቻለም</string>
+
+    <!-- In-app update -->
+    <string name="app_update_title">ዝማኔ ወርዷል</string>
+    <string name="app_update_message">ማዘመን ስርጭቱን ያቆማል፣ መተግበሪያውንም ዳግም ያስጀምራል።</string>
+    <string name="app_update_available">ዝማኔ ይገኛል</string>
+    <string name="app_update_download">አውርድ</string>
+    <string name="app_update_downloading">ዝማኔን በማውረድ ላይ</string>
+    <string name="app_update_install">አዘምን</string>
+
+    <!-- Notifications -->
+    <string name="app_notification_channel_streaming">የስርጭት ማሳወቂያዎች</string>
+    <string name="app_notification_channel_error">የስህተት ማሳወቂያዎች</string>
+
+    <string name="app_notification_waiting_content">መተግበሪያውን ለመክፈት ይንኩ</string>
+    <string name="app_notification_streaming_title">በማሰራጨት ላይ…</string>
+    <string name="app_notification_streaming_content">ስርጭቱን ለማጠናቀቅ «አቁም»ን ይንኩ</string>
+    <string name="app_notification_stop">አቁም</string>
+
+    <string name="app_notification_error_title">ስህተት</string>
+    <string name="app_notification_error_recover">ወደነበረበት መልስ</string>
+
+    <!-- Quick Settings tile -->
+    <!-- When idle, the tile opens the app; it does not start capture. -->
+    <string name="app_tile_open">ScreenStreamን ክፈት</string>
+    <string name="app_tile_stop">ስርጭት አቁም</string>
+</resources>

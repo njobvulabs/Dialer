@@ -84,6 +84,12 @@ android {
   }
 }
 
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-Xskip-prerelease-check")
+  }
+}
+
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
 
 // Some unused dependencies are commented out below instead of being removed.
@@ -159,6 +165,7 @@ dependencies {
   implementation(project(":feurtok"))
   implementation(project(":opendocument"))
   implementation(project(":zipxtract"))
+  implementation(project(":screenstream"))
   implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
   implementation(libs.xz)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
@@ -167,6 +174,12 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  testImplementation(project(":screenstream-streaming-core"))
+  testImplementation(project(":screenstream-analytics"))
+  testImplementation(project(":screenstream-shared"))
+  testImplementation("io.insert-koin:koin-core:4.1.0")
+  testImplementation("io.insert-koin:koin-android:4.1.0")
+  testImplementation("io.insert-koin:koin-compose:4.1.0")
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)

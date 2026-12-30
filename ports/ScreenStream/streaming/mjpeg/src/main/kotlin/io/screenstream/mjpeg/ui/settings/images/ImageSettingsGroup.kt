@@ -1,0 +1,67 @@
+package io.screenstream.mjpeg.ui.settings.images
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import io.screenstream.mjpeg.R
+import io.screenstream.mjpeg.settings.ImageSettings
+import io.screenstream.mjpeg.settings.MjpegSettings
+import io.screenstream.mjpeg.ui.settings.SettingSearchGroup
+import io.screenstream.mjpeg.ui.settings.SettingSearchInfo
+import io.screenstream.mjpeg.ui.settings.SettingsGroupCard
+import io.screenstream.mjpeg.ui.settings.rememberMjpegSettingsSave
+
+internal val imageSettingSearchEntries: List<SettingSearchInfo> = listOf(
+    CaptureAreaSearch.info,
+    CropSearch.info,
+    SizeSearch.info,
+    RotationSearch.info,
+    MirrorSearch.info,
+    GrayscaleSearch.info,
+    JpegQualitySearch.info,
+    FrameRateSearch.info,
+    JpegBackendSearch.info,
+)
+
+@Composable
+internal fun ImageSettingsGroup(
+    imageSettings: ImageSettings,
+    mjpegSettings: MjpegSettings,
+    editPolicy: MjpegSettings.EditPolicy,
+    visibleSettings: Set<SettingSearchInfo>?,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+) {
+    val save = rememberMjpegSettingsSave(
+        settings = mjpegSettings,
+        logTag = "Image.save",
+        logMessage = "Could not save image settings",
+        errorMessageRes = R.string.mjpeg_pref_image_save_error,
+        editPolicy = editPolicy,
+    )
+
+    fun updateImage(transform: ImageSettings.() -> ImageSettings) = save { copy(image = image.transform()) }
+
+    SettingsGroupCard(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        entries = imageSettingSearchEntries,
+        visibleSettings = visibleSettings,
+        group = SettingSearchGroup.Image,
+        iconRes = R.drawable.mjpeg_icon_image,
+        modifier = Modifier.fillMaxWidth(),
+    ) { searchInfo ->
+        when (searchInfo) {
+            CaptureAreaSearch.info -> CaptureAreaSettingItem(imageSettings.sourceRegion, ::updateImage)
+            CropSearch.info -> CropSettingItem(imageSettings.cropEnabled, imageSettings.cropInsets, ::updateImage)
+            SizeSearch.info -> SizeSettingItem(imageSettings, ::updateImage)
+            RotationSearch.info -> RotationSettingItem(imageSettings.rotation, ::updateImage)
+            MirrorSearch.info -> MirrorSettingItem(imageSettings.mirror, ::updateImage)
+            GrayscaleSearch.info -> GrayscaleSettingItem(imageSettings.colorMode, ::updateImage)
+            JpegQualitySearch.info -> JpegQualitySettingItem(imageSettings.jpegQuality, ::updateImage)
+            FrameRateSearch.info -> FrameRateSettingItem(imageSettings.frameRate, ::updateImage)
+            JpegBackendSearch.info -> JpegBackendSettingItem(imageSettings.jpegBackendMode, editPolicy.canEditStreamSetup, ::updateImage)
+            else -> Unit
+        }
+    }
+}

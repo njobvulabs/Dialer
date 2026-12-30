@@ -1,0 +1,37 @@
+Comparte toda la pantalla o una sola app si Android te ofrece esa opción. Varias personas pueden ver la transmisión a la vez en ordenadores, teléfonos y tabletas.
+
+Compartir directamente en el navegador (MJPEG)
+
+Para ver la transmisión en un navegador, los espectadores abren un enlace o escanean un código QR.
+
+• No necesitas otra app ni una cuenta.
+• Recorta, gira o refleja la imagen y cambia su tamaño durante la transmisión.
+• Consulta las conexiones de los espectadores, la frecuencia de fotogramas y el tráfico saliente.
+• Usa un PIN para limitar el acceso. Comparte los enlaces y códigos QR solo con los espectadores.
+• Sin audio ni cifrado. Usa una red de confianza o una VPN.
+
+Reproductores y servidores multimedia (RTSP)
+
+• En el modo servidor, los reproductores como VLC se conectan directamente a tu dispositivo. Usa una red de confianza porque no hay contraseña ni cifrado.
+• En el modo cliente, envía una sola transmisión a un servidor multimedia como MediaMTX. Puedes iniciar sesión y cifrar la conexión.
+• Añade el audio del micrófono, el audio interno o ambos. Las dos opciones requieren permiso de acceso al micrófono.
+• El audio interno requiere Android 10 o posterior y solo se captura si Android y la app que reproduce el sonido lo permiten.
+
+Compartir con una app de visualización (VNC)
+
+Para ver la transmisión en directo, los espectadores introducen la dirección y la contraseña en un cliente VNC.
+
+• Funciona con clientes como TigerVNC, AVNC, minimalVNC y Compartir Pantalla en Mac.
+• Admite RFB 3.3 y 3.8 con las codificaciones Raw y ZRLE.
+• Los espectadores pueden conectarse antes de que empieces y seguir conectados entre transmisiones.
+• Ajusta la imagen y consulta las estadísticas en tiempo real durante la transmisión.
+• Solo visualización. Sin audio ni control remoto.
+• Usa una red de confianza o activa el cifrado si tu cliente VNC admite X509Plain (TLS).
+
+Requisitos
+
+• Permite el acceso a la red local si se te solicita.
+• MJPEG, VNC y RTSP en modo servidor funcionan sin Internet si los espectadores pueden conectarse directamente a tu dispositivo, por ejemplo, en la misma red Wi-Fi.
+• Puede que tengas que permitir las conexiones por VPN, punto de acceso Wi-Fi o anclaje USB en los ajustes del modo elegido.
+• Las redes Wi-Fi de invitados y algunas redes móviles pueden bloquear las conexiones directas.
+• Cada espectador adicional que se conecta directamente consume más ancho de banda.

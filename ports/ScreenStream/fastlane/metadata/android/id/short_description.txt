@@ -1,0 +1,1 @@
+Bagikan layar secara live di browser, pemutar video, atau klien VNC

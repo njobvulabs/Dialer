@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App and shared actions -->
+    <string name="app_action_back">Kembali</string>
+    <string name="app_action_close">Tutup</string>
+    <string name="app_action_exit">Keluar</string>
+
+    <!-- Stream screen -->
+    <string name="app_stream_switching_modes">Menyiapkan…</string>
+    <string name="app_module_error_title">Terjadi kesalahan</string>
+    <string name="app_module_error_restart">Mulai ulang mode</string>
+
+    <string name="app_exit_dialog_title">Keluar dari ScreenStream?</string>
+    <string name="app_exit_dialog_message">Streaming yang aktif akan dihentikan.</string>
+
+    <!-- Streaming method chooser -->
+    <string name="app_method_label">Metode streaming</string>
+    <string name="app_method_choose">Pilih metode streaming</string>
+    <string name="app_method_details">Detail</string>
+    <string name="app_method_details_description">Detail untuk %1$s</string>
+    <string name="app_method_benefits">Kelebihan</string>
+    <string name="app_method_things_to_know">Yang perlu diketahui</string>
+
+    <!-- App settings -->
+    <string name="app_settings_title">Setelan aplikasi</string>
+
+    <string name="app_pref_language">Bahasa aplikasi</string>
+    <string name="app_pref_language_summary">Pilih bahasa untuk aplikasi ini</string>
+    <string name="app_pref_language_system_default">Default sistem</string>
+
+    <string name="app_pref_dark_theme">Tema gelap</string>
+    <string name="app_pref_dark_theme_summary">Kapan menggunakan tema gelap</string>
+    <!-- Keep item order aligned with Always, Battery Saver/Follow system, Never. -->
+    <string-array name="app_pref_dark_theme_options_battery_saver">
+        <item>Selalu</item>
+        <item>Diatur oleh Penghemat Baterai</item>
+        <item>Tidak pernah</item>
+    </string-array>
+    <string-array name="app_pref_dark_theme_options_follow_system">
+        <item>Selalu</item>
+        <item>Ikuti sistem</item>
+        <item>Tidak pernah</item>
+    </string-array>
+
+    <string name="app_pref_dynamic_color">Warna dinamis</string>
+    <string name="app_pref_dynamic_color_summary">Gunakan warna sistem</string>
+
+    <string name="app_pref_notifications">Notifikasi aplikasi</string>
+    <string name="app_pref_notifications_summary">Kelola notifikasi di setelan sistem</string>
+    <string name="app_pref_notifications_open_error">Tidak dapat membuka setelan notifikasi</string>
+
+    <string name="app_pref_add_tile">Tambahkan kartu Setelan Cepat</string>
+    <string name="app_pref_add_tile_summary">Buka aplikasi atau hentikan streaming yang aktif</string>
+    <string name="app_pref_tile_already_added">Kartu Setelan Cepat sudah ditambahkan</string>
+    <string name="app_pref_add_tile_error">Tidak dapat menambahkan kartu Setelan Cepat</string>
+
+    <string name="app_pref_save_error">Tidak dapat menyimpan setelan</string>
+
+    <!-- About -->
+    <string name="app_about_title">Tentang</string>
+    <string name="app_about_version">Versi: %1$s</string>
+    <string name="app_about_developer">Dikembangkan oleh Dmytro Kryvoruchko</string>
+
+    <string name="app_about_rate_app">Nilai aplikasi</string>
+    <string name="app_about_source_code">Kode sumber</string>
+    <string name="app_about_terms_and_conditions">Syarat dan Ketentuan</string>
+    <string name="app_about_privacy_policy">Kebijakan privasi</string>
+    <string name="app_about_privacy_options">Opsi privasi</string>
+    <string name="app_about_license">Lisensi</string>
+    <string name="app_about_open_link_error">Tidak dapat membuka link</string>
+    <string name="app_about_privacy_options_open_error">Tidak dapat membuka opsi privasi</string>
+
+    <!-- In-app update -->
+    <string name="app_update_title">Update didownload</string>
+    <string name="app_update_message">Mengupdate akan menghentikan streaming dan memulai ulang aplikasi.</string>
+    <string name="app_update_available">Update tersedia</string>
+    <string name="app_update_download">Download</string>
+    <string name="app_update_downloading">Mendownload update</string>
+    <string name="app_update_install">Update</string>
+
+    <!-- Notifications -->
+    <string name="app_notification_channel_streaming">Notifikasi streaming</string>
+    <string name="app_notification_channel_error">Notifikasi kesalahan</string>
+
+    <string name="app_notification_waiting_content">Ketuk untuk membuka aplikasi</string>
+    <string name="app_notification_streaming_title">Streaming…</string>
+    <string name="app_notification_streaming_content">Ketuk Hentikan untuk mengakhiri streaming</string>
+    <string name="app_notification_stop">Hentikan</string>
+
+    <string name="app_notification_error_title">Kesalahan</string>
+    <string name="app_notification_error_recover">Pulihkan</string>
+
+    <!-- Quick Settings tile -->
+    <!-- When idle, the tile opens the app; it does not start capture. -->
+    <string name="app_tile_open">Buka ScreenStream</string>
+    <string name="app_tile_stop">Hentikan streaming</string>
+</resources>

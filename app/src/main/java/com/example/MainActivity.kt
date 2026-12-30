@@ -1505,6 +1505,16 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 android.widget.Toast.makeText(context, "FeurTok unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
+                        "screenstream" -> {
+                            runCatching {
+                                info.dvkr.screenstream.ScreenStreamBootstrap.ensure(context)
+                                val intent = android.content.Intent(context, Class.forName("info.dvkr.screenstream.SingleActivity"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                android.widget.Toast.makeText(context, "ScreenStream unavailable: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                         "opendocument" -> {
                             runCatching {
                                 val intent = android.content.Intent(context, Class.forName("app.opendocument.droid.ui.activity.MainActivity"))

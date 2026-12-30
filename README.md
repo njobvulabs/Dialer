@@ -112,7 +112,7 @@ through the shuffled order. Playback continues in a foreground service with a lo
 showing title, artist, album, artwork, position, scrubbing, and ±10 second seek. Audio ducks or
 pauses for focus changes and pauses when headphones are unplugged.
 
-**mpvEx** (vendored mpv-android based player), **NewPipe** (vendored YouTube/streaming client), and **OpenDocument Reader** (vendored OpenDocument.core document viewer) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid. The OpenDocument Reader renders supported document files when launched; the removed in-app Document Viewer does not render them.
+**mpvEx** (vendored mpv-android based player), **NewPipe** (vendored YouTube/streaming client), , **OpenDocument Reader** (vendored OpenDocument.core document viewer), and **ScreenStream** (screen mirroring over MJPEG, RTSP, and VNC) are available in the **Ported apps** launcher category. They keep their own UI/theme and are launched from the Home grid. ScreenStream runs inside the app process and captures the screen via Android MediaProjection with a foreground-service notification (optional mic audio for RTSP; changing its language setting also changes the app locale). The OpenDocument Reader renders supported document files when launched; the removed in-app Document Viewer does not render them.
 
 The **Video Player** has folder grouping, search, playlists, subtitles, PiP, speed, brightness,
 volume, screen lock, rotation, A-B loop, repeat, sleep timer, and resume position. Playlists are

@@ -1,0 +1,57 @@
+package io.screenstream.mjpeg.ui.settings.automation
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import io.screenstream.mjpeg.R
+import io.screenstream.mjpeg.settings.MjpegSettings
+import io.screenstream.mjpeg.settings.StreamBehaviorSettings
+import io.screenstream.mjpeg.ui.settings.SettingSearchGroup
+import io.screenstream.mjpeg.ui.settings.SettingSearchInfo
+import io.screenstream.mjpeg.ui.settings.SettingsGroupCard
+import io.screenstream.mjpeg.ui.settings.rememberMjpegSettingsSave
+
+internal val automationSettingSearchEntries: List<SettingSearchInfo> = listOf(
+    StopAfterAddressLossSearch.info,
+    ImageAfterStopSearch.info,
+    KeepScreenAwakeSearch.info,
+    StopWhenScreenTurnsOffSearch.info,
+    NotifySlowViewersSearch.info,
+)
+
+@Composable
+internal fun AutomationSettingsGroup(
+    behaviorSettings: StreamBehaviorSettings,
+    mjpegSettings: MjpegSettings,
+    visibleSettings: Set<SettingSearchInfo>?,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+) {
+    val save = rememberMjpegSettingsSave(
+        settings = mjpegSettings,
+        logTag = "Automation.save",
+        logMessage = "Could not save automation settings",
+        errorMessageRes = R.string.mjpeg_pref_automation_save_error,
+    )
+
+    fun updateBehavior(transform: StreamBehaviorSettings.() -> StreamBehaviorSettings) = save { copy(behavior = behavior.transform()) }
+
+    SettingsGroupCard(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        entries = automationSettingSearchEntries,
+        visibleSettings = visibleSettings,
+        group = SettingSearchGroup.Automation,
+        iconRes = R.drawable.mjpeg_icon_automation,
+        modifier = Modifier.fillMaxWidth(),
+    ) { searchInfo ->
+        when (searchInfo) {
+            StopAfterAddressLossSearch.info -> StopAfterAddressLossSettingItem(behaviorSettings.addressLossTimeoutSeconds, ::updateBehavior)
+            ImageAfterStopSearch.info -> ImageAfterStopSettingItem(behaviorSettings.postStopImage, ::updateBehavior)
+            KeepScreenAwakeSearch.info -> KeepScreenAwakeSettingItem(behaviorSettings.keepScreenAwake, ::updateBehavior)
+            StopWhenScreenTurnsOffSearch.info -> StopWhenScreenTurnsOffSettingItem(behaviorSettings.stopOnScreenOff, ::updateBehavior)
+            NotifySlowViewersSearch.info -> NotifySlowViewersSettingItem(behaviorSettings.notifySlowViewers, ::updateBehavior)
+            else -> Unit
+        }
+    }
+}

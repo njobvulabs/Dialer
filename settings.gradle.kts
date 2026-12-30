@@ -57,3 +57,33 @@ project(":opendocument").projectDir = file("ports/OpenDocument/app")
 
 include(":zipxtract")
 project(":zipxtract").projectDir = file("ports/ZipXtract/app")
+
+include(":screenstream")
+project(":screenstream").projectDir = file("ports/ScreenStream/app")
+
+include(":screenstream-shared")
+project(":screenstream-shared").projectDir = file("ports/ScreenStream/shared")
+
+include(":screenstream-analytics")
+project(":screenstream-analytics").projectDir = file("ports/ScreenStream/analytics")
+
+include(":screenstream-capture-engine")
+project(":screenstream-capture-engine").projectDir = file("ports/ScreenStream/capture/engine")
+
+include(":screenstream-encoder-jpeg")
+project(":screenstream-encoder-jpeg").projectDir = file("ports/ScreenStream/capture/encoder-jpeg")
+
+include(":screenstream-encoder-vnc")
+project(":screenstream-encoder-vnc").projectDir = file("ports/ScreenStream/capture/encoder-vnc")
+
+include(":screenstream-streaming-core")
+project(":screenstream-streaming-core").projectDir = file("ports/ScreenStream/streaming/core")
+
+include(":screenstream-mjpeg")
+project(":screenstream-mjpeg").projectDir = file("ports/ScreenStream/streaming/mjpeg")
+
+include(":screenstream-rtsp")
+project(":screenstream-rtsp").projectDir = file("ports/ScreenStream/streaming/rtsp")
+
+include(":screenstream-vnc")
+project(":screenstream-vnc").projectDir = file("ports/ScreenStream/streaming/vnc")

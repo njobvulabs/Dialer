@@ -78,7 +78,8 @@ val PORTED_APPS: List<AppItem> = listOf(
     AppItem("whatsgo2", "WhatsGo2", AppIcons.Chat, "WhatsApp bridge client (clone)", "whatsapp,chat,bridge,whatsgo2,clone", "Ported apps"),
     AppItem("feurtok", "FeurTok", AppIcons.MusicVideo, "TikTok web client", "tiktok,feurtok,video,short,web", "Ported apps"),
     AppItem("opendocument", "OpenDocument Reader", AppIcons.Description, "View and edit documents", "odt,docx,pdf,doc,reader,office", "Ported apps"),
-    AppItem("zipxtract", "ZipXtract", AppIcons.Archive, "Extract and create zip/tar/7z/rar archives", "zip,tar,7z,rar,compress,extract,archive,unarchive", "Ported apps")
+    AppItem("zipxtract", "ZipXtract", AppIcons.Archive, "Extract and create zip/tar/7z/rar archives", "zip,tar,7z,rar,compress,extract,archive,unarchive", "Ported apps"),
+    AppItem("screenstream", "ScreenStream", AppIcons.DesktopWindows, "Screen mirroring over MJPEG, RTSP and VNC", "screen,mirror,cast,mjpeg,rtsp,vnc,stream", "Ported apps")
 )
 
 /** The former "Web Apps" hub contents (launched through the Gecko activities). */

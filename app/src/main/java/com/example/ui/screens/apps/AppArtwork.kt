@@ -68,6 +68,7 @@ object AppArtwork {
         "feurtok" to listOf(c(0xFF111111), c(0xFF2B2B2B)),
         "opendocument" to listOf(c(0xFF2563EB), c(0xFF1E3A8A)),
         "zipxtract" to listOf(c(0xFF234766), c(0xFF152E43)),
+        "screenstream" to listOf(c(0xFF1D4ED8), c(0xFF1E3A8A)),
         // System
         "launchersettings" to listOf(c(0xFF64748B), c(0xFF1E293B)),
         "assistantsettings" to listOf(c(0xFF8B5CF6), c(0xFF3B0764)),
@@ -92,6 +93,7 @@ object AppArtwork {
         "feurtok" to R.drawable.ic_ported_feurtok,
         "opendocument" to R.drawable.ic_ported_opendocument,
         "zipxtract" to R.drawable.ic_ported_zipxtract,
+        "screenstream" to R.drawable.ic_ported_screenstream,
         "telegram" to R.drawable.ic_brand_telegram,
         "gemini" to R.drawable.ic_brand_gemini,
         "chatgpt" to R.drawable.ic_brand_chatgpt,
@@ -100,7 +102,7 @@ object AppArtwork {
         "gmail" to R.drawable.ic_brand_gmail
     )
 
-    private val fullBleedLogos = setOf("mpvex", "newpipe", "forklite", "whatsgo", "whatsgo2", "feurtok", "opendocument", "zipxtract")
+    private val fullBleedLogos = setOf("mpvex", "newpipe", "forklite", "whatsgo", "whatsgo2", "feurtok", "opendocument", "zipxtract", "screenstream")
 
     private val fallbackWashes = listOf(
         listOf(c(0xFF2563EB), c(0xFF1E3A8A)),

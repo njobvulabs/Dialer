@@ -55,6 +55,20 @@ zstd/7-Zip-JBinding/libarchive native libraries). The donation UI was removed
 like the other ported modules; upstream license/notice in
 `ports/ZipXtract/License`.
 
+## ScreenStream
+
+Source: https://github.com/dkrivoruchko/ScreenStream
+License: MIT (see `ports/ScreenStream/LICENSE`, Copyright (c) 2016 Dmytro Kryvoruchko)
+Version: 4.6.0
+
+This application includes a modified vendored copy of ScreenStream under
+`ports/ScreenStream/` (`info.dvkr.screenstream` and `io.screenstream` packages) as
+ten Android library modules for in-app screen mirroring over MJPEG, RTSP, and VNC.
+Play Store sources, WebRTC streaming modules/runtime, and ad/in-app-update/review
+integrations are omitted; the app bootstrap (`ScreenStreamBootstrap`) is embedded
+into the host process. The upstream MIT license text is kept in
+`ports/ScreenStream/LICENSE`.
+
 ## Bing wallpapers
 
 Launcher Bing wallpapers fetch daily image metadata and images from Microsoft Bing

@@ -11,7 +11,7 @@ plugins {
 }
 
 subprojects {
-  if (name == "mpvex" || name == "newpipe" || name == "opendocument" || name == "zipxtract") return@subprojects
+  if (name == "mpvex" || name == "newpipe" || name == "opendocument" || name == "zipxtract" || name.startsWith("screenstream")) return@subprojects
   plugins.withId("com.android.library") {
     extensions.configure<com.android.build.api.dsl.LibraryExtension>("android") {
       compileOptions {
