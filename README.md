@@ -237,10 +237,3 @@ real GMS services — expected; GMS install is optional, not a Play Integrity by
 a root prompt with `apt`/`dpkg`, Google DNS, multi-tab support, pinch zoom, extra keys, and a
 long-press Copy/Paste menu. Terminal settings live in the ⋮ menu. The terminal is always dark, and
 typing `exit` or closing the last tab returns to the launcher.
-
-**VNC Viewer** is a pure-Kotlin RFB client for external VNC servers. It supports RFB 3.8/3.7/3.3,
-None and VNC Auth, Raw, CopyRect, RRE, Hextile, Zlib, and DesktopSize. Saved passwords are
-encrypted with the Android Keystore. Touch controls include pointer move, tap/right-tap, scroll,
-pinch zoom, special keys, and text sending. Raw VNC is not encrypted; use a trusted network or
-VPN. The local Openbox Linux desktop/VM was removed permanently; VNC Viewer connects only to
-external VNC servers.

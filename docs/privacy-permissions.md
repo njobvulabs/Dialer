@@ -9,9 +9,8 @@ Bluetooth**, and Wi-Fi Transfer/Samba **share folder** / **Share name** wording.
 Vendored ports keep their own network/service behavior: mpvEx is a local/network media player, NewPipe accesses third-party services (e.g. YouTube/SoundCloud/PeerTube/media.ccc.de) directly from the device when used, and OpenDocument Reader/OpenDocument.core render documents locally without a network dependency. Launcher Bing wallpapers fetch daily image metadata and images from `https://www.bing.com/HPImageArchive.aspx` on demand (12-hour throttle, optional Wi-Fi-only mode) and cache them under `filesDir/bing_wallpapers`; images and copyright attribution remain Microsoft/third-party property and are shown in Launcher Settings. Review each port's upstream privacy/docs and license notices before redistribution.
 
 Backup & Restore writes one JSON file to `Download/NJ-Dialer`. Crash logs are written to
-`Download/NJCrash/`. VNC passwords use Android Keystore encryption and are never passed on a
-command line. yt-dlp cookie files are temporary and deleted after use. Private notes require the
-PIN to view **and** to export.
+`Download/NJCrash/`. yt-dlp cookie files are temporary and deleted after use. Private notes require
+the PIN to view **and** to export.
 
 The app may request phone, contacts, and call log access; SMS read/send; camera and microphone;
 media/files access including All-files access; notifications and notification listener access for

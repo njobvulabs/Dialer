@@ -49,7 +49,6 @@ object AppArtwork {
         "calculator" to listOf(c(0xFF4F46E5), c(0xFF312E81)),
         "stopwatch" to listOf(c(0xFF0F766E), c(0xFF134E4A)),
         "btinput" to listOf(c(0xFF1D4ED8), c(0xFF172554)),
-        "vnc" to listOf(c(0xFF334155), c(0xFF0F172A)),
         "wifishare" to listOf(c(0xFF0EA5E9), c(0xFF075985)),
         "samba" to listOf(c(0xFF059669), c(0xFF064E3B)),
         "ocr" to listOf(c(0xFFEA580C), c(0xFF9A3412)),

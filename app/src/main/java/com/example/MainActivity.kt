@@ -94,8 +94,6 @@ import kotlin.math.abs
 import java.io.File
 import top.niunaijun.blackbox.BlackBoxCore
 
-private val externalOpenVnc = androidx.compose.runtime.mutableStateOf(false)
-
 private fun isRemovedGeckoWebAppId(appId: String): Boolean =
     appId == "whatsapp" || appId == "whatsapp2"
 
@@ -126,7 +124,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_DOWNLOADER = "com.example.OPEN_DOWNLOADER"
-        const val EXTRA_OPEN_VNC = "com.example.OPEN_VNC"
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -171,9 +168,6 @@ class MainActivity : ComponentActivity() {
         intent ?: return
         handleShortcutIntent(intent)
         if (intent.action == "com.example.action.OPEN_SHORTCUT" || intent.action == com.example.util.ShortcutUtil.SHORTCUT_ACTION) return
-        if (intent.getBooleanExtra(EXTRA_OPEN_VNC, false)) {
-            externalOpenVnc.value = true
-        }
         if (intent.action == com.example.util.ExternalMediaOpen.ACTION_OPEN_MEDIA) {
             val path = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_PATH)
                 ?.takeIf { it.isNotBlank() }
@@ -401,7 +395,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager", "scanpdf",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager", "scanpdf", "vnc",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -1275,7 +1269,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                         )
                     }
                     "btinput" -> com.example.ui.screens.hid.BtInputScreen(viewModel = viewModel)
-                    "vnc" -> com.example.ui.screens.vnc.VncScreen(onClose = { closeImmersive() }, viewModel = viewModel)
                     "camera" -> CameraScreen(
                         onBack = {
                             ocrCaptureRequested = false
