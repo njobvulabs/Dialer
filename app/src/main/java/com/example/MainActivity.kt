@@ -1217,15 +1217,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     // The three built-in tools moved out of System Tools into the
                     // Tools tab; they are ordinary immersive routes now, so back
                     // (top-bar arrow or gesture) closes to the main pager.
-                    "qrscanner" -> com.example.ui.screens.qrscanner.QrScannerScreen(
-                        onClose = { closeImmersive() },
-                        onOpenUrl = { url ->
-                            browserInitialUrl = url
-                            immersiveReturnId = null
-                            isBrowserFullscreen = false
-                            immersiveAppId = "web"
-                        }
-                    )
                     "flashlight" -> com.example.ui.screens.flashlight.FlashlightScreen(
                         onBack = { closeImmersive() }
                     )

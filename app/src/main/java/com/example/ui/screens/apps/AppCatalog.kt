@@ -54,7 +54,6 @@ val TOOLS: List<AppItem> = listOf(
     AppItem("wifishare", "Wi-Fi Transfer", AppIcons.Wifi, "Share files over Wi-Fi", "share,network", "Tools"),
     AppItem("samba", "Samba Server", AppIcons.Dns, "Stream files from PC", "smb,network,pc", "Tools"),
     AppItem("ocr", "Text Extract", AppIcons.DocumentScanner, "Read text from pics", "scan,ocr,image", "Tools"),
-    AppItem("qrscanner", "QR Scanner", AppIcons.QrCodeScanner, "Scan QR & barcodes", "qr,barcode,scan", "Tools"),
     AppItem("vault", "Vault", AppIcons.Lock, "Private file vault", "private,secure,encrypted,files", "Tools"),
     AppItem("apkbackup", "APK Backup", AppIcons.Backup, "Back up apps", "apk,backup,install", "Tools"),
     AppItem("deviceinfo", "Phone Info", AppIcons.PhoneAndroid, "Device details", "info,battery,system", "Tools")

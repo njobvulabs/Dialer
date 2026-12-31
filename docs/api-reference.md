@@ -48,7 +48,6 @@
 | `"webapp:"` | Legacy WebView fallback (kept for restored state; hub no longer launches).
 | `"btinput"` | `BtInputScreen` | Bluetooth HID peripheral (mouse/keyboard).
 | `"bttransfer"` | `BtTransferScreen` | Bluetooth file transfer.
-| `"qrscanner"` | `QrScannerScreen` | QR code scanner via CameraX + ML Kit.
 | `"radio"` | `RadioScreen` | Internet radio player.
 | `"apkbackup"` | `DeviceInfoScreen` (initialTab=`"apps"`) | APK backup / installed apps list.
 | `"deviceinfo"` | `DeviceInfoScreen` (initialTab=`"info"`) | Phone info / battery / storage.

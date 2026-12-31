@@ -52,7 +52,6 @@ object AppArtwork {
         "wifishare" to listOf(c(0xFF0EA5E9), c(0xFF075985)),
         "samba" to listOf(c(0xFF059669), c(0xFF064E3B)),
         "ocr" to listOf(c(0xFFEA580C), c(0xFF9A3412)),
-        "qrscanner" to listOf(c(0xFF111827), c(0xFF374151)),
         "vault" to listOf(c(0xFFCA8A04), c(0xFF713F12)),
         "apkbackup" to listOf(c(0xFF16A34A), c(0xFF14532D)),
         "deviceinfo" to listOf(c(0xFF2563EB), c(0xFF1E3A8A)),
