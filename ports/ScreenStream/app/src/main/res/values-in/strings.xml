@@ -61,12 +61,7 @@
     <string name="app_about_version">Versi: %1$s</string>
     <string name="app_about_developer">Dikembangkan oleh Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">Nilai aplikasi</string>
-    <string name="app_about_source_code">Kode sumber</string>
-    <string name="app_about_terms_and_conditions">Syarat dan Ketentuan</string>
-    <string name="app_about_privacy_policy">Kebijakan privasi</string>
     <string name="app_about_privacy_options">Opsi privasi</string>
-    <string name="app_about_license">Lisensi</string>
     <string name="app_about_open_link_error">Tidak dapat membuka link</string>
     <string name="app_about_privacy_options_open_error">Tidak dapat membuka opsi privasi</string>
 

@@ -61,12 +61,7 @@
     <string name="app_about_version">Sürüm: %1$s</string>
     <string name="app_about_developer">Dmytro Kryvoruchko tarafından geliştirildi</string>
 
-    <string name="app_about_rate_app">Uygulamayı değerlendir</string>
-    <string name="app_about_source_code">Kaynak kodu</string>
-    <string name="app_about_terms_and_conditions">Şartlar ve Koşullar</string>
-    <string name="app_about_privacy_policy">Gizlilik politikası</string>
     <string name="app_about_privacy_options">Gizlilik seçenekleri</string>
-    <string name="app_about_license">Lisans</string>
     <string name="app_about_open_link_error">Bağlantı açılamadı</string>
     <string name="app_about_privacy_options_open_error">Gizlilik seçenekleri açılamadı</string>
 

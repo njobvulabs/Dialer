@@ -61,12 +61,7 @@
     <string name="app_about_version">Bertsioa: %1$s</string>
     <string name="app_about_developer">Dmytro Kryvoruchko-k garatua</string>
 
-    <string name="app_about_rate_app">Baloratu aplikazioa</string>
-    <string name="app_about_source_code">Iturburu-kodea</string>
-    <string name="app_about_terms_and_conditions">Baldintzak</string>
-    <string name="app_about_privacy_policy">Pribatutasun-politika</string>
     <string name="app_about_privacy_options">Pribatutasun-aukerak</string>
-    <string name="app_about_license">Lizentzia</string>
     <string name="app_about_open_link_error">Ezin izan da esteka ireki</string>
     <string name="app_about_privacy_options_open_error">Ezin izan dira pribatutasun-aukerak ireki</string>
 

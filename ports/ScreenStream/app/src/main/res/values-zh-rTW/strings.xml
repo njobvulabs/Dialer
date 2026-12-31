@@ -61,12 +61,7 @@
     <string name="app_about_version">版本：%1$s</string>
     <string name="app_about_developer">由 Dmytro Kryvoruchko 開發</string>
 
-    <string name="app_about_rate_app">為應用程式評分</string>
-    <string name="app_about_source_code">原始碼</string>
-    <string name="app_about_terms_and_conditions">使用條款和條件</string>
-    <string name="app_about_privacy_policy">隱私政策</string>
     <string name="app_about_privacy_options">隱私選項</string>
-    <string name="app_about_license">授權</string>
     <string name="app_about_open_link_error">無法開啟連結</string>
     <string name="app_about_privacy_options_open_error">無法開啟隱私選項</string>
 

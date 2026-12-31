@@ -61,12 +61,7 @@
     <string name="app_about_version">Versie: %1$s</string>
     <string name="app_about_developer">Gemaakt door Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">Beoordeel de app</string>
-    <string name="app_about_source_code">Broncode</string>
-    <string name="app_about_terms_and_conditions">Algemene voorwaarden</string>
-    <string name="app_about_privacy_policy">Privacybeleid</string>
     <string name="app_about_privacy_options">Privacyopties</string>
-    <string name="app_about_license">Licentie</string>
     <string name="app_about_open_link_error">Kan de link niet openen</string>
     <string name="app_about_privacy_options_open_error">Kan privacyopties niet openen</string>
 

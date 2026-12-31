@@ -61,12 +61,7 @@
     <string name="app_about_version">ვერსია: %1$s</string>
     <string name="app_about_developer">შემქმნელი: Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">აპის შეფასება</string>
-    <string name="app_about_source_code">საწყისი კოდი</string>
-    <string name="app_about_terms_and_conditions">წესები და პირობები</string>
-    <string name="app_about_privacy_policy">კონფიდენციალურობის პოლიტიკა</string>
     <string name="app_about_privacy_options">კონფიდენციალურობის პარამეტრები</string>
-    <string name="app_about_license">ლიცენზია</string>
     <string name="app_about_open_link_error">ბმული ვერ გაიხსნა</string>
     <string name="app_about_privacy_options_open_error">კონფიდენციალურობის პარამეტრები ვერ გაიხსნა</string>
 

@@ -61,12 +61,7 @@
     <string name="app_about_version">Versión: %1$s</string>
     <string name="app_about_developer">Desarrollado por Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">Valorar app</string>
-    <string name="app_about_source_code">Código fuente</string>
-    <string name="app_about_terms_and_conditions">Términos y condiciones</string>
-    <string name="app_about_privacy_policy">Política de privacidad</string>
     <string name="app_about_privacy_options">Opciones de privacidad</string>
-    <string name="app_about_license">Licencia</string>
     <string name="app_about_open_link_error">No se ha podido abrir el enlace</string>
     <string name="app_about_privacy_options_open_error">No se han podido abrir las opciones de privacidad</string>
 

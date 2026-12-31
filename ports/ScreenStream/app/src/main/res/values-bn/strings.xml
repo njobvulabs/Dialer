@@ -61,12 +61,7 @@
     <string name="app_about_version">সংস্করণ: %1$s</string>
     <string name="app_about_developer">তৈরি করেছেন Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">অ্যাপকে রেটিং দিন</string>
-    <string name="app_about_source_code">সোর্স কোড</string>
-    <string name="app_about_terms_and_conditions">শর্তাবলী</string>
-    <string name="app_about_privacy_policy">গোপনীয়তা নীতি</string>
     <string name="app_about_privacy_options">গোপনীয়তা বিকল্প</string>
-    <string name="app_about_license">লাইসেন্স</string>
     <string name="app_about_open_link_error">লিঙ্ক খোলা যায়নি</string>
     <string name="app_about_privacy_options_open_error">গোপনীয়তা বিকল্প খোলা যায়নি</string>
 

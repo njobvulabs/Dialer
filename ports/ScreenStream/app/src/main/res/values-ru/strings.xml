@@ -61,12 +61,7 @@
     <string name="app_about_version">Версия: %1$s</string>
     <string name="app_about_developer">Разработчик: Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">Оценить приложение</string>
-    <string name="app_about_source_code">Исходный код</string>
-    <string name="app_about_terms_and_conditions">Условия использования</string>
-    <string name="app_about_privacy_policy">Политика конфиденциальности</string>
     <string name="app_about_privacy_options">Параметры конфиденциальности</string>
-    <string name="app_about_license">Лицензия</string>
     <string name="app_about_open_link_error">Не удалось открыть ссылку</string>
     <string name="app_about_privacy_options_open_error">Не удалось открыть параметры конфиденциальности</string>
 

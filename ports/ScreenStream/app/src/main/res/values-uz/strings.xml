@@ -61,12 +61,7 @@
     <string name="app_about_version">Versiya: %1$s</string>
     <string name="app_about_developer">Dmytro Kryvoruchko tomonidan ishlab chiqilgan</string>
 
-    <string name="app_about_rate_app">Ilovani baholash</string>
-    <string name="app_about_source_code">Manba kodi</string>
-    <string name="app_about_terms_and_conditions">Foydalanish shartlari</string>
-    <string name="app_about_privacy_policy">Maxfiylik siyosati</string>
     <string name="app_about_privacy_options">Maxfiylik imkoniyatlari</string>
-    <string name="app_about_license">Litsenziya</string>
     <string name="app_about_open_link_error">Havolani ochib boʻlmadi</string>
     <string name="app_about_privacy_options_open_error">Maxfiylik imkoniyatlarini ochib boʻlmadi</string>
 

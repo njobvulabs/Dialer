@@ -61,12 +61,7 @@
     <string name="app_about_version">संस्करण: %1$s</string>
     <string name="app_about_developer">Dmytro Kryvoruchko द्वारा विकसित</string>
 
-    <string name="app_about_rate_app">ऐप्लिकेशन को रेटिंग दें</string>
-    <string name="app_about_source_code">सोर्स कोड</string>
-    <string name="app_about_terms_and_conditions">शर्तें और नियम</string>
-    <string name="app_about_privacy_policy">गोपनीयता नीति</string>
     <string name="app_about_privacy_options">गोपनीयता विकल्प</string>
-    <string name="app_about_license">लाइसेंस</string>
     <string name="app_about_open_link_error">लिंक नहीं खुल सका</string>
     <string name="app_about_privacy_options_open_error">गोपनीयता विकल्प नहीं खुल सके</string>
 

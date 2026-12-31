@@ -61,12 +61,7 @@
     <string name="app_about_version">الإصدار: %1$s</string>
     <string name="app_about_developer">طوّره Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">قيّم التطبيق</string>
-    <string name="app_about_source_code">الرمز المصدري</string>
-    <string name="app_about_terms_and_conditions">الشروط والأحكام</string>
-    <string name="app_about_privacy_policy">سياسة الخصوصية</string>
     <string name="app_about_privacy_options">خيارات الخصوصية</string>
-    <string name="app_about_license">الترخيص</string>
     <string name="app_about_open_link_error">تعذّر فتح الرابط</string>
     <string name="app_about_privacy_options_open_error">تعذّر فتح خيارات الخصوصية</string>
 

@@ -61,12 +61,7 @@
     <string name="app_about_version">ورژن: %1$s</string>
     <string name="app_about_developer">تیار کردہ: Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">ایپ ریٹ کریں</string>
-    <string name="app_about_source_code">سورس کوڈ</string>
-    <string name="app_about_terms_and_conditions">شرائط و ضوابط</string>
-    <string name="app_about_privacy_policy">رازداری کی پالیسی</string>
     <string name="app_about_privacy_options">رازداری کے اختیارات</string>
-    <string name="app_about_license">لائسنس</string>
     <string name="app_about_open_link_error">لنک نہیں کھل سکا</string>
     <string name="app_about_privacy_options_open_error">رازداری کے اختیارات نہیں کھل سکے</string>
 

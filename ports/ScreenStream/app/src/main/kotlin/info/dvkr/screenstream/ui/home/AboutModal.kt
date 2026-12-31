@@ -1,7 +1,5 @@
 package info.dvkr.screenstream.ui.home
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
@@ -30,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -49,23 +46,6 @@ internal fun AboutModal(onDismissRequest: () -> Unit, dialogBounds: DpRect?) {
         val activity = LocalActivity.current
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         val scope = rememberCoroutineScope()
-
-        fun tryOpenUrl(url: String): Boolean {
-            val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            return try {
-                context.startActivity(intent)
-                true
-            } catch (_: ActivityNotFoundException) {
-                false
-            } catch (_: SecurityException) {
-                false
-            }
-        }
-
-        fun openUrl(url: String, fallbackUrl: String? = null) {
-            if (tryOpenUrl(url) || (fallbackUrl != null && tryOpenUrl(fallbackUrl))) return
-            Toast.makeText(context, R.string.app_about_open_link_error, Toast.LENGTH_SHORT).show()
-        }
 
         Column(
             modifier = Modifier
@@ -103,64 +83,41 @@ internal fun AboutModal(onDismissRequest: () -> Unit, dialogBounds: DpRect?) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
-            Column(modifier = Modifier.width(IntrinsicSize.Max)) {
-                val privacyOptionsAction = if (adMob.isPrivacyOptionsRequired && activity != null) {
-                    Triple(
-                        R.drawable.app_icon_settings,
-                        R.string.app_about_privacy_options,
-                        dropUnlessResumed {
-                            adMob.showPrivacyOptionsForm(activity) {
-                                if (scope.isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.app_about_privacy_options_open_error,
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                }
+            val privacyOptionsAction = if (adMob.isPrivacyOptionsRequired && activity != null) {
+                Triple(
+                    R.drawable.app_icon_settings,
+                    R.string.app_about_privacy_options,
+                    dropUnlessResumed {
+                        adMob.showPrivacyOptionsForm(activity) {
+                            if (scope.isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.app_about_privacy_options_open_error,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                             }
-                        },
-                    )
-                } else {
-                    null
-                }
-                val sourceUrl = "https://github.com/dkrivoruchko/ScreenStream"
-                val actions = listOfNotNull(
-                    Triple(R.drawable.app_icon_star_rate, R.string.app_about_rate_app) {
-                        openUrl(
-                            "market://details?id=${context.packageName}",
-                            fallbackUrl = "https://play.google.com/store/apps/details?id=${context.packageName}",
-                        )
-                    },
-                    Triple(R.drawable.app_icon_github, R.string.app_about_source_code) {
-                        openUrl(sourceUrl)
-                    },
-                    Triple(R.drawable.app_icon_receipt_long, R.string.app_about_terms_and_conditions) {
-                        openUrl("$sourceUrl/blob/master/TermsConditions.md")
-                    },
-                    Triple(R.drawable.app_icon_privacy_tip, R.string.app_about_privacy_policy) {
-                        openUrl("$sourceUrl/blob/master/PrivacyPolicy.md")
-                    },
-                    privacyOptionsAction,
-                    Triple(R.drawable.app_icon_license, R.string.app_about_license) {
-                        openUrl("$sourceUrl/blob/master/LICENSE")
+                        }
                     },
                 )
-                for ((iconRes, labelRes, onClick) in actions) {
-                    key(labelRes) {
-                        TextButton(
-                            onClick = onClick,
-                            enabled = labelRes != R.string.app_about_privacy_options || adMob.isPrivacyOptionsEnabled,
-                            modifier = Modifier
-                                .padding(vertical = 4.dp)
-                                .fillMaxWidth(),
-                        ) {
-                            Icon(
-                                painter = painterResource(iconRes),
-                                contentDescription = null,
-                                modifier = Modifier.padding(end = 8.dp),
-                            )
-                            Text(text = stringResource(labelRes), textAlign = TextAlign.Center)
-                        }
+            } else {
+                null
+            }
+            if (privacyOptionsAction != null) {
+                Column(modifier = Modifier.width(IntrinsicSize.Max)) {
+                    val (iconRes, labelRes, onClick) = privacyOptionsAction
+                    TextButton(
+                        onClick = onClick,
+                        enabled = adMob.isPrivacyOptionsEnabled,
+                        modifier = Modifier
+                            .padding(vertical = 4.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        Icon(
+                            painter = painterResource(iconRes),
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+                        Text(text = stringResource(labelRes), textAlign = TextAlign.Center)
                     }
                 }
             }

@@ -61,12 +61,7 @@
     <string name="app_about_version">バージョン: %1$s</string>
     <string name="app_about_developer">開発者: Dmytro Kryvoruchko</string>
 
-    <string name="app_about_rate_app">アプリを評価</string>
-    <string name="app_about_source_code">ソースコード</string>
-    <string name="app_about_terms_and_conditions">利用規約</string>
-    <string name="app_about_privacy_policy">プライバシーポリシー</string>
     <string name="app_about_privacy_options">プライバシーオプション</string>
-    <string name="app_about_license">ライセンス</string>
     <string name="app_about_open_link_error">リンクを開けませんでした</string>
     <string name="app_about_privacy_options_open_error">プライバシーオプションを開けませんでした</string>
 
