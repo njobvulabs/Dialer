@@ -1232,9 +1232,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                             immersiveAppId = "web"
                         }
                     )
-                    "qrgenerator" -> com.example.ui.screens.qrgenerator.QrGeneratorScreen(
-                        onClose = { closeImmersive() }
-                    )
                     "flashlight" -> com.example.ui.screens.flashlight.FlashlightScreen(
                         onBack = { closeImmersive() }
                     )
