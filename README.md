@@ -182,7 +182,7 @@ and BT Mouse & Keyboard follows Calculator.
 
 - **Reading and planning:** **Bible** (offline KJV + Chichewa *Mawu a Mulungu mu Chichewa
   Chalero*), **Nyimbo** (331 offline hymns; hymn 76 is a visible placeholder), **Calendar** (local
-  events), **Scan to PDF** (added photos only), and **Settings**.
+  events), and **Settings**.
 - **Everyday tools:** **Flashlight**, **Sound Recorder**, **Screen Recorder**, **Internet Radio**,
   **Calculator** (with history), **QR Generator** (text/URL → QR image saved to Pictures), and **Stopwatch & Timer** (laps and countdown).
 - **Device and network tools:** **BT Mouse & Keyboard**, **Wi-Fi Transfer**, **Samba Server**,

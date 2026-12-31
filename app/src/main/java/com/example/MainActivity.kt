@@ -401,7 +401,7 @@ fun MainAppContent(viewModel: MainViewModel) {
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
                     "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
-                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager",
+                    "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager", "scanpdf",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
             }
@@ -542,7 +542,6 @@ fun MainAppContent(viewModel: MainViewModel) {
     // OCR "Take Photo" routes through the in-app camera, then returns here.
     var ocrCaptureRequested by remember { mutableStateOf(false) }
     var ocrPendingFile by remember { mutableStateOf<java.io.File?>(null) }
-    var scanPdfCaptureRequested by remember { mutableStateOf(false) }
 
     // Route share-sheet taps / web-app long-press downloads into the downloader.
     LaunchedEffect(externalDownloaderUrl.value) {
@@ -1113,7 +1112,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     )
                     "notes" -> NotesScreen(viewModel = viewModel)
                     "calendar" -> com.example.ui.screens.calendar.CalendarScreen(viewModel)
-                    "scanpdf" -> com.example.ui.screens.scanpdf.ScanPdfScreen(viewModel)
                     "gallery" -> GalleryScreen(
                         viewModel = viewModel,
                         onBack = { immersiveAppId = null },
@@ -1284,7 +1282,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "camera" -> CameraScreen(
                         onBack = {
                             ocrCaptureRequested = false
-                            scanPdfCaptureRequested = false
                             closeImmersive()
                         },
                         onOpenMedia = openMediaHandler,
@@ -1299,17 +1296,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                                 ocrPendingFile = file
                                 immersiveReturnId = null
                                 immersiveAppId = "ocr"
-                            } else if (scanPdfCaptureRequested) {
-                                scanPdfCaptureRequested = false
-                                val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
-                                val ctx = this@MainActivity
-                                val intent = android.content.Intent(ctx, com.example.MainActivity::class.java).apply {
-                                    putExtra("scan_pdf_uri", uri.toString())
-                                    flags = android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                }
-                                startActivity(intent)
-                                immersiveReturnId = null
-                                immersiveAppId = "scanpdf"
                             }
                         }
                     )

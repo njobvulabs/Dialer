@@ -34,7 +34,6 @@ object AppArtwork {
         "video" to listOf(c(0xFFEF4444), c(0xFFB91C1C)),
         "notes" to listOf(c(0xFFEAB308), c(0xFFCA8A04)),
         "calendar" to listOf(c(0xFF3B82F6), c(0xFF1D4ED8)),
-        "scanpdf" to listOf(c(0xFFF97316), c(0xFFC2410C)),
         "gallery" to listOf(c(0xFFA855F7), c(0xFF7E22CE)),
         "imageeditor" to listOf(c(0xFF14B8A6), c(0xFF0F766E)),
         "downloads" to listOf(c(0xFF22C55E), c(0xFF15803D)),

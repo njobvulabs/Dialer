@@ -32,7 +32,6 @@ val APPS: List<AppItem> = listOf(
     AppItem("video", "Video Player", AppIcons.Movie, "Watch videos", "movies,player", "Apps"),
     AppItem("notes", "Notes & Tasks", AppIcons.EditNote, "Notes & checklists", "todo,memo", "Apps"),
     AppItem("calendar", "Calendar", AppIcons.CalendarToday, "Events & appointments", "schedule,appointments,birthdays", "Apps"),
-    AppItem("scanpdf", "Scan to PDF", AppIcons.DocumentScanner, "Turn pages into PDF", "scanner,document,ocr,pdf", "Apps"),
     AppItem("gallery", "Image Gallery", AppIcons.PhotoLibrary, "Photos by folder", "photos,pictures,images", "Apps"),
     AppItem("imageeditor", "Image Editor", AppIcons.Tune, "Crop, rotate & adjust photos", "photo,picture,edit,crop,filter,adjust", "Apps"),
     AppItem("downloads", "Downloads", AppIcons.FileDownload, "Downloaded files, exports & saves", "download,exports,notes,tasks,music,movies", "Apps"),
