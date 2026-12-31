@@ -139,7 +139,7 @@ public interface StreamingModule {
          * disable Start and prevent it from being dispatched. Preserve Stop and busy feedback.
          */
         @Composable
-        public fun CaptureActionButton(allowStart: Boolean, modifier: Modifier = Modifier)
+        public fun CaptureActionButton(allowStart: Boolean, modifier: Modifier)
 
         /**
          * Presents section-owned content using the app's current modal placement.
