@@ -386,7 +386,7 @@ fun StatusViewerScreen(
             statuses.getOrNull(page)?.let { status ->
                 StatusContent(
                     status = status,
-                    paused = paused,
+                    paused = paused || page != pagerState.currentPage,
                     onVideoProgress = { videoProgress = it },
                     onVideoEnded = { videoEnded = true },
                     onDownload = { onDownload(status) }
