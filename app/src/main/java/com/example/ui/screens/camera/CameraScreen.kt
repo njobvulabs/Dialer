@@ -306,7 +306,7 @@ fun CameraScreen(
     }
 
     var selectedMode by remember { mutableStateOf(TecnoMode.AI_CAM) }
-    var selectedAspectRatio by remember { mutableStateOf(AspectRatioMode.FULL) }
+    var selectedAspectRatio by remember { mutableStateOf(AspectRatioMode.RATIO_16_9) }
     var flash by remember { mutableStateOf(FlashMode.AUTO) }
     var hdrEnabled by remember { mutableStateOf(false) }
     var iso by remember { mutableIntStateOf(100) }
