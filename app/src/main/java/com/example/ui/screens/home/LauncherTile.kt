@@ -439,9 +439,10 @@ fun LauncherBackground(
         Crossfade(
             targetState = wallpaper,
             animationSpec = tween(durationMillis = 700),
-            label = "launcher_wallpaper"
+            label = "launcher_wallpaper",
+            modifier = modifier.fillMaxSize()
         ) { bitmap ->
-            WallpaperLayer(bitmap, opacity, modifier, scrim)
+            WallpaperLayer(bitmap, opacity, Modifier, scrim)
         }
     } else {
         WallpaperLayer(wallpaper, opacity, modifier, scrim)
@@ -460,6 +461,7 @@ private fun WallpaperLayer(
             bitmap = wallpaper,
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            alignment = Alignment.Center,
             modifier = modifier
                 .fillMaxSize()
                 .alpha(opacity)
