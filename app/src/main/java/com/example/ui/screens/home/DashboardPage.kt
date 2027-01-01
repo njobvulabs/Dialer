@@ -59,7 +59,8 @@ fun DashboardPage(
     val gridInsets = WindowInsets.systemBars.asPaddingValues()
     val appStoreItems = SystemShortcuts.items.filter {
         it.id == "system:apps" || it.id == "system:play" ||
-            it.id == "system:palm" || it.id == "system:phonemaster"
+            it.id == "system:palm" || it.id == "system:phonemaster" ||
+            it.id == "system:clock"
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
