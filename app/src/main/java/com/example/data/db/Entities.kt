@@ -13,6 +13,10 @@ data class ContactEntity(
     val groupName: String = "General",
     val isPrivate: Boolean = false,
     val avatarUri: String? = null,
+    val company: String = "",
+    val address: String = "",
+    val birthday: String = "",
+    val notes: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
 

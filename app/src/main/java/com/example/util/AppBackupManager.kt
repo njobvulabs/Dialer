@@ -158,7 +158,12 @@ object AppBackupManager {
                     .put("email", c.email)
                     .put("isFavorite", c.isFavorite)
                     .put("groupName", c.groupName)
-                    .put("isPrivate", c.isPrivate))
+                    .put("isPrivate", c.isPrivate)
+                    .put("avatarUri", c.avatarUri)
+                    .put("company", c.company)
+                    .put("address", c.address)
+                    .put("birthday", c.birthday)
+                    .put("notes", c.notes))
             }
         })
 
@@ -636,7 +641,12 @@ object AppBackupManager {
                                 email = o.optString("email"),
                                 isFavorite = o.optBoolean("isFavorite"),
                                 groupName = o.optString("groupName", "General"),
-                                isPrivate = o.optBoolean("isPrivate")
+                                isPrivate = o.optBoolean("isPrivate"),
+                                avatarUri = o.optString("avatarUri").ifBlank { null },
+                                company = o.optString("company"),
+                                address = o.optString("address"),
+                                birthday = o.optString("birthday"),
+                                notes = o.optString("notes")
                             )
                         )
                         contactCount++

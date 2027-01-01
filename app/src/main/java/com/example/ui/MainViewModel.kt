@@ -1688,6 +1688,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 c.put("email", it.email)
                 c.put("isFavorite", it.isFavorite)
                 c.put("isPrivate", it.isPrivate)
+                c.put("groupName", it.groupName)
+                c.put("avatarUri", it.avatarUri)
+                c.put("company", it.company)
+                c.put("address", it.address)
+                c.put("birthday", it.birthday)
+                c.put("notes", it.notes)
                 contactsArr.put(c)
             }
             json.put("contacts", contactsArr)
@@ -1725,7 +1731,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             phoneNumber = obj.getString("number"),
                             email = obj.optString("email", ""),
                             isFavorite = obj.optBoolean("isFavorite", false),
-                            isPrivate = obj.optBoolean("isPrivate", false)
+                            isPrivate = obj.optBoolean("isPrivate", false),
+                            groupName = obj.optString("groupName", "General"),
+                            avatarUri = obj.optString("avatarUri").ifBlank { null },
+                            company = obj.optString("company", ""),
+                            address = obj.optString("address", ""),
+                            birthday = obj.optString("birthday", ""),
+                            notes = obj.optString("notes", "")
                         )
                     )
                 }

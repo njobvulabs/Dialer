@@ -3,6 +3,8 @@ package com.example.ui.screens.contacts
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -23,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.data.db.ContactEntity
 import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
@@ -61,11 +65,19 @@ fun ContactsScreen(
     // Which multi-number person has its number list expanded. One at a time,
     // matching Call History / Notes / Gallery.
     var expandedContactId by remember { mutableStateOf<Long?>(null) }
+    var selectedGroup by remember { mutableStateOf("All") }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
 
     val favoriteContacts = remember(allContacts) {
         allContacts.filter { it.isFavorite }.sortedBy { it.name.lowercase() }
+    }
+    val groups = remember(allContacts) {
+        listOf("All") + allContacts.map { it.groupName.trim().ifBlank { "General" } }
+            .distinct().sortedWith(compareBy<String> { if (it.equals("General", true)) "" else it.lowercase() }.thenBy { it.lowercase() })
+    }
+    LaunchedEffect(groups, selectedGroup) {
+        if (selectedGroup !in groups) selectedGroup = "All"
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -77,18 +89,24 @@ fun ContactsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val filteredContacts = remember(allContacts, query) {
+    val filteredContacts = remember(allContacts, query, selectedGroup) {
         val q = query.trim()
+        val groupFiltered = if (selectedGroup == "All") allContacts else {
+            allContacts.filter { it.groupName.trim().ifBlank { "General" }.equals(selectedGroup, ignoreCase = true) }
+        }
         if (q.isEmpty()) {
-            allContacts.sortedBy { it.name.lowercase() }
+            groupFiltered.sortedBy { it.name.lowercase() }
         } else {
-            // Match the name, OR any one of the contact's numbers compared on
-            // digits only — so typing `991234567` finds `+265 991 234 567`, and
-            // a match can never straddle the `", "` that joins a multi-number
-            // contact's field.
+            // Match name/number plus rich fields (company/email/group/address/notes/birthday).
             val qDigits = q.filter { it.isDigit() }
-            allContacts.filter { contact ->
+            groupFiltered.filter { contact ->
                 contact.name.contains(q, ignoreCase = true) ||
+                    contact.company.contains(q, ignoreCase = true) ||
+                    contact.email.contains(q, ignoreCase = true) ||
+                    contact.groupName.contains(q, ignoreCase = true) ||
+                    contact.address.contains(q, ignoreCase = true) ||
+                    contact.birthday.contains(q, ignoreCase = true) ||
+                    contact.notes.contains(q, ignoreCase = true) ||
                     (qDigits.isNotEmpty() && ContactNumbers.keys(contact.phoneNumber)
                         .any { it.contains(qDigits) }) ||
                     (q.any { it.isDigit() }.not() &&
@@ -147,11 +165,27 @@ fun ContactsScreen(
                     AppSearchField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = "Search contacts or numbers...",
+                        placeholder = "Search name, number, company, group...",
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp)
                     )
+                }
+
+                if (groups.size > 1) {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    ) {
+                        items(groups, key = { "group_$it" }) { group ->
+                            FilterChip(
+                                selected = selectedGroup == group,
+                                onClick = { selectedGroup = group },
+                                label = { Text(group) }
+                            )
+                        }
+                    }
                 }
 
                 // Favorites Horizontal Row (When no search query active)
@@ -393,16 +427,8 @@ fun ContactsScreen(
         ContactEditDialog(
             contact = null,
             onDismiss = { showAddDialog = false },
-            onSave = { name, phone, email, isFavorite, isPrivate ->
-                viewModel.saveContact(
-                    ContactEntity(
-                        name = name,
-                        phoneNumber = phone,
-                        email = email,
-                        isFavorite = isFavorite,
-                        isPrivate = isPrivate
-                    )
-                )
+            onSave = { updated ->
+                viewModel.saveContact(updated)
                 showAddDialog = false
             }
         )
@@ -413,16 +439,8 @@ fun ContactsScreen(
         ContactEditDialog(
             contact = contact,
             onDismiss = { editingContact = null },
-            onSave = { name, phone, email, isFavorite, isPrivate ->
-                viewModel.saveContact(
-                    contact.copy(
-                        name = name,
-                        phoneNumber = phone,
-                        email = email,
-                        isFavorite = isFavorite,
-                        isPrivate = isPrivate
-                    )
-                )
+            onSave = { updated ->
+                viewModel.saveContact(updated.copy(id = contact.id, createdAt = contact.createdAt))
                 editingContact = null
             }
         )
@@ -474,12 +492,22 @@ fun ContactRow(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = contact.name.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (contact.isFavorite) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    val avatar = contact.avatarUri
+                    if (!avatar.isNullOrBlank()) {
+                        AsyncImage(
+                            model = Uri.parse(avatar),
+                            contentDescription = "${contact.name} photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Text(
+                            text = contact.name.take(1).uppercase(),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (contact.isFavorite) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -539,6 +567,18 @@ fun ContactRow(
                                 )
                             }
                         }
+                    }
+                    val subtitle = listOf(contact.company.trim(), contact.groupName.trim().ifBlank { "General" })
+                        .filter { it.isNotBlank() && it != "General" }
+                        .joinToString(" • ")
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
 
@@ -672,65 +712,82 @@ fun ContactRow(
 fun ContactEditDialog(
     contact: ContactEntity?,
     onDismiss: () -> Unit,
-    onSave: (name: String, phone: String, email: String, isFavorite: Boolean, isPrivate: Boolean) -> Unit
+    onSave: (ContactEntity) -> Unit
 ) {
-    var name by remember { mutableStateOf(contact?.name ?: "") }
-    var phone by remember { mutableStateOf(contact?.phoneNumber ?: "") }
-    var email by remember { mutableStateOf(contact?.email ?: "") }
-    var isFavorite by remember { mutableStateOf(contact?.isFavorite ?: false) }
-    var isPrivate by remember { mutableStateOf(contact?.isPrivate ?: false) }
+    val context = LocalContext.current
+    var name by remember(contact?.id) { mutableStateOf(contact?.name ?: "") }
+    var phone by remember(contact?.id) { mutableStateOf(contact?.phoneNumber ?: "") }
+    var email by remember(contact?.id) { mutableStateOf(contact?.email ?: "") }
+    var groupName by remember(contact?.id) { mutableStateOf(contact?.groupName ?: "General") }
+    var company by remember(contact?.id) { mutableStateOf(contact?.company ?: "") }
+    var address by remember(contact?.id) { mutableStateOf(contact?.address ?: "") }
+    var birthday by remember(contact?.id) { mutableStateOf(contact?.birthday ?: "") }
+    var notes by remember(contact?.id) { mutableStateOf(contact?.notes ?: "") }
+    var avatarUri by remember(contact?.id) { mutableStateOf(contact?.avatarUri) }
+    var isFavorite by remember(contact?.id) { mutableStateOf(contact?.isFavorite ?: false) }
+    var isPrivate by remember(contact?.id) { mutableStateOf(contact?.isPrivate ?: false) }
+
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            avatarUri = uri.toString()
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (contact == null) "New Contact" else "Edit Contact") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Phone Number") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("Email (optional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        modifier = Modifier.size(56.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable { photoPicker.launch(arrayOf("image/*")) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val avatar = avatarUri
+                        if (!avatar.isNullOrBlank()) {
+                            AsyncImage(model = Uri.parse(avatar), contentDescription = "Contact photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        } else {
+                            Icon(AppIcons.Person, contentDescription = "Add photo", tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                    Column {
+                        TextButton(onClick = { photoPicker.launch(arrayOf("image/*")) }) { Text(if (avatarUri.isNullOrBlank()) "Add photo" else "Change photo") }
+                        if (!avatarUri.isNullOrBlank()) {
+                            TextButton(onClick = { avatarUri = null }) { Text("Remove") }
+                        }
+                    }
+                }
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone Number") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = company, onValueChange = { company = it }, label = { Text("Company (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = groupName, onValueChange = { groupName = it }, label = { Text("Group") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Address (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = birthday, onValueChange = { birthday = it }, label = { Text("Birthday (optional)") }, placeholder = { Text("YYYY-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = isFavorite,
                         onClick = { isFavorite = !isFavorite },
                         label = { Text("Favorite") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (isFavorite) AppIcons.Star else AppIcons.StarBorder,
-                                contentDescription = null
-                            )
-                        }
+                        leadingIcon = { Icon(imageVector = if (isFavorite) AppIcons.Star else AppIcons.StarBorder, contentDescription = null) }
                     )
                     FilterChip(
                         selected = isPrivate,
                         onClick = { isPrivate = !isPrivate },
                         label = { Text("Private") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (isPrivate) AppIcons.Lock else AppIcons.LockOpen,
-                                contentDescription = null
-                            )
-                        }
+                        leadingIcon = { Icon(imageVector = if (isPrivate) AppIcons.Lock else AppIcons.LockOpen, contentDescription = null) }
                     )
                 }
             }
@@ -741,7 +798,23 @@ fun ContactEditDialog(
                     val cleanName = name.trim()
                     val cleanPhone = phone.trim()
                     if (cleanName.isNotEmpty() && cleanPhone.isNotEmpty()) {
-                        onSave(cleanName, cleanPhone, email.trim(), isFavorite, isPrivate)
+                        onSave(
+                            ContactEntity(
+                                id = contact?.id ?: 0L,
+                                name = cleanName,
+                                phoneNumber = cleanPhone,
+                                email = email.trim(),
+                                isFavorite = isFavorite,
+                                groupName = groupName.trim().ifBlank { "General" },
+                                isPrivate = isPrivate,
+                                avatarUri = avatarUri?.trim()?.ifBlank { null },
+                                company = company.trim(),
+                                address = address.trim(),
+                                birthday = birthday.trim(),
+                                notes = notes.trim(),
+                                createdAt = contact?.createdAt ?: System.currentTimeMillis()
+                            )
+                        )
                     }
                 },
                 enabled = name.trim().isNotEmpty() && phone.trim().isNotEmpty()
@@ -750,9 +823,7 @@ fun ContactEditDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -816,12 +887,22 @@ fun ContactDetailsPanel(
                     .align(Alignment.CenterHorizontally),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = contact.name.take(1).uppercase(),
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                    color = if (contact.isFavorite) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                val avatar = contact.avatarUri
+                if (!avatar.isNullOrBlank()) {
+                    AsyncImage(
+                        model = Uri.parse(avatar),
+                        contentDescription = "${contact.name} photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Text(
+                        text = contact.name.take(1).uppercase(),
+                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+                        color = if (contact.isFavorite) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -844,6 +925,15 @@ fun ContactDetailsPanel(
                         modifier = Modifier.size(22.dp)
                     )
                 }
+            }
+            if (contact.company.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = contact.company,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
             }
 
             if (isDeviceContact) {
@@ -925,14 +1015,31 @@ fun ContactDetailsPanel(
                     }
                 )
             }
+            if (contact.company.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ContactInfoRow(icon = AppIcons.HomeWork, label = "Company", value = contact.company, onClick = null)
+            }
             if (contact.groupName.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                ContactInfoRow(
-                    icon = AppIcons.Group,
-                    label = "Group",
-                    value = contact.groupName,
-                    onClick = null
-                )
+                ContactInfoRow(icon = AppIcons.Group, label = "Group", value = contact.groupName, onClick = null)
+            }
+            if (contact.address.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ContactInfoRow(icon = AppIcons.LocationOn, label = "Address", value = contact.address, onClick = {
+                    clipboardManager.setText(AnnotatedString(contact.address))
+                    Toast.makeText(context, "Address copied", Toast.LENGTH_SHORT).show()
+                })
+            }
+            if (contact.birthday.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ContactInfoRow(icon = AppIcons.CalendarToday, label = "Birthday", value = contact.birthday, onClick = null)
+            }
+            if (contact.notes.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ContactInfoRow(icon = AppIcons.Description, label = "Notes", value = contact.notes, onClick = {
+                    clipboardManager.setText(AnnotatedString(contact.notes))
+                    Toast.makeText(context, "Notes copied", Toast.LENGTH_SHORT).show()
+                })
             }
 
             Spacer(modifier = Modifier.height(24.dp))
