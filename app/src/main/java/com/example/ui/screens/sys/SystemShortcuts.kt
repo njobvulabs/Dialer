@@ -235,14 +235,6 @@ object SystemShortcuts {
         ).show()
     }
 
-    fun toggleDarkTheme(context: Context) {
-        Toast.makeText(
-            context,
-            "Use Settings → Appearance to change theme",
-            Toast.LENGTH_SHORT
-        ).show()
-    }
-
     private fun launchInstalledApp(
         context: Context,
         title: String,
@@ -308,7 +300,6 @@ object SystemShortcuts {
             "system:sound" -> launchSettings(context, Settings.ACTION_SOUND_SETTINGS)
             "system:rotation" -> toggleScreenRotation(context)
             "airplane_mode" -> toggleAirplaneMode(context)
-            "dark_theme" -> toggleDarkTheme(context)
             "screenshot" -> takeScreenshot(context)
             "vibrate" -> toggleVibrate(context)
             "do_not_disturb" -> launchSettings(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)

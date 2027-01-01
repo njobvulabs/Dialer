@@ -70,7 +70,6 @@ import com.example.ui.MainViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.screens.sys.SystemShortcuts
 import com.example.ui.theme.AppCornerRadius
-import com.example.ui.theme.AppThemeMode
 import kotlin.math.roundToInt
 
 private enum class TileKind { TOGGLE, SHORTCUT }
@@ -92,7 +91,6 @@ private val QUICK_TILES = listOf(
     QuickTile("hotspot", "Hotspot", AppIcons.WifiTethering, TileKind.TOGGLE),
     QuickTile("airplane_mode", "Airplane Mode", AppIcons.FlightTakeoff, TileKind.TOGGLE),
     QuickTile("rotation", "Auto-rotate", AppIcons.ScreenRotation, TileKind.TOGGLE),
-    QuickTile("dark_theme", "Dark Theme", AppIcons.DarkMode, TileKind.TOGGLE),
     QuickTile("screenshot", "Screenshot", AppIcons.Screenshot, TileKind.SHORTCUT),
     QuickTile("vibrate", "Vibrate", AppIcons.Vibration, TileKind.TOGGLE),
     QuickTile("do_not_disturb", "Do Not Disturb", AppIcons.DoNotDisturb, TileKind.TOGGLE),
@@ -204,7 +202,6 @@ fun LauncherQuickSettingsPanel(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val visibleTileIds by viewModel.launcherQsTiles.collectAsState()
-    val themeMode by viewModel.themeMode.collectAsState()
 
     var torchOn by remember { mutableStateOf(LauncherTorchState.on) }
     var torchSupported by remember { mutableStateOf(true) }
