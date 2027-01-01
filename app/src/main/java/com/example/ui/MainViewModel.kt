@@ -1783,29 +1783,29 @@ const val LAUNCHER_WALLPAPER_BING = 2
 const val LAUNCHER_QS_MAX_TILES = 12
 
 val LAUNCHER_QS_DEFAULT_TILES = listOf(
-    "flashlight",
+    "system:settings",
+    "data",
     "hotspot",
-    "airplane_mode",
+    "flashlight",
     "rotation",
+    "airplane_mode",
+    "system:sim",
+    "wifi",
+    "bluetooth",
+    "sound",
+    "system:clock",
+    "system:apps"
+)
+
+val LAUNCHER_QS_KNOWN_TILES = LAUNCHER_QS_DEFAULT_TILES + listOf(
     "screenshot",
     "vibrate",
     "do_not_disturb",
     "power_boost",
-    "system:location"
-)
-
-val LAUNCHER_QS_KNOWN_TILES = LAUNCHER_QS_DEFAULT_TILES + listOf(
-    "system:settings",
-    "system:sim",
-    "system:clock",
-    "wifi",
-    "bluetooth",
-    "data",
-    "sound",
+    "system:location",
     "display",
     "system:battery",
     "system:accessibility",
-    "system:apps",
     "system:date",
     "extra_dim"
 )
