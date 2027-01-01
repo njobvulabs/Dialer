@@ -190,22 +190,26 @@ fun SandboxScreen(
         gmsBusy = false
     }
 
+    var defaultApksStatus by remember { mutableStateOf("") }
+
+    fun computeDefaultApksStatus(): String {
+        return SandboxDefaultApks.defaultApkPackageNames.entries.joinToString("; ") { (name, packageName) ->
+            val installed = SandboxDefaultApks.isInstalled(context, packageName, currentUserId)
+            "$name: ${if (installed) "Installed" else "Not installed"}"
+        }
+    }
+
+    LaunchedEffect(currentUserId) {
+        defaultApksStatus = computeDefaultApksStatus()
+    }
+
     LaunchedEffect(installDefaultApksEnabled, currentUserId) {
         if (installDefaultApksEnabled && currentUserId >= 0) {
             withContext(Dispatchers.IO) {
                 runCatching { SandboxDefaultApks.installMissing(context, currentUserId) }.onFailure { }
             }
+            defaultApksStatus = computeDefaultApksStatus()
         }
-    }
-
-    val defaultApksStatus by remember(currentUserId) {
-        mutableStateOf(
-            SandboxDefaultApks.defaultApkFiles.joinToString("; ") { file ->
-                val packageName = SandboxDefaultApks.defaultApkPackageNames.getValue(file.name)
-                val installed = SandboxDefaultApks.isInstalled(context, packageName, currentUserId)
-                "${file.name}: ${if (installed) "Installed" else "Not installed"}"
-            }
-        )
     }
 
     fun setStatus(message: String, tone: SandboxStatusTone = SandboxStatusTone.Info) {
