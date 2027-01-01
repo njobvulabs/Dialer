@@ -129,7 +129,10 @@ fun InCallScreen(
         }
     }
 
+    var ending by remember { mutableStateOf(false) }
     fun endCall() {
+        if (ending) return
+        ending = true
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         if (secondsElapsed > 0) {
             viewModel.updateLatestCallDuration(secondsElapsed.toInt())
@@ -157,15 +160,18 @@ fun InCallScreen(
     }
 
     val statusText = when {
-        callState.isHold -> "On Hold"
-        isActive -> durationFormatted
-        isDialing -> "Calling..."
+        callState.callState == Call.STATE_DISCONNECTED -> "Call ended"
+        callState.isHold -> "On hold • $durationFormatted"
+        isActive -> "Connected • $durationFormatted"
+        isRinging -> "Incoming call"
+        isDialing -> "Calling…"
         else -> callState.stateText
     }
 
     val statusColor = when {
+        callState.callState == Call.STATE_DISCONNECTED -> Color(0xFFEF4444)
         callState.isHold -> Color(0xFFF59E0B)
-        isActive -> Color.White
+        isActive -> Color(0xFF86EFAC)
         isRinging || isDialing -> Color(0xFF38BDF8)
         else -> Color(0xFF94A3B8)
     }
@@ -544,6 +550,22 @@ private fun CallActionGrid(
     context: Context
 ) {
     val haptic = LocalHapticFeedback.current
+    var showAudioChooser by remember { mutableStateOf(false) }
+    val supported = remember(callState.hasActiveCall, callState.audioRoute) { CustomInCallService.supportedAudioRoutes() }
+    fun supports(route: Int) = supported and route == route
+    val routeLabel = when (callState.audioRoute) {
+        CallAudioState.ROUTE_SPEAKER -> "Speaker"
+        CallAudioState.ROUTE_BLUETOOTH -> "Bluetooth"
+        CallAudioState.ROUTE_WIRED_HEADSET -> "Wired"
+        CallAudioState.ROUTE_WIRED_OR_EARPIECE -> "Earpiece"
+        else -> "Audio"
+    }
+    val routeIcon = when (callState.audioRoute) {
+        CallAudioState.ROUTE_SPEAKER -> AppIcons.VolumeUp
+        CallAudioState.ROUTE_BLUETOOTH -> AppIcons.BluetoothConnected
+        CallAudioState.ROUTE_WIRED_HEADSET -> AppIcons.Headset
+        else -> AppIcons.VolumeOff
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -555,11 +577,11 @@ private fun CallActionGrid(
         ) {
             InCallActionButton(
                 icon = if (callState.isMuted) AppIcons.MicOff else AppIcons.Mic,
-                label = if (callState.isMuted) "Muted" else "Mute",
+                label = if (callState.isMuted) "Unmute" else "Mute",
                 isActive = callState.isMuted,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    CustomInCallService.mute(!callState.isMuted)
+                    CustomInCallService.setMuted(!callState.isMuted)
                 }
             )
             InCallActionButton(
@@ -572,12 +594,12 @@ private fun CallActionGrid(
                 }
             )
             InCallActionButton(
-                icon = if (callState.isSpeakerOn) AppIcons.VolumeUp else AppIcons.VolumeOff,
-                label = "Speaker",
-                isActive = callState.isSpeakerOn,
+                icon = routeIcon,
+                label = routeLabel,
+                isActive = callState.audioRoute == CallAudioState.ROUTE_SPEAKER || callState.audioRoute == CallAudioState.ROUTE_BLUETOOTH || callState.audioRoute == CallAudioState.ROUTE_WIRED_HEADSET,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    CustomInCallService.toggleSpeaker(context = context, isSpeaker = !callState.isSpeakerOn)
+                    showAudioChooser = true
                 }
             )
         }
@@ -588,7 +610,7 @@ private fun CallActionGrid(
         ) {
             InCallActionButton(
                 icon = if (callState.isHold) AppIcons.PlayArrow else AppIcons.Pause,
-                label = if (callState.isHold) "Unhold" else "Hold",
+                label = if (callState.isHold) "Resume" else "Hold",
                 isActive = callState.isHold,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -604,61 +626,70 @@ private fun CallActionGrid(
                     onOpenNotes()
                 }
             )
+            val isRecording by com.example.util.CallRecorder.isRecording.collectAsState()
+            val recPermLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                if (granted) {
+                    val ok = com.example.util.CallRecorder.start(context)
+                    Toast.makeText(context, if (ok) "Recording started" else "Recording not supported on this device", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Microphone permission needed to record", Toast.LENGTH_SHORT).show()
+                }
+            }
             InCallActionButton(
-                icon = if (callState.audioRoute == CallAudioState.ROUTE_BLUETOOTH) AppIcons.BluetoothConnected else AppIcons.Bluetooth,
-                label = "Bluetooth",
-                isActive = callState.audioRoute == CallAudioState.ROUTE_BLUETOOTH,
+                icon = AppIcons.FiberManualRecord,
+                label = if (isRecording) "Stop Rec" else "Record",
+                isActive = isRecording,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    CustomInCallService.setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
+                    if (isRecording) {
+                        val path = com.example.util.CallRecorder.stop()
+                        Toast.makeText(context, if (path != null) "Saved: ${path.substringAfterLast('/')}" else "Recording failed", Toast.LENGTH_LONG).show()
+                    } else {
+                        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                        if (granted) {
+                            val ok = com.example.util.CallRecorder.start(context)
+                            Toast.makeText(context, if (ok) "Recording started" else "Recording not supported on this device", Toast.LENGTH_SHORT).show()
+                        } else {
+                            recPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    }
                 }
             )
         }
+    }
 
-        val isRecording by com.example.util.CallRecorder.isRecording.collectAsState()
-        val recPermLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { granted ->
-            if (granted) {
-                val ok = com.example.util.CallRecorder.start(context)
-                Toast.makeText(
-                    context,
-                    if (ok) "Recording started" else "Recording not supported on this device",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                Toast.makeText(context, "Microphone permission needed to record", Toast.LENGTH_SHORT).show()
-            }
+    if (showAudioChooser) {
+        val options = buildList {
+            add(CallAudioState.ROUTE_EARPIECE to "Earpiece")
+            add(CallAudioState.ROUTE_SPEAKER to "Speaker")
+            if (supports(CallAudioState.ROUTE_BLUETOOTH)) add(CallAudioState.ROUTE_BLUETOOTH to "Bluetooth")
+            if (supports(CallAudioState.ROUTE_WIRED_HEADSET)) add(CallAudioState.ROUTE_WIRED_HEADSET to "Wired headset")
         }
-        InCallActionButton(
-            icon = AppIcons.FiberManualRecord,
-            label = if (isRecording) "Stop Rec" else "Record",
-            isActive = isRecording,
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                if (isRecording) {
-                    val path = com.example.util.CallRecorder.stop()
-                    Toast.makeText(
-                        context,
-                        if (path != null) "Saved: ${path.substringAfterLast('/')}" else "Recording failed",
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    val granted = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.RECORD_AUDIO
-                    ) == PackageManager.PERMISSION_GRANTED
-                    if (granted) {
-                        val ok = com.example.util.CallRecorder.start(context)
-                        Toast.makeText(
-                            context,
-                            if (ok) "Recording started" else "Recording not supported on this device",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        recPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        AlertDialog(
+            onDismissRequest = { showAudioChooser = false },
+            title = { Text("Audio output") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    options.forEach { (route, label) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                CustomInCallService.setAudioRoute(route)
+                                showAudioChooser = false
+                            }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = callState.audioRoute == route, onClick = {
+                                CustomInCallService.setAudioRoute(route); showAudioChooser = false
+                            })
+                            Spacer(Modifier.width(8.dp))
+                            Text(label)
+                        }
                     }
                 }
-            }
+            },
+            confirmButton = { TextButton(onClick = { showAudioChooser = false }) { Text("Close") } }
         )
     }
 }

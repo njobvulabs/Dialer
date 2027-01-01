@@ -62,21 +62,26 @@ class CustomInCallService : InCallService() {
         @Volatile
         private var serviceInstance: CustomInCallService? = null
 
-        fun mute(isMuted: Boolean) {
-            activeCall?.let {
-                // Adjust audio state via InCallService static reference if available
-            }
-            _callState.value = _callState.value.copy(isMuted = isMuted)
+        fun setMuted(muted: Boolean) {
+            serviceInstance?.setMutedInternal(muted)
+            _callState.value = _callState.value.copy(isMuted = muted)
         }
 
-        fun toggleSpeaker(context: Context, isSpeaker: Boolean) {
-            _callState.value = _callState.value.copy(isSpeakerOn = isSpeaker)
+        fun setSpeaker(enabled: Boolean) {
+            setAudioRoute(if (enabled) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_WIRED_OR_EARPIECE)
         }
 
         fun setAudioRoute(route: Int) {
-            serviceInstance?.setAudioRoute(route)
-            _callState.value = _callState.value.copy(audioRoute = route)
+            serviceInstance?.requestAudioRoute(route)
+            _callState.value = _callState.value.copy(
+                audioRoute = route,
+                isSpeakerOn = route == CallAudioState.ROUTE_SPEAKER
+            )
         }
+
+        fun supportedAudioRoutes(): Int = serviceInstance?.callAudioState?.supportedRouteMask ?: (CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER)
+
+        fun canToggleHold(): Boolean = activeCall?.details?.can(android.telecom.Call.Details.CAPABILITY_HOLD) == true
 
         fun toggleHold() {
             activeCall?.let { call ->
@@ -94,12 +99,18 @@ class CustomInCallService : InCallService() {
         }
 
         fun disconnectCall() {
+            val call = activeCall
             if (_callState.value.callState == Call.STATE_RINGING) {
                 userDeclinedFlag = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    runCatching { call?.reject(false, null) }.onFailure { runCatching { call?.disconnect() } }
+                } else {
+                    runCatching { call?.disconnect() }
+                }
+            } else {
+                runCatching { call?.disconnect() }
             }
-            activeCall?.disconnect()
-            activeCall = null
-            _callState.value = ActiveCallState()
+            if (call == null) _callState.value = ActiveCallState()
         }
 
         fun playDtmf(digit: Char) {
@@ -255,6 +266,14 @@ class CustomInCallService : InCallService() {
             activeCall = null
             _callState.value = ActiveCallState()
         }
+    }
+
+    fun setMutedInternal(muted: Boolean) {
+        runCatching { setMuted(muted) }
+    }
+
+    fun requestAudioRoute(route: Int) {
+        runCatching { setAudioRoute(route) }
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {

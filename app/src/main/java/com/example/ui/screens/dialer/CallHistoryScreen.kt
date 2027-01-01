@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,7 +35,10 @@ import com.example.data.db.CallType
 import com.example.data.db.ContactEntity
 import com.example.ui.MainViewModel
 import com.example.ui.screens.contacts.ContactDetailsPanel
+import com.example.ui.screens.contacts.ContactEditDialog
 import com.example.util.ContactNumbers
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -76,8 +80,16 @@ fun CallHistoryScreen(
     var groupToDelete by remember { mutableStateOf<CallGroup?>(null) }
     /** Group key whose individual call entries are currently expanded (one at a time). */
     var expandedGroupKey by remember { mutableStateOf<String?>(null) }
+    var selectedLogIds by remember { mutableStateOf(setOf<Long>()) }
+    var showDeleteSelectedDialog by remember { mutableStateOf(false) }
+    var showAddContactDialog by remember { mutableStateOf(false) }
+    var addContactNumber by remember { mutableStateOf("") }
+    var detailsLog by remember { mutableStateOf<CallLogEntity?>(null) }
+    val blockedNumbers by viewModel.blockedNumbers.collectAsState()
 
     val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
+    val selectedSim by viewModel.selectedSimSlot.collectAsState()
     // Device contacts come from the ViewModel (loaded on Dispatchers.IO and refreshed on
     // every ON_RESUME) rather than a cursor read during composition.
     val deviceContacts by viewModel.deviceContacts.collectAsState()
@@ -125,9 +137,14 @@ fun CallHistoryScreen(
         ?: log.callerName
         ?: log.number
 
-    // Back closes the contact panel, or collapses an expanded group first.
-    BackHandler(enabled = openedContact != null || expandedGroupKey != null) {
-        if (openedContact != null) openedContact = null else expandedGroupKey = null
+    // Back closes selection/details/panels first.
+    BackHandler(enabled = selectedLogIds.isNotEmpty() || detailsLog != null || openedContact != null || expandedGroupKey != null) {
+        when {
+            selectedLogIds.isNotEmpty() -> selectedLogIds = emptySet()
+            detailsLog != null -> detailsLog = null
+            openedContact != null -> openedContact = null
+            else -> expandedGroupKey = null
+        }
     }
 
     val filteredLogs = remember(callLogs, selectedFilter, searchQuery, contactByGroup) {
@@ -174,6 +191,22 @@ fun CallHistoryScreen(
         }
     }
 
+    val selectMode = selectedLogIds.isNotEmpty()
+    val visibleSelectedCount = remember(groups, selectedLogIds) {
+        groups.sumOf { g -> g.entries.count { it.id in selectedLogIds } }
+    }
+    val blockedKeys = remember(blockedNumbers) {
+        blockedNumbers.mapNotNull { ContactNumbers.normalize(it.number) }.toSet()
+    }
+    fun isBlocked(number: String): Boolean {
+        val key = ContactNumbers.normalize(number) ?: return false
+        return key in blockedKeys
+    }
+    LaunchedEffect(callLogs) {
+        val valid = callLogs.map { it.id }.toSet()
+        selectedLogIds = selectedLogIds.filter { it in valid }.toSet()
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -188,33 +221,51 @@ fun CallHistoryScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isSearchActive) {
-                    AppSearchField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = "Search logs or numbers...",
-                        onClose = { isSearchActive = false },
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    Text(
-                        text = "Call History",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { isSearchActive = true }) {
-                            Icon(AppIcons.Search, contentDescription = "Search Call Logs")
+                when {
+                    selectMode -> {
+                        Text(
+                            text = "$visibleSelectedCount selected",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { showDeleteSelectedDialog = true }, enabled = visibleSelectedCount > 0) {
+                                Icon(AppIcons.Delete, contentDescription = "Delete selected", tint = MaterialTheme.colorScheme.error)
+                            }
+                            IconButton(onClick = { selectedLogIds = emptySet() }) {
+                                Icon(AppIcons.Close, contentDescription = "Clear selection")
+                            }
                         }
+                    }
+                    isSearchActive -> {
+                        AppSearchField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = "Search logs or numbers...",
+                            onClose = { isSearchActive = false },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    else -> {
+                        Text(
+                            text = "Call History",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
 
-                        if (callLogs.isNotEmpty()) {
-                            IconButton(onClick = { showClearDialog = true }) {
-                                Icon(
-                                    AppIcons.DeleteSweep,
-                                    contentDescription = "Clear History",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { isSearchActive = true }) {
+                                Icon(AppIcons.Search, contentDescription = "Search Call Logs")
+                            }
+                            if (callLogs.isNotEmpty()) {
+                                IconButton(onClick = { showClearDialog = true }) {
+                                    Icon(
+                                        AppIcons.DeleteSweep,
+                                        contentDescription = "Clear History",
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }
@@ -343,9 +394,12 @@ fun CallHistoryScreen(
                         // call entries underneath.
                         val isOpen = expandedGroupKey == group.key
                         val summary = group.latest
+                        val groupIds = group.entries.map { it.id }.toSet()
+                        val groupSelected = groupIds.isNotEmpty() && groupIds.all { it in selectedLogIds }
                         val ctx = LocalContext.current
                         val dismissState = rememberSwipeToDismissBoxState(
                             confirmValueChange = { v ->
+                                if (selectMode) return@rememberSwipeToDismissBoxState false
                                 when (v) {
                                     SwipeToDismissBoxValue.StartToEnd ->
                                         onMakeCall(summary.number, summary.simSlot)
@@ -362,6 +416,8 @@ fun CallHistoryScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SwipeToDismissBox(
                                 state = dismissState,
+                                enableDismissFromStartToEnd = !selectMode,
+                                enableDismissFromEndToStart = !selectMode,
                                 backgroundContent = {
                                     val toStart =
                                         dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
@@ -390,12 +446,21 @@ fun CallHistoryScreen(
                                     // still appears in the delete confirmation.
                                     subtitle = buildString {
                                         if (summary.number.isNotBlank()) append(summary.number)
+                                        if (group.totalCalls > 1) {
+                                            if (isNotEmpty()) append(" • ")
+                                            append("${group.totalCalls} calls")
+                                        }
                                         if (group.missedCount > 0) {
                                             if (isNotEmpty()) append(" • ")
                                             append("${group.missedCount} missed")
                                         }
                                     },
-                                    onRowClick = { expandedGroupKey = if (isOpen) null else group.key },
+                                    onRowClick = {
+                                        when {
+                                            selectMode -> selectedLogIds = if (groupSelected) selectedLogIds - groupIds else selectedLogIds + groupIds
+                                            else -> expandedGroupKey = if (isOpen) null else group.key
+                                        }
+                                    },
                                     expanded = isOpen,
                                     onCallClick = { onMakeCall(summary.number, summary.simSlot) },
                                     onNameClick = { openedContact = group.contact },
@@ -403,7 +468,10 @@ fun CallHistoryScreen(
                                     deleteMenuLabel = "Delete all calls",
                                     onBlockClick = { viewModel.blockNumber(summary.number) },
                                     onUpdateNote = { note -> viewModel.updateCallLogNote(summary.id, note) },
-                                    onLongPress = { groupToDelete = group }
+                                    onLongPress = { selectedLogIds = if (groupSelected) selectedLogIds - groupIds else selectedLogIds + groupIds },
+                                    selectionMode = selectMode,
+                                    selected = groupSelected,
+                                    onDetailsClick = { detailsLog = summary }
                                 )
                             }
 
@@ -411,15 +479,20 @@ fun CallHistoryScreen(
                             // component so per-entry notes / block / delete still work.
                             if (isOpen) {
                                 for (entry in group.entries.drop(1)) {
+                                    val entrySelected = entry.id in selectedLogIds
                                     CallLogRow(
                                         log = entry,
                                         displayName = group.contact.name,
                                         onCallClick = { onMakeCall(entry.number, entry.simSlot) },
                                         onNameClick = { openedContact = group.contact },
-                                        onDeleteClick = { viewModel.deleteCallLog(entry.id) },
+                                        onDeleteClick = { logToDelete = entry },
                                         onBlockClick = { viewModel.blockNumber(entry.number) },
                                         onUpdateNote = { note -> viewModel.updateCallLogNote(entry.id, note) },
-                                        onLongPress = { logToDelete = entry },
+                                        onLongPress = { selectedLogIds = if (entrySelected) selectedLogIds - entry.id else selectedLogIds + entry.id },
+                                        onRowClick = { if (selectMode) selectedLogIds = if (entrySelected) selectedLogIds - entry.id else selectedLogIds + entry.id },
+                                        selectionMode = selectMode,
+                                        selected = entrySelected,
+                                        onDetailsClick = { detailsLog = entry },
                                         modifier = Modifier.padding(start = 22.dp)
                                     )
                                 }
@@ -478,18 +551,113 @@ fun CallHistoryScreen(
         }
     }
 
+    if (showDeleteSelectedDialog) {
+        val count = selectedLogIds.size
+        AlertDialog(
+            onDismissRequest = { showDeleteSelectedDialog = false },
+            title = { Text("Delete selected calls") },
+            text = { Text("Delete $count selected call${if (count == 1) "" else "s"}? This also removes them from the phone's system call log.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteCallLogs(selectedLogIds.toList())
+                    selectedLogIds = emptySet()
+                    showDeleteSelectedDialog = false
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteSelectedDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    detailsLog?.let { log ->
+        val blocked = isBlocked(log.number)
+        val detailDate = remember(log.timestamp) { SimpleDateFormat("EEE, MMM dd yyyy HH:mm:ss", Locale.getDefault()).format(Date(log.timestamp)) }
+        val typeLabel = when (log.callType) {
+            CallType.INCOMING -> "Incoming"
+            CallType.OUTGOING -> "Outgoing"
+            CallType.MISSED -> "Missed"
+            CallType.REJECTED -> "Rejected"
+        }
+        ModalBottomSheet(onDismissRequest = { detailsLog = null }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(nameOf(log), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(log.number, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("$typeLabel • SIM ${log.simSlot}", style = MaterialTheme.typography.bodyMedium)
+                Text(detailDate, style = MaterialTheme.typography.bodyMedium)
+                Text("Duration: ${if (log.durationSeconds > 0) formatDuration(log.durationSeconds.toLong()) else "—"}", style = MaterialTheme.typography.bodyMedium)
+                if (!log.note.isNullOrBlank()) Text("Note: ${log.note}", style = MaterialTheme.typography.bodyMedium)
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { onMakeCall(log.number, log.simSlot); detailsLog = null }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.Call, null); Spacer(Modifier.width(6.dp)); Text("Call")
+                    }
+                    OutlinedButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(log.number)}"))) }
+                            .onFailure { Toast.makeText(context, "No messaging app available", Toast.LENGTH_SHORT).show() }
+                        detailsLog = null
+                    }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.Message, null); Spacer(Modifier.width(6.dp)); Text("Message")
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { clipboardManager.setText(AnnotatedString(log.number)); Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show() }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.ContentCopy, null); Spacer(Modifier.width(6.dp)); Text("Copy")
+                    }
+                    OutlinedButton(onClick = { addContactNumber = log.number; showAddContactDialog = true; detailsLog = null }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.Add, null); Spacer(Modifier.width(6.dp)); Text("Add contact")
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = {
+                        if (blocked) viewModel.unblockNumber(log.number) else viewModel.blockNumber(log.number)
+                        Toast.makeText(context, if (blocked) "Number unblocked" else "Number blocked", Toast.LENGTH_SHORT).show()
+                        detailsLog = null
+                    }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.Block, null); Spacer(Modifier.width(6.dp)); Text(if (blocked) "Unblock" else "Block")
+                    }
+                    OutlinedButton(onClick = { logToDelete = log; detailsLog = null }, modifier = Modifier.weight(1f)) {
+                        Icon(AppIcons.Delete, null, tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp)); Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+
+    if (showAddContactDialog) {
+        ContactEditDialog(
+            contact = ContactEntity(name = "", phoneNumber = addContactNumber),
+            onDismiss = { showAddContactDialog = false },
+            onSave = { contact -> viewModel.saveContact(contact); showAddContactDialog = false; Toast.makeText(context, "Contact saved", Toast.LENGTH_SHORT).show() }
+        )
+    }
+
     // Keypad Bottom Sheet
     if (showKeypadPopup) {
+        val allContacts by viewModel.combinedContacts.collectAsState()
+        val matchingContacts = remember(dialInput, allContacts) {
+            if (dialInput.isBlank()) emptyList()
+            else allContacts.mapNotNull { c ->
+                val number = ContactNumbers.list(c.phoneNumber).firstOrNull { it.contains(dialInput) } ?: ContactNumbers.primary(c.phoneNumber)
+                val match = c.name.contains(dialInput, ignoreCase = true) || c.phoneNumber.filter { it.isDigit() }.contains(dialInput.filter { it.isDigit() }.ifEmpty { " " })
+                if (match) c to number else null
+            }.take(4)
+        }
         val filteredMatchingLogs = remember(dialInput, callLogs) {
             if (dialInput.isEmpty()) emptyList()
-            else callLogs.filter { it.number.contains(dialInput) || (it.callerName?.contains(dialInput, ignoreCase = true) == true) }.take(3)
+            else callLogs.filter { it.number.contains(dialInput) || (it.callerName?.contains(dialInput, ignoreCase = true) == true) }
+                .distinctBy { ContactNumbers.normalize(it.number) ?: it.number }
+                .take(3)
         }
+        var showSimPicker by remember(dialInput) { mutableStateOf(false) }
 
         ModalBottomSheet(
-            onDismissRequest = {
-                showKeypadPopup = false
-                dialInput = ""
-            },
+            onDismissRequest = { showKeypadPopup = false; dialInput = "" },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
             Column(
@@ -498,40 +666,42 @@ fun CallHistoryScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Matching contacts / logs preview
-                if (filteredMatchingLogs.isNotEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                if (matchingContacts.isNotEmpty()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        matchingContacts.forEach { (contact, number) ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.medium,
+                                onClick = { dialInput = number },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(AppIcons.Person, null, tint = MaterialTheme.colorScheme.primary)
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(contact.name.ifBlank { number }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(number, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    IconButton(onClick = { onMakeCall(number, 1); showKeypadPopup = false; dialInput = "" }) {
+                                        Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if (filteredMatchingLogs.isNotEmpty()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         filteredMatchingLogs.forEach { log ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = MaterialTheme.shapes.medium,
-                                onClick = {
-                                    onMakeCall(log.number, log.simSlot)
-                                    showKeypadPopup = false
-                                    dialInput = ""
-                                },
+                                onClick = { dialInput = log.number },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column {
-                                        Text(
-                                            text = nameOf(log),
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                                        )
-                                        Text(
-                                            text = log.number,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(nameOf(log), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                        Text(log.number, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
                                 }
@@ -546,8 +716,19 @@ fun CallHistoryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
+                    IconButton(onClick = {
+                        val clip = clipboardManager.getText()?.text.orEmpty().filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
+                        if (clip.isNotBlank()) dialInput = (dialInput + clip).take(32) else Toast.makeText(context, "No number to paste", Toast.LENGTH_SHORT).show()
+                    }) {
+                        Icon(AppIcons.ContentPaste, contentDescription = "Paste number")
+                    }
                     Box(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).combinedClickable(onClick = {
+                            if (dialInput.isNotBlank()) { clipboardManager.setText(AnnotatedString(dialInput)); Toast.makeText(context, "Number copied", Toast.LENGTH_SHORT).show() }
+                        }, onLongClick = {
+                            val clip = clipboardManager.getText()?.text.orEmpty().filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
+                            if (clip.isNotBlank()) dialInput = (dialInput + clip).take(32)
+                        }),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -559,24 +740,23 @@ fun CallHistoryScreen(
                         )
                     }
 
-                    if (dialInput.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .combinedClickable(
-                                    onClick = { dialInput = dialInput.dropLast(1) },
-                                    onLongClick = { dialInput = "" }
-                                )
-                                .padding(8.dp)
-                        ) {
-                            Icon(
-                                AppIcons.Backspace,
-                                contentDescription = "Backspace",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                onClick = { if (dialInput.isNotEmpty()) dialInput = dialInput.dropLast(1) },
+                                onLongClick = { dialInput = "" }
                             )
-                        }
+                            .padding(8.dp)
+                    ) {
+                        Icon(
+                            AppIcons.Backspace,
+                            contentDescription = "Backspace (long press clears)",
+                            tint = if (dialInput.isNotEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                        )
                     }
                 }
+                Text("Tap number to copy • long-press to paste • long-press backspace to clear", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -641,9 +821,11 @@ fun CallHistoryScreen(
                     Button(
                         onClick = {
                             if (dialInput.isNotEmpty()) {
-                                onMakeCall(dialInput, 1)
-                                showKeypadPopup = false
-                                dialInput = ""
+                                if (selectedSim == 0) showSimPicker = true else {
+                                    onMakeCall(dialInput, selectedSim)
+                                    showKeypadPopup = false
+                                    dialInput = ""
+                                }
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -657,29 +839,21 @@ fun CallHistoryScreen(
                     ) {
                         Icon(AppIcons.Call, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("SIM 1", fontWeight = FontWeight.Bold)
+                        Text(if (selectedSim == 2) "Call SIM 2" else "Call SIM 1", fontWeight = FontWeight.Bold)
                     }
 
-                    Button(
-                        onClick = {
-                            if (dialInput.isNotEmpty()) {
-                                onMakeCall(dialInput, 2)
-                                showKeypadPopup = false
-                                dialInput = ""
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                            disabledContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
-                        ),
+                    OutlinedButton(
+                        onClick = { showSimPicker = !showSimPicker },
                         enabled = dialInput.isNotEmpty(),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
+                        modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(AppIcons.Call, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("SIM 2", fontWeight = FontWeight.Bold)
+                        Icon(AppIcons.SimCard, contentDescription = "Choose SIM")
+                    }
+                }
+                if (showSimPicker && dialInput.isNotEmpty()) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = { viewModel.setSelectedSimSlot(1); onMakeCall(dialInput, 1); showKeypadPopup = false; dialInput = "" }, modifier = Modifier.weight(1f)) { Text("Use SIM 1") }
+                        OutlinedButton(onClick = { viewModel.setSelectedSimSlot(2); onMakeCall(dialInput, 2); showKeypadPopup = false; dialInput = "" }, modifier = Modifier.weight(1f)) { Text("Use SIM 2") }
                     }
                 }
 
@@ -809,7 +983,10 @@ fun CallLogRow(
     /** Shows a trailing expand/collapse chevron and rotates it when expanded. */
     expanded: Boolean? = null,
     /** Grouped rows delete the whole contact, so the menu item is relabelled. */
-    deleteMenuLabel: String = "Delete Log"
+    deleteMenuLabel: String = "Delete Log",
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onDetailsClick: (() -> Unit)? = null
 ) {
     var expandedMenu by remember { mutableStateOf(false) }
     var showNoteDialog by remember { mutableStateOf(false) }
@@ -828,7 +1005,10 @@ fun CallLogRow(
     val isPatternSpam = log.isSpam || log.number.startsWith("1800") || log.number.startsWith("0900") || log.number.startsWith("900") || log.number.startsWith("800")
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
+        ),
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -844,13 +1024,21 @@ fun CallLogRow(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconColor,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
+                if (selectionMode) {
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = { onRowClick() },
+                        modifier = Modifier.padding(end = 4.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -862,6 +1050,12 @@ fun CallLogRow(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.clickable(onClick = onNameClick)
                         )
+                        if (log.callType == CallType.MISSED) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.extraSmall) {
+                                Text("MISSED", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                        }
                         if (isPatternSpam) {
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
@@ -923,51 +1117,60 @@ fun CallLogRow(
                     )
                 }
 
-                IconButton(onClick = onCallClick) {
-                    Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
-                }
-
-                Box {
-                    IconButton(onClick = { expandedMenu = true }) {
-                        Icon(AppIcons.MoreVert, contentDescription = "More Options")
+                if (!selectionMode) {
+                    IconButton(onClick = onCallClick) {
+                        Icon(AppIcons.Call, contentDescription = "Call", tint = MaterialTheme.colorScheme.primary)
                     }
-                    DropdownMenu(
-                        expanded = expandedMenu,
-                        onDismissRequest = { expandedMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Copy Number") },
-                            onClick = {
-                                clipboardManager.setText(AnnotatedString(log.number))
-                                expandedMenu = false
-                            },
-                            leadingIcon = { Icon(AppIcons.ContentCopy, contentDescription = null) }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(if (log.note.isNullOrBlank()) "Attach Call Note" else "Edit Call Note") },
-                            onClick = {
-                                noteInput = log.note ?: ""
-                                showNoteDialog = true
-                                expandedMenu = false
-                            },
-                            leadingIcon = { Icon(AppIcons.NoteAdd, contentDescription = null) }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Block Number") },
-                            onClick = {
-                                onBlockClick()
-                                expandedMenu = false
-                            },
-                            leadingIcon = { Icon(AppIcons.Block, contentDescription = null) }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(deleteMenuLabel) },
-                            onClick = {
-                                onDeleteClick()
-                                expandedMenu = false
-                            },
-                            leadingIcon = { Icon(AppIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
-                        )
+
+                    Box {
+                        IconButton(onClick = { expandedMenu = true }) {
+                            Icon(AppIcons.MoreVert, contentDescription = "More Options")
+                        }
+                        DropdownMenu(
+                            expanded = expandedMenu,
+                            onDismissRequest = { expandedMenu = false }
+                        ) {
+                            if (onDetailsClick != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Details") },
+                                    onClick = { expandedMenu = false; onDetailsClick() },
+                                    leadingIcon = { Icon(AppIcons.Info, contentDescription = null) }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Copy Number") },
+                                onClick = {
+                                    clipboardManager.setText(AnnotatedString(log.number))
+                                    expandedMenu = false
+                                },
+                                leadingIcon = { Icon(AppIcons.ContentCopy, contentDescription = null) }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (log.note.isNullOrBlank()) "Attach Call Note" else "Edit Call Note") },
+                                onClick = {
+                                    noteInput = log.note ?: ""
+                                    showNoteDialog = true
+                                    expandedMenu = false
+                                },
+                                leadingIcon = { Icon(AppIcons.NoteAdd, contentDescription = null) }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Block Number") },
+                                onClick = {
+                                    onBlockClick()
+                                    expandedMenu = false
+                                },
+                                leadingIcon = { Icon(AppIcons.Block, contentDescription = null) }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(deleteMenuLabel) },
+                                onClick = {
+                                    onDeleteClick()
+                                    expandedMenu = false
+                                },
+                                leadingIcon = { Icon(AppIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+                            )
+                        }
                     }
                 }
             }

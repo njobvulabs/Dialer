@@ -61,14 +61,21 @@ fun PhoneMainScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         // --- Speed Dial Horizontal Strip ---
-        if (speedDials.isNotEmpty()) {
-            Column {
+        var showSpeedDialManager by remember { mutableStateOf(false) }
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Quick Speed Dial",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 2.dp)
+                    modifier = Modifier.weight(1f)
                 )
+                TextButton(onClick = { showSpeedDialManager = true }) { Text("Manage") }
+            }
+            if (speedDials.isNotEmpty()) {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -157,6 +164,15 @@ fun PhoneMainScreen(
         }
     }
 
+    if (showSpeedDialManager) {
+        SpeedDialManagerDialog(
+            speedDials = speedDials,
+            onDismiss = { showSpeedDialManager = false },
+            onSave = { digit, number, label -> viewModel.setSpeedDial(digit, number, label) },
+            onRemove = { digit -> viewModel.removeSpeedDial(digit) }
+        )
+    }
+
     // --- Long-Press Speed Dial SIM Selector Dialog ---
     speedDialSimDialogItem?.let { sd ->
         // Both choices are equal-weight actions, so neither is the "confirm". Using
@@ -199,4 +215,59 @@ fun PhoneMainScreen(
             }
         )
     }
+}
+
+@Composable
+private fun SpeedDialManagerDialog(
+    speedDials: List<SpeedDialEntity>,
+    onDismiss: () -> Unit,
+    onSave: (Int, String, String) -> Unit,
+    onRemove: (Int) -> Unit
+) {
+    val byDigit = remember(speedDials) { speedDials.associateBy { it.digit } }
+    var digitText by remember { mutableStateOf((1..9).firstOrNull { it !in byDigit }?.toString() ?: "1") }
+    var number by remember { mutableStateOf("") }
+    var label by remember { mutableStateOf("") }
+
+    fun loadDigit(d: Int) {
+        digitText = d.toString()
+        val existing = byDigit[d]
+        number = existing?.phoneNumber ?: ""
+        label = existing?.label ?: ""
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Speed dial") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Assign digits 1-9 to numbers. Tap a slot to edit.", style = MaterialTheme.typography.bodySmall)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items((1..9).toList()) { d ->
+                        val assigned = byDigit[d]
+                        FilterChip(
+                            selected = digitText == d.toString(),
+                            onClick = { loadDigit(d) },
+                            label = { Text(if (assigned != null) "$d • ${assigned.label.ifBlank { assigned.phoneNumber }}" else "$d") }
+                        )
+                    }
+                }
+                OutlinedTextField(value = digitText, onValueChange = { v -> v.filter(Char::isDigit).take(1).let { if (it.isNotEmpty()) loadDigit(it.toInt()) else digitText = "" } }, label = { Text("Digit (1-9)") }, singleLine = true)
+                OutlinedTextField(value = number, onValueChange = { number = it }, label = { Text("Phone number") }, singleLine = true)
+                OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("Label (optional)") }, singleLine = true)
+                val d = digitText.toIntOrNull()
+                if (d != null && byDigit[d] != null) {
+                    TextButton(onClick = { onRemove(d); number = ""; label = "" }) { Text("Remove slot $d", color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val d = digitText.toIntOrNull() ?: return@TextButton
+                val n = number.trim()
+                if (d in 1..9 && n.isNotBlank()) { onSave(d, n, label.trim().ifBlank { n }); onDismiss() }
+            }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
 }
