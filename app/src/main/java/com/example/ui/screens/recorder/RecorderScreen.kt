@@ -14,6 +14,7 @@ import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.BackHandler
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -116,8 +118,8 @@ fun RecorderScreen(viewModel: MainViewModel) {
     var searchQuery by remember { mutableStateOf("") }
     var renameDialogFile by remember { mutableStateOf<File?>(null) }
     var newFileNameText by remember { mutableStateOf("") }
-    var menuFile by remember { mutableStateOf<File?>(null) }
-    var deleteTarget by remember { mutableStateOf<File?>(null) }
+    var selectedIds by remember { mutableStateOf(setOf<String>()) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     var sortBy by remember { mutableStateOf("date_desc") }
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -271,15 +273,27 @@ fun RecorderScreen(viewModel: MainViewModel) {
         }
     }
 
-    fun deleteRecording(file: File) {
+    fun deleteRecordings(targets: List<File>) {
         triggerHaptic()
-        if (playingFile == file) stopPlayback()
-        val entry = com.example.util.RecycleBin.trash(context, file)
-        if (entry == null) {
-            toast("Could not delete ${file.name}")
-        } else {
-            recordings = RecorderStore.list(context)
+        if (targets.isEmpty()) return
+        val playingPath = playingFile?.absolutePath
+        if (playingPath != null && targets.any { it.absolutePath == playingPath }) stopPlayback()
+        var moved = 0
+        var failed = 0
+        targets.forEach { file ->
+            val entry = com.example.util.RecycleBin.trash(context, file)
+            if (entry == null) failed++ else moved++
         }
+        recordings = RecorderStore.list(context)
+        selectedIds = selectedIds - targets.map { it.absolutePath }.toSet()
+        toast(
+            when {
+                failed == 0 && moved == 1 -> "Moved 1 recording to Recycle bin"
+                failed == 0 -> "Moved $moved recordings to Recycle bin"
+                moved == 0 -> "Could not delete ${failed} recording(s)"
+                else -> "Moved $moved, failed $failed"
+            }
+        )
     }
 
     fun renameRecording(file: File, newName: String) {
@@ -340,6 +354,17 @@ fun RecorderScreen(viewModel: MainViewModel) {
             "size_asc" -> base.sortedBy { it.length() }
             else -> base.sortedByDescending { it.lastModified() }
         }
+    }
+    val selectMode = selectedIds.isNotEmpty()
+    val selectedRecordings = remember(filteredRecordings, selectedIds) {
+        filteredRecordings.filter { it.absolutePath in selectedIds }
+    }
+
+    BackHandler(enabled = selectMode) { selectedIds = emptySet() }
+
+    LaunchedEffect(filteredRecordings) {
+        val visible = filteredRecordings.map { it.absolutePath }.toSet()
+        selectedIds = selectedIds.filter { it in visible }.toSet()
     }
 
     if (!hasRecordPermission) {
@@ -522,28 +547,37 @@ fun RecorderScreen(viewModel: MainViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Recordings (${filteredRecordings.size})",
+                text = if (selectMode) "${selectedRecordings.size} selected" else "Recordings (${filteredRecordings.size})",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.weight(1f)
             )
-            Box {
-                IconButton(onClick = { showSortMenu = true }) {
-                    Icon(AppIcons.Sort, contentDescription = "Sort recordings")
+            if (selectMode) {
+                IconButton(onClick = { showDeleteConfirm = selectedRecordings.isNotEmpty() }) {
+                    Icon(AppIcons.Delete, contentDescription = "Delete selected", tint = MaterialTheme.colorScheme.error)
                 }
-                DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
-                    listOf(
-                        "date_desc" to "Date (newest)",
-                        "date_asc" to "Date (oldest)",
-                        "name_asc" to "Name (A-Z)",
-                        "name_desc" to "Name (Z-A)",
-                        "size_desc" to "Size (largest)",
-                        "size_asc" to "Size (smallest)"
-                    ).forEach { (value, label) ->
-                        DropdownMenuItem(
-                            text = { Text(label) },
-                            onClick = { sortBy = value; showSortMenu = false },
-                            trailingIcon = { if (sortBy == value) Icon(AppIcons.Check, contentDescription = null) }
-                        )
+                IconButton(onClick = { selectedIds = emptySet() }) {
+                    Icon(AppIcons.Close, contentDescription = "Clear selection")
+                }
+            } else {
+                Box {
+                    IconButton(onClick = { showSortMenu = true }) {
+                        Icon(AppIcons.Sort, contentDescription = "Sort recordings")
+                    }
+                    DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                        listOf(
+                            "date_desc" to "Date (newest)",
+                            "date_asc" to "Date (oldest)",
+                            "name_asc" to "Name (A-Z)",
+                            "name_desc" to "Name (Z-A)",
+                            "size_desc" to "Size (largest)",
+                            "size_asc" to "Size (smallest)"
+                        ).forEach { (value, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = { sortBy = value; showSortMenu = false },
+                                trailingIcon = { if (sortBy == value) Icon(AppIcons.Check, contentDescription = null) }
+                            )
+                        }
                     }
                 }
             }
@@ -576,20 +610,33 @@ fun RecorderScreen(viewModel: MainViewModel) {
                 items(filteredRecordings, key = { it.absolutePath }) { file ->
                     val isThisPlaying = playingFile == file && isPlaying
                     val durationMs = remember(file.absolutePath) { RecorderStore.durationMs(file.absolutePath) }
+                    val fileId = file.absolutePath
+                    val selected = fileId in selectedIds
 
                     Box {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
-                                onClick = { togglePlayback(file) },
+                                onClick = {
+                                    if (selectMode) {
+                                        selectedIds = if (selected) selectedIds - fileId else selectedIds + fileId
+                                    } else {
+                                        togglePlayback(file)
+                                    }
+                                },
                                 onLongClick = {
                                     triggerHaptic()
-                                    menuFile = file
+                                    selectedIds = selectedIds + fileId
                                 }
                             ),
                         shape = AppCornerRadius.md,
-                        color = if (isThisPlaying) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                        color = when {
+                            selected -> MaterialTheme.colorScheme.secondaryContainer
+                            isThisPlaying -> MaterialTheme.colorScheme.primaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                        },
+                        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                     ) {
                         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
                             Row(
@@ -598,14 +645,26 @@ fun RecorderScreen(viewModel: MainViewModel) {
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (isThisPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = if (isThisPlaying) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                    color = when {
+                                        selected -> MaterialTheme.colorScheme.primary
+                                        isThisPlaying -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.secondaryContainer
+                                    },
+                                    contentColor = if (selected || isThisPlaying) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(42.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            if (isThisPlaying) AppIcons.Pause else AppIcons.PlayArrow,
-                                            contentDescription = if (isThisPlaying) "Pause" else "Play",
+                                            when {
+                                                selected -> AppIcons.CheckCircle
+                                                isThisPlaying -> AppIcons.Pause
+                                                else -> AppIcons.PlayArrow
+                                            },
+                                            contentDescription = when {
+                                                selected -> "Selected"
+                                                isThisPlaying -> "Pause"
+                                                else -> "Play"
+                                            },
                                             modifier = Modifier.size(22.dp)
                                         )
                                     }
@@ -629,16 +688,18 @@ fun RecorderScreen(viewModel: MainViewModel) {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                IconButton(onClick = {
-                                    renameDialogFile = file
-                                    newFileNameText = file.nameWithoutExtension
-                                }) {
-                                    Icon(
-                                        AppIcons.Edit,
-                                        contentDescription = "Rename",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                if (!selectMode) {
+                                    IconButton(onClick = {
+                                        renameDialogFile = file
+                                        newFileNameText = file.nameWithoutExtension
+                                    }) {
+                                        Icon(
+                                            AppIcons.Edit,
+                                            contentDescription = "Rename",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             }
 
@@ -671,46 +732,28 @@ fun RecorderScreen(viewModel: MainViewModel) {
                             }
                         }
                     }
-                    DropdownMenu(
-                        expanded = menuFile?.absolutePath == file.absolutePath,
-                        onDismissRequest = { menuFile = null }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Delete") },
-                            leadingIcon = {
-                                Icon(
-                                    AppIcons.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            },
-                            onClick = {
-                                menuFile = null
-                                deleteTarget = file
-                            }
-                        )
-                    }
                     }
                 }
             }
         }
 
         // Delete Confirmation Dialog
-        deleteTarget?.let { file ->
+        if (showDeleteConfirm && selectedRecordings.isNotEmpty()) {
             AlertDialog(
-                onDismissRequest = { deleteTarget = null },
-                title = { Text("Delete recording?") },
-                text = { Text("${file.name} will be moved to the Recycle bin.") },
+                onDismissRequest = { showDeleteConfirm = false },
+                title = { Text("Delete ${selectedRecordings.size} recording(s)?") },
+                text = { Text("Selected recording(s) will be moved to the Recycle bin.") },
                 confirmButton = {
                     TextButton(onClick = {
-                        deleteRecording(file)
-                        deleteTarget = null
+                        val targets = selectedRecordings.toList()
+                        showDeleteConfirm = false
+                        deleteRecordings(targets)
                     }) {
                         Text("Delete", color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { deleteTarget = null }) { Text("Cancel") }
+                    TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
                 }
             )
         }
