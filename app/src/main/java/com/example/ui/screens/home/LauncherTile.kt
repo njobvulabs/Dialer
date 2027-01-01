@@ -459,10 +459,17 @@ private fun WallpaperLayer(
     scale: Int = 0
 ) {
     if (wallpaper != null) {
+        val contentScale = when (scale) {
+            1 -> androidx.compose.ui.layout.ContentScale.Fit
+            2 -> androidx.compose.ui.layout.ContentScale.FillBounds
+            3 -> androidx.compose.ui.layout.ContentScale.FillWidth
+            4 -> androidx.compose.ui.layout.ContentScale.FillHeight
+            else -> androidx.compose.ui.layout.ContentScale.Crop
+        }
         androidx.compose.foundation.Image(
             bitmap = wallpaper,
             contentDescription = null,
-            contentScale = if (scale == 1) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop,
+            contentScale = contentScale,
             alignment = Alignment.Center,
             modifier = modifier
                 .fillMaxSize()

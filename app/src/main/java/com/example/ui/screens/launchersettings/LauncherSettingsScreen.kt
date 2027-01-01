@@ -789,22 +789,46 @@ fun LauncherSettingsScreen(
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                                    SegmentedButton(
-                                        selected = launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL,
-                                        onClick = { viewModel.setLauncherWallpaperScale(com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL) },
-                                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                                        label = { Text("Fill") }
-                                    )
-                                    SegmentedButton(
-                                        selected = launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT,
-                                        onClick = { viewModel.setLauncherWallpaperScale(com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT) },
-                                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                                        label = { Text("Fit") }
-                                    )
+                                val scaleOptions = listOf(
+                                    com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL to "Fill",
+                                    com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT to "Fit",
+                                    com.example.ui.LAUNCHER_WALLPAPER_SCALE_STRETCH to "Stretch",
+                                    com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL_WIDTH to "Fill width",
+                                    com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT to "Fill height"
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    scaleOptions.take(3).forEach { (value, label) ->
+                                        FilterChip(
+                                            selected = launcherWallpaperScale == value,
+                                            onClick = { viewModel.setLauncherWallpaperScale(value) },
+                                            label = { Text(label) }
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    scaleOptions.drop(3).forEach { (value, label) ->
+                                        FilterChip(
+                                            selected = launcherWallpaperScale == value,
+                                            onClick = { viewModel.setLauncherWallpaperScale(value) },
+                                            label = { Text(label) }
+                                        )
+                                    }
                                 }
                                 Text(
-                                    if (launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT) "Show the whole image (may leave bars)" else "Fill the screen (may crop edges slightly)",
+                                    when (launcherWallpaperScale) {
+                                        com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT -> "Show the whole image (may leave bars)"
+                                        com.example.ui.LAUNCHER_WALLPAPER_SCALE_STRETCH -> "Fill the screen by stretching (may distort)"
+                                        com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL_WIDTH -> "Match screen width (may crop top/bottom or leave bars)"
+                                        com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT -> "Match screen height (may crop sides or leave bars)"
+                                        else -> "Fill the screen (may crop edges slightly)"
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
