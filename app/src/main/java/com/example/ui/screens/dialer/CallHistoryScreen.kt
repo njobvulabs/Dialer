@@ -644,7 +644,8 @@ fun CallHistoryScreen(
             if (dialInput.isBlank()) emptyList()
             else allContacts.mapNotNull { c ->
                 val number = ContactNumbers.list(c.phoneNumber).firstOrNull { it.contains(dialInput) } ?: ContactNumbers.primary(c.phoneNumber)
-                val match = c.name.contains(dialInput, ignoreCase = true) || c.phoneNumber.filter { it.isDigit() }.contains(dialInput.filter { it.isDigit() }.ifEmpty { " " })
+                val qDigits = dialInput.filter { it.isDigit() }
+                val match = c.name.contains(dialInput, ignoreCase = true) || (qDigits.isNotEmpty() && c.phoneNumber.filter { it.isDigit() }.contains(qDigits))
                 if (match) c to number else null
             }.take(4)
         }
@@ -663,6 +664,7 @@ fun CallHistoryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -778,7 +780,7 @@ fun CallHistoryScreen(
                         row.forEach { (digit, sub) ->
                             Surface(
                                 modifier = Modifier
-                                    .size(64.dp)
+                                    .size(68.dp)
                                     .clip(CircleShape)
                                     .combinedClickable(
                                         onClick = { dialInput += digit },
@@ -790,19 +792,22 @@ fun CallHistoryScreen(
                                 shape = CircleShape
                             ) {
                                 Column(
+                                    modifier = Modifier.fillMaxSize().padding(vertical = 6.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     Text(
                                         text = digit,
                                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1
                                     )
                                     if (sub.isNotEmpty()) {
                                         Text(
                                             text = sub,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
                                         )
                                     }
                                 }
