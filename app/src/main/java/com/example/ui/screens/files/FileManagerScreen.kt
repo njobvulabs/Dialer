@@ -505,28 +505,6 @@ fun FileManagerScreen(
                     IconButton(onClick = { exitSelection() }) {
                         Icon(AppIcons.Close, contentDescription = "Exit selection")
                     }
-                } else {
-                    // Hidden at a volume root (internal storage / SD card).
-                    if (navState.canGoBack) {
-                        IconButton(onClick = { viewModel.navigateUp() }) {
-                            Icon(AppIcons.ArrowBack, contentDescription = "Up one level")
-                        }
-                    }
-                    // Only lit once Back has actually left somewhere to come back to.
-                    IconButton(
-                        onClick = { viewModel.navigateForward() },
-                        enabled = navState.canGoForward
-                    ) {
-                        Icon(
-                            AppIcons.ArrowForward,
-                            contentDescription = "Forward",
-                            tint = if (navState.canGoForward) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                            }
-                        )
-                    }
                 }
 
                 Text(
