@@ -493,7 +493,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean("launcher_show_labels", show).apply()
     }
 
-    private val _launcherIconShape = MutableStateFlow(prefs.getInt("launcher_icon_shape", 0).coerceIn(0, 3))
+    private val _launcherIconShape = MutableStateFlow(prefs.getInt("launcher_icon_shape", 3).coerceIn(0, 3))
     val launcherIconShape: StateFlow<Int> = _launcherIconShape.asStateFlow()
 
     fun setLauncherIconShape(shape: Int) {
@@ -670,6 +670,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _launcherShowSections.value = true
         _launcherShowRecent.value = true
         _launcherShowLabels.value = true
+        _launcherIconShape.value = 3
         _launcherScrim.value = LAUNCHER_DEFAULT_SCRIM
         _pinnedAppIds.value = emptyList()
         _recentAppIds.value = emptyList()
@@ -704,6 +705,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .putBoolean("launcher_show_sections", true)
             .putBoolean("launcher_show_recent", true)
             .putBoolean("launcher_show_labels", true)
+            .putInt("launcher_icon_shape", 3)
             .remove("launcher_scrim")
             .putString("launcher_pinned", "")
             .putString("launcher_recent", "")

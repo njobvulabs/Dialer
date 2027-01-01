@@ -213,7 +213,7 @@ fun SandboxAppSettingsScreen(
     }
     val launcherIconShape = remember {
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-            .getInt("launcher_icon_shape", 0)
+            .getInt("launcher_icon_shape", 3)
     }
 
     var label by remember(packageName) { mutableStateOf(packageName) }
