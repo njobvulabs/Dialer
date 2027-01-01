@@ -98,7 +98,6 @@ private val QUICK_TILES = listOf(
     QuickTile("ultra_power_saver", "Ultra Power Saver", AppIcons.UltraPowerSaver, TileKind.TOGGLE),
     QuickTile("system:location", "Location", AppIcons.LocationOn, TileKind.SHORTCUT),
     QuickTile("extra_dim", "Extra dim", AppIcons.ExtraDim, TileKind.TOGGLE),
-    QuickTile("screen_cast", "Screen Cast", AppIcons.ScreenCast, TileKind.SHORTCUT),
     QuickTile("system:settings", "Phone Settings", AppIcons.Settings, TileKind.SHORTCUT),
     QuickTile("system:sim", "SIM Card Manager", AppIcons.SimCard, TileKind.SHORTCUT),
     QuickTile("system:clock", "Clock", AppIcons.AccessTime, TileKind.SHORTCUT),
@@ -342,7 +341,6 @@ fun LauncherQuickSettingsPanel(
             "power_boost" -> SystemShortcuts.launch(context, "power_boost")
             "ultra_power_saver" -> SystemShortcuts.launch(context, "ultra_power_saver")
             "extra_dim" -> SystemShortcuts.launch(context, "extra_dim")
-            "screen_cast" -> SystemShortcuts.launch(context, "screen_cast")
             "wifi" -> SystemShortcuts.launch(context, "system:wifi")
             "bluetooth" -> {
                 if (!hasBluetoothAccess(context)) {

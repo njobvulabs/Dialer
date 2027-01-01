@@ -306,7 +306,6 @@ object SystemShortcuts {
             "power_boost" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
             "ultra_power_saver" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
             "extra_dim" -> launchSettings(context, Settings.ACTION_DISPLAY_SETTINGS)
-            "screen_cast" -> launchSettings(context, Settings.ACTION_CAST_SETTINGS)
             "system:apps" -> launchSettings(context, Settings.ACTION_APPLICATION_SETTINGS)
             "system:play" -> launchInstalledApp(
                 context, "Google Play Store",
