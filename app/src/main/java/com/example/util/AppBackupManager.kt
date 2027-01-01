@@ -45,7 +45,8 @@ object AppBackupManager {
         "launcher_slideshow_interval",
         "launcher_slideshow_shuffle",
         "launcher_bg_opacity",
-        "launcher_scrim"
+        "launcher_scrim",
+        "launcher_wallpaper_scale"
     )
 
     fun backupFile(): File {

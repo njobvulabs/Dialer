@@ -74,6 +74,7 @@ fun LauncherSettingsScreen(
     val launcherTileSize by viewModel.launcherTileSize.collectAsState()
     val launcherWallpaper by viewModel.launcherWallpaper.collectAsState()
     val launcherOpacity by viewModel.launcherBackgroundOpacity.collectAsState()
+    val launcherWallpaperScale by viewModel.launcherWallpaperScale.collectAsState()
     val launcherScrim by viewModel.launcherScrim.collectAsState()
     val launcherWallpaperMode by viewModel.launcherWallpaperMode.collectAsState()
     val launcherWallpaperPaths by viewModel.launcherWallpaperPaths.collectAsState()
@@ -782,6 +783,31 @@ fun LauncherSettingsScreen(
                                     (launcherWallpaperMode == LAUNCHER_WALLPAPER_SLIDESHOW && launcherWallpaperPaths.isNotEmpty()) ||
                                     (launcherWallpaperMode == LAUNCHER_WALLPAPER_BING && bingPaths.isNotEmpty())
                             if (showBackgroundSliders) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    "Wallpaper scaling",
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                    SegmentedButton(
+                                        selected = launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL,
+                                        onClick = { viewModel.setLauncherWallpaperScale(com.example.ui.LAUNCHER_WALLPAPER_SCALE_FILL) },
+                                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                                        label = { Text("Fill") }
+                                    )
+                                    SegmentedButton(
+                                        selected = launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT,
+                                        onClick = { viewModel.setLauncherWallpaperScale(com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT) },
+                                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                                        label = { Text("Fit") }
+                                    )
+                                }
+                                Text(
+                                    if (launcherWallpaperScale == com.example.ui.LAUNCHER_WALLPAPER_SCALE_FIT) "Show the whole image (may leave bars)" else "Fill the screen (may crop edges slightly)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     "Background opacity",

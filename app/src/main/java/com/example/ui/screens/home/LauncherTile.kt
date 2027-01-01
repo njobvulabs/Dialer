@@ -433,6 +433,7 @@ fun LauncherBackground(
     opacity: Float,
     modifier: Modifier = Modifier,
     scrim: Float = LAUNCHER_DEFAULT_SCRIM,
+    scale: Int = 0,
     crossfade: Boolean = true
 ) {
     if (crossfade) {
@@ -442,10 +443,10 @@ fun LauncherBackground(
             label = "launcher_wallpaper",
             modifier = modifier.fillMaxSize()
         ) { bitmap ->
-            WallpaperLayer(bitmap, opacity, Modifier, scrim)
+            WallpaperLayer(bitmap, opacity, Modifier, scrim, scale)
         }
     } else {
-        WallpaperLayer(wallpaper, opacity, modifier, scrim)
+        WallpaperLayer(wallpaper, opacity, modifier, scrim, scale)
     }
 }
 
@@ -454,13 +455,14 @@ private fun WallpaperLayer(
     wallpaper: androidx.compose.ui.graphics.ImageBitmap?,
     opacity: Float,
     modifier: Modifier,
-    scrim: Float
+    scrim: Float,
+    scale: Int = 0
 ) {
     if (wallpaper != null) {
         androidx.compose.foundation.Image(
             bitmap = wallpaper,
             contentDescription = null,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            contentScale = if (scale == 1) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop,
             alignment = Alignment.Center,
             modifier = modifier
                 .fillMaxSize()

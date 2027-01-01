@@ -53,6 +53,7 @@ fun DashboardPage(
     val clockFormat by viewModel.launcherClockFormat.collectAsState()
     val opacity by viewModel.launcherBackgroundOpacity.collectAsState()
     val scrim by viewModel.launcherScrim.collectAsState()
+    val wallpaperScale by viewModel.launcherWallpaperScale.collectAsState()
     val launcherIconShape by viewModel.launcherIconShape.collectAsState()
     val context = LocalContext.current
 
@@ -64,7 +65,7 @@ fun DashboardPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        LauncherBackground(wallpaper = wallpaper, opacity = opacity, scrim = scrim, crossfade = wallpaperAnimate)
+        LauncherBackground(wallpaper = wallpaper, opacity = opacity, scrim = scrim, scale = wallpaperScale, crossfade = wallpaperAnimate)
         LazyVerticalGrid(
             columns = GridCells.Fixed(1),
             state = rememberSavedGridState("launcher_tools_dashboard", viewModel),

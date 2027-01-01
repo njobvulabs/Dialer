@@ -524,6 +524,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putFloat("launcher_scrim", v).apply()
     }
 
+    private val _launcherWallpaperScale = MutableStateFlow(
+        prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
+            .coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FIT)
+    )
+    val launcherWallpaperScale: StateFlow<Int> = _launcherWallpaperScale.asStateFlow()
+
+    fun setLauncherWallpaperScale(scale: Int) {
+        val v = scale.coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FIT)
+        if (_launcherWallpaperScale.value == v) return
+        _launcherWallpaperScale.value = v
+        prefs.edit().putInt("launcher_wallpaper_scale", v).apply()
+    }
+
     fun refreshLauncherBackgroundPrefs() {
         val wallpaper = prefs.getString("launcher_wallpaper", null)?.takeIf { it.isNotBlank() }
         val mode = prefs.getInt("launcher_wallpaper_mode", LAUNCHER_WALLPAPER_STATIC)
@@ -539,6 +552,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val shuffle = prefs.getBoolean("launcher_slideshow_shuffle", false)
         val opacity = prefs.getFloat("launcher_bg_opacity", 0.5f).coerceIn(0.1f, 1f)
         val scrim = prefs.getFloat("launcher_scrim", LAUNCHER_DEFAULT_SCRIM).coerceIn(0f, 0.85f)
+        val scale = prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
+            .coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FIT)
 
         _launcherWallpaper.value = wallpaper
         _launcherWallpaperMode.value = mode
@@ -547,6 +562,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _launcherSlideshowShuffle.value = shuffle
         _launcherBackgroundOpacity.value = opacity
         _launcherScrim.value = scrim
+        _launcherWallpaperScale.value = scale
 
         prefs.edit()
             .putString("launcher_wallpaper", wallpaper)
@@ -556,6 +572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .putBoolean("launcher_slideshow_shuffle", shuffle)
             .putFloat("launcher_bg_opacity", opacity)
             .putFloat("launcher_scrim", scrim)
+            .putInt("launcher_wallpaper_scale", scale)
             .apply()
 
         // Restored prefs may point at a different image; drop the decoded cache so
@@ -680,6 +697,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _launcherSlideshowIntervalSec.value = 60
         _launcherSlideshowShuffle.value = false
         _launcherBackgroundOpacity.value = 0.5f
+        _launcherWallpaperScale.value = LAUNCHER_WALLPAPER_SCALE_FILL
         _bingWallpaperPaths.value = emptyList()
         _bingWallpaperCredit.value = null
         _bingWallpaperWifiOnly.value = false
@@ -715,6 +733,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .remove("launcher_slideshow_interval")
             .remove("launcher_slideshow_shuffle")
             .remove("launcher_bg_opacity")
+            .remove("launcher_wallpaper_scale")
             .remove("bing_wifi_only")
             .remove("bing_slideshow")
             .putBoolean("launcher_show_dashboard_page", true)
@@ -1794,6 +1813,8 @@ const val LAUNCHER_DEFAULT_SCRIM = 0f
 const val LAUNCHER_WALLPAPER_STATIC = 0
 const val LAUNCHER_WALLPAPER_SLIDESHOW = 1
 const val LAUNCHER_WALLPAPER_BING = 2
+const val LAUNCHER_WALLPAPER_SCALE_FILL = 0
+const val LAUNCHER_WALLPAPER_SCALE_FIT = 1
 
 const val LAUNCHER_QS_MAX_TILES = 12
 
