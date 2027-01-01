@@ -96,7 +96,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean("confirm_exit_on_back", on).apply()
     }
 
-    private val _useGlassmorphism = MutableStateFlow(prefs.getBoolean("ui_glassmorphism", false))
+    private val _useGlassmorphism = MutableStateFlow(prefs.getBoolean("ui_glassmorphism", true))
     val useGlassmorphism: StateFlow<Boolean> = _useGlassmorphism.asStateFlow()
 
     fun setUseGlassmorphism(on: Boolean) {
@@ -671,7 +671,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean("confirm_before_call", on).apply()
     }
 
-    private val _reduceMotion = MutableStateFlow(prefs.getBoolean("reduce_motion", false))
+    private val _reduceMotion = MutableStateFlow(prefs.getBoolean("reduce_motion", true))
     val reduceMotion: StateFlow<Boolean> = _reduceMotion.asStateFlow()
     fun setReduceMotion(on: Boolean) { _reduceMotion.value = on; prefs.edit().putBoolean("reduce_motion", on).apply() }
 
