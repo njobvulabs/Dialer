@@ -563,7 +563,7 @@ private fun CallActionGrid(
     val routeIcon = when (callState.audioRoute) {
         CallAudioState.ROUTE_SPEAKER -> AppIcons.VolumeUp
         CallAudioState.ROUTE_BLUETOOTH -> AppIcons.BluetoothConnected
-        CallAudioState.ROUTE_WIRED_HEADSET -> AppIcons.Headset
+        CallAudioState.ROUTE_WIRED_HEADSET -> AppIcons.VolumeUp
         else -> AppIcons.VolumeOff
     }
 

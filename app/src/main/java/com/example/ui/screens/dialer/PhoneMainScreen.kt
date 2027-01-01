@@ -39,6 +39,7 @@ fun PhoneMainScreen(
     val pagerState = rememberPagerState(initialPage = initialTab, pageCount = { 3 })
 
     var speedDialSimDialogItem by remember { mutableStateOf<SpeedDialEntity?>(null) }
+    var showSpeedDialManager by remember { mutableStateOf(false) }
 
     // Synchronize initialTab updates from navigation parameters
     LaunchedEffect(initialTab) {
@@ -61,7 +62,6 @@ fun PhoneMainScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         // --- Speed Dial Horizontal Strip ---
-        var showSpeedDialManager by remember { mutableStateOf(false) }
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
