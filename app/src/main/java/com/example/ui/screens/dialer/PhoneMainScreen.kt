@@ -32,7 +32,8 @@ fun PhoneMainScreen(
     initialTab: Int = 0,
     onTabChanged: (Int) -> Unit = {},
     smsInitialNumber: String = "",
-    onSmsInitialNumberConsumed: () -> Unit = {}
+    onSmsInitialNumberConsumed: () -> Unit = {},
+    onOpenSms: (String) -> Unit = {}
 ) {
     val speedDials by viewModel.speedDials.collectAsState()
 
@@ -153,7 +154,8 @@ fun PhoneMainScreen(
                 )
                 1 -> ContactsScreen(
                     viewModel = viewModel,
-                    onMakeCall = onMakeCall
+                    onMakeCall = onMakeCall,
+                    onOpenSms = onOpenSms
                 )
                 2 -> com.example.ui.screens.sms.SmsScreen(
                     viewModel = viewModel,

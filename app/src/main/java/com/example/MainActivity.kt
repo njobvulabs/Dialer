@@ -1597,7 +1597,8 @@ fun MainAppContent(viewModel: MainViewModel) {
                         initialTab = phoneTab,
                         onTabChanged = { phoneTab = it.coerceIn(0, 2) },
                         smsInitialNumber = smsPrefill,
-                        onSmsInitialNumberConsumed = { smsPrefill = "" }
+                        onSmsInitialNumberConsumed = { smsPrefill = "" },
+                        onOpenSms = { number -> smsPrefill = number; showPhone(2) }
                     )
                 }
             }

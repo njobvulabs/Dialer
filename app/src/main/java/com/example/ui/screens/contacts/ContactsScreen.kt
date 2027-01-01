@@ -53,7 +53,8 @@ private data class CallTarget(val contact: ContactEntity, val number: String)
 @Composable
 fun ContactsScreen(
     viewModel: MainViewModel,
-    onMakeCall: (String, Int) -> Unit
+    onMakeCall: (String, Int) -> Unit,
+    onOpenSms: (String) -> Unit = {}
 ) {
     val allContacts by viewModel.combinedContacts.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -350,15 +351,7 @@ fun ContactsScreen(
                     numbers = numbers,
                     onBack = { selectedContact = null },
                     onCall = { number, slot -> onMakeCall(number, slot) },
-                    onMessage = { number ->
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(number)}"))
-                            )
-                        }.onFailure {
-                            Toast.makeText(context, "No messaging app available", Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onMessage = { number -> onOpenSms(number) },
                     onEdit = {
                         if (contact.id < 0) {
                             Toast.makeText(context, "Device contact - edit in system contacts app", Toast.LENGTH_SHORT).show()
