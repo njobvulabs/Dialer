@@ -109,8 +109,7 @@ private val QUICK_TILES = listOf(
     QuickTile("system:battery", "Battery", AppIcons.BatteryChargingFull, TileKind.SHORTCUT),
     QuickTile("system:accessibility", "Accessibility", AppIcons.Accessibility, TileKind.SHORTCUT),
     QuickTile("system:apps", "Apps", AppIcons.Apps, TileKind.SHORTCUT),
-    QuickTile("system:date", "Date & time", AppIcons.CalendarToday, TileKind.SHORTCUT),
-    QuickTile("system:developer", "Developer options", AppIcons.DeveloperMode, TileKind.SHORTCUT)
+    QuickTile("system:date", "Date & time", AppIcons.CalendarToday, TileKind.SHORTCUT)
 )
 
 private val QUICK_TILE_BY_ID = QUICK_TILES.associateBy { it.id }

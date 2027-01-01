@@ -1808,7 +1808,6 @@ val LAUNCHER_QS_KNOWN_TILES = LAUNCHER_QS_DEFAULT_TILES + listOf(
     "system:accessibility",
     "system:apps",
     "system:date",
-    "system:developer",
     "extra_dim"
 )
 

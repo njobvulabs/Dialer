@@ -291,7 +291,6 @@ object SystemShortcuts {
             "system:location" -> launchSettings(context, Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             "system:accessibility" -> launchSettings(context, Settings.ACTION_ACCESSIBILITY_SETTINGS)
             "system:date" -> launchSettings(context, Settings.ACTION_DATE_SETTINGS)
-            "system:developer" -> launchSettings(context, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
             "system:wifi" -> launchSettings(context, Settings.ACTION_WIFI_SETTINGS)
             "system:bluetooth" -> launchSettings(context, Settings.ACTION_BLUETOOTH_SETTINGS)
             "system:data" -> launchDataSettings(context)
