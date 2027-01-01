@@ -172,6 +172,7 @@ fun SandboxScreen(
     var disableFlagSecureEnabled by remember { mutableStateOf(SandboxPrefs.disableFlagSecure(context)) }
     var requestInstallPackageEnabled by remember { mutableStateOf(SandboxPrefs.requestInstallPackage(context)) }
     var hostSigningFallbackEnabled by remember { mutableStateOf(SandboxPrefs.hostSigningFallback(context)) }
+    var installDefaultApksEnabled by remember { mutableStateOf(SandboxPrefs.installDefaultApks(context)) }
     val remarkEdits = remember { mutableStateMapOf<Int, String>() }
     var editingUserId by remember { mutableStateOf<Int?>(null) }
     var gmsInstalled by remember {
@@ -187,6 +188,24 @@ fun SandboxScreen(
         }
         gmsInstalled = installed
         gmsBusy = false
+    }
+
+    LaunchedEffect(installDefaultApksEnabled, currentUserId) {
+        if (installDefaultApksEnabled && currentUserId >= 0) {
+            withContext(Dispatchers.IO) {
+                runCatching { SandboxDefaultApks.installMissing(context, currentUserId) }.onFailure { }
+            }
+        }
+    }
+
+    val defaultApksStatus by remember(currentUserId) {
+        mutableStateOf(
+            SandboxDefaultApks.defaultApkFiles.joinToString("; ") { file ->
+                val packageName = SandboxDefaultApks.defaultApkPackageNames.getValue(file.name)
+                val installed = SandboxDefaultApks.isInstalled(context, packageName, currentUserId)
+                "${file.name}: ${if (installed) "Installed" else "Not installed"}"
+            }
+        )
     }
 
     fun setStatus(message: String, tone: SandboxStatusTone = SandboxStatusTone.Info) {
@@ -1295,6 +1314,23 @@ fun SandboxScreen(
                                         SandboxPrefs.setHostSigningFallback(context, enabled)
                                     }
                                 )
+                                Spacer(Modifier.height(8.dp))
+                                SandboxSwitchRow(
+                                    label = "Install default APks (PPSSPP, armbat)",
+                                    detail = "Auto-install these APKs into the selected virtual user.",
+                                    checked = installDefaultApksEnabled,
+                                    onCheckedChange = { enabled ->
+                                        installDefaultApksEnabled = enabled
+                                        SandboxPrefs.setInstallDefaultApks(context, enabled)
+                                    }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                if (SandboxPrefs.installDefaultApks(context)) {
+                                    Text(
+                                        "Default Apks: $defaultApksStatus",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
                                 Spacer(Modifier.height(16.dp))
                                 Text(
                                     if (allFilesGranted) "All files access: granted"

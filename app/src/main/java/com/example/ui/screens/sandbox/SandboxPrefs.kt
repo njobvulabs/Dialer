@@ -18,6 +18,7 @@ object SandboxPrefs {
     private const val KEY_DISABLE_FLAG_SECURE = "disable_flag_secure"
     private const val KEY_REQUEST_INSTALL_PACKAGE = "request_install_package"
     private const val KEY_HOST_SIGNING_FALLBACK = "host_signing_fallback"
+    private const val KEY_INSTALL_DEFAULT_APKS = "install_default_apks"
     private const val KEY_PROFILE = "profile_"
     private const val KEY_LAUNCH_OPTIONS = "launch_options_"
     private const val KEY_PER_APP = "per_app_"
@@ -128,6 +129,13 @@ object SandboxPrefs {
 
     fun setHostSigningFallback(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_HOST_SIGNING_FALLBACK, enabled).apply()
+    }
+
+    fun installDefaultApks(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_INSTALL_DEFAULT_APKS, true)
+
+    fun setInstallDefaultApks(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_INSTALL_DEFAULT_APKS, enabled).apply()
     }
 
     fun profileJson(context: Context, packageName: String, userId: Int): String {
