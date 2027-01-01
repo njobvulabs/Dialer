@@ -1096,6 +1096,7 @@ object TikTokScriptBuilder {
                         '</div>' +
                         (item.musicTitle ? '<div class="ft-music-line">Music: ' + escHtml(item.musicTitle) + '</div>' : '') +
                         '<div class="ft-action-row">' +
+                          '<button type="button" class="ft-pill-btn" id="ft-download-btn">Download</button>' +
                           '<button type="button" class="ft-pill-btn" id="ft-open-tiktok-page">Interact on TikTok</button>' +
                           '<button type="button" class="ft-pill-btn" id="ft-copy-link">Copy link</button>' +
                         '</div>' +
@@ -1167,6 +1168,35 @@ object TikTokScriptBuilder {
                     state.nativeBypass = true;
                     closeWatchView();
                     location.href = item.webUrl;
+                  };
+                }
+
+                const downloadBtn = shell.querySelector('#ft-download-btn');
+                if (downloadBtn) {
+                  downloadBtn.onclick = function() {
+                    const url = item.playAddr || item.webUrl || '';
+                    if (!url) {
+                      downloadBtn.textContent = 'Unavailable';
+                      return;
+                    }
+                    downloadBtn.textContent = 'Downloading...';
+                    downloadBtn.disabled = true;
+                    try {
+                      if (window.FeurTokBridge && typeof window.FeurTokBridge.downloadVideo === 'function') {
+                        window.FeurTokBridge.downloadVideo(url, item.id || '', item.desc || '');
+                        setTimeout(function() {
+                          downloadBtn.textContent = 'Download';
+                          downloadBtn.disabled = false;
+                        }, 1800);
+                      } else {
+                        window.location.href = url;
+                        downloadBtn.textContent = 'Download';
+                        downloadBtn.disabled = false;
+                      }
+                    } catch (_) {
+                      downloadBtn.textContent = 'Download';
+                      downloadBtn.disabled = false;
+                    }
                   };
                 }
 

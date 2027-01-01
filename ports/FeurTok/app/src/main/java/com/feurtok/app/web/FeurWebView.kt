@@ -85,6 +85,7 @@ class FeurTokJsBridge(
     private val onWatchModeChangedCallback: (Boolean) -> Unit,
     private val onUserProfileDetectedCallback: (String) -> Unit,
     private val onPageBatchSizeChangedCallback: (Int) -> Unit,
+    private val onDownloadVideoCallback: (String, String, String) -> Unit,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -115,5 +116,12 @@ class FeurTokJsBridge(
     @JavascriptInterface
     fun onPageBatchSizeChanged(size: Int) {
         mainHandler.post { onPageBatchSizeChangedCallback(size) }
+    }
+
+    @JavascriptInterface
+    fun downloadVideo(url: String?, videoId: String?, description: String?) {
+        val safeUrl = url?.trim().orEmpty()
+        if (safeUrl.isEmpty()) return
+        mainHandler.post { onDownloadVideoCallback(safeUrl, videoId?.trim().orEmpty(), description?.trim().orEmpty()) }
     }
 }

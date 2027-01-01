@@ -1,15 +1,19 @@
 package com.feurtok.app
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -18,6 +22,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -28,6 +33,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -52,6 +58,10 @@ import com.feurtok.app.ui.SettingsDialog
 import com.feurtok.app.web.FeurTokJsBridge
 import com.feurtok.app.web.FeurWebView
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -707,6 +717,9 @@ class MainActivity : AppCompatActivity() {
                 onPageBatchSizeChangedCallback = { size ->
                     config.setPageBatchSize(size)
                 },
+                onDownloadVideoCallback = { url, videoId, description ->
+                    downloadVideo(url, videoId, description)
+                },
             ),
             "FeurTokBridge",
         )
@@ -1161,7 +1174,144 @@ class MainActivity : AppCompatActivity() {
         return data.takeIf { it.startsWith("http://") || it.startsWith("https://") }
     }
 
+    private fun downloadVideo(url: String, videoId: String, description: String) {
+        val safeUrl = url.trim()
+        if (safeUrl.isBlank()) {
+            Toast.makeText(this, "Download unavailable", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val lower = safeUrl.lowercase()
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            Toast.makeText(this, "Unsupported download URL", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (lower.contains("tiktok.com/@") && lower.contains("/video/") && !lower.contains(".mp4")) {
+            Toast.makeText(this, "Video file URL unavailable", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(this, "Downloading video...", Toast.LENGTH_SHORT).show()
+        val ua = webView.settings.userAgentString
+        val cookie = CookieManager.getInstance().getCookie(safeUrl)
+        val fileBase = buildFeurTokDownloadName(videoId, description)
+        Thread {
+            val result = runCatching { saveRemoteVideoToStorage(safeUrl, fileBase, ua, cookie) }
+            runOnUiThread {
+                result.onSuccess { name ->
+                    Toast.makeText(this, "Saved to Movies/FeurTok/$name", Toast.LENGTH_LONG).show()
+                }.onFailure {
+                    Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun buildFeurTokDownloadName(videoId: String, description: String): String {
+        val idPart = videoId.filter { it.isDigit() }.take(24)
+        val descPart = description
+            .lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(32)
+        val base = when {
+            idPart.isNotBlank() && descPart.isNotBlank() -> "feurtok_${idPart}_$descPart"
+            idPart.isNotBlank() -> "feurtok_$idPart"
+            descPart.isNotBlank() -> "feurtok_$descPart"
+            else -> "feurtok_${System.currentTimeMillis()}"
+        }
+        return "$base.mp4"
+    }
+
+    private fun saveRemoteVideoToStorage(
+        url: String,
+        fileName: String,
+        userAgent: String?,
+        cookie: String?,
+    ): String {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = true
+            connectTimeout = 15000
+            readTimeout = 30000
+            requestMethod = "GET"
+            setRequestProperty("Accept", "*/*")
+            setRequestProperty("Referer", "https://www.tiktok.com/")
+            if (!userAgent.isNullOrBlank()) setRequestProperty("User-Agent", userAgent)
+            if (!cookie.isNullOrBlank()) setRequestProperty("Cookie", cookie)
+        }
+        try {
+            val code = connection.responseCode
+            if (code !in 200..299) error("HTTP $code")
+            val contentType = (connection.contentType ?: "").lowercase()
+            if (contentType.contains("text/html") || contentType.contains("application/json")) {
+                error("Not a media file")
+            }
+            val mime = when {
+                contentType.startsWith("video/") -> contentType.substringBefore(';').trim()
+                contentType.startsWith("application/octet-stream") -> "video/mp4"
+                contentType.isBlank() -> "video/mp4"
+                else -> "video/mp4"
+            }
+            val input = connection.inputStream
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Video.Media.DISPLAY_NAME, fileName)
+                    put(MediaStore.Video.Media.MIME_TYPE, mime)
+                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/FeurTok")
+                    put(MediaStore.Video.Media.IS_PENDING, 1)
+                }
+                val resolver = contentResolver
+                val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: error("Could not create media entry")
+                try {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        input.use { it.copyTo(out) }
+                    } ?: error("Could not open output stream")
+                    values.clear()
+                    values.put(MediaStore.Video.Media.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                } catch (e: Exception) {
+                    runCatching { resolver.delete(uri, null, null) }
+                    throw e
+                }
+                return fileName
+            } else {
+                val publicDir = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES),
+                    "FeurTok",
+                )
+                val target = runCatching {
+                    if (!publicDir.exists()) publicDir.mkdirs()
+                    uniqueFile(publicDir, fileName)
+                }.getOrElse {
+                    val appDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: filesDir, "FeurTok")
+                    if (!appDir.exists()) appDir.mkdirs()
+                    uniqueFile(appDir, fileName)
+                }
+                FileOutputStream(target).use { out ->
+                    input.use { it.copyTo(out) }
+                }
+                MediaScannerConnection.scanFile(this, arrayOf(target.absolutePath), arrayOf(mime), null)
+                return target.name
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun uniqueFile(dir: File, name: String): File {
+        var candidate = File(dir, name)
+        if (!candidate.exists()) return candidate
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var index = 1
+        while (candidate.exists()) {
+            candidate = File(dir, "$base ($index)$ext")
+            index++
+        }
+        return candidate
+    }
+
     companion object {
-        private const val KEY_LAST_PROFILE_USER = "last_profile_username"
+        private const val KEY_LAST_PROFILE_USER = "last_profile_user"
     }
 }
