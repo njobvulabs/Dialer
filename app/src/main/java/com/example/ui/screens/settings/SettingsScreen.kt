@@ -584,98 +584,6 @@ fun SettingsScreen(
             ) {
                 Column {
                     ListItem(
-                        headlineContent = { Text("Blocked Numbers (${blockedNumbers.size})") },
-                        supportingContent = { Text("Manage numbers blocked from calling") },
-                        leadingContent = { Icon(AppIcons.Block, contentDescription = null) },
-                        modifier = Modifier.clickable { showBlockedDialog = true }.padding(vertical = 2.dp),
-                        trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Vibrate on Call Connect") },
-                        supportingContent = { Text("Provide haptic feedback when call is answered") },
-                        leadingContent = { Icon(AppIcons.Vibration, contentDescription = null) },
-                        trailingContent = {
-                            Switch(
-                                checked = vibrateOnConnect,
-                                onCheckedChange = { viewModel.setVibrateOnConnect(it) }
-                            )
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Flashlight Alert on Call") },
-                        supportingContent = { Text("Blink LED camera flash for incoming calls") },
-                        leadingContent = { Icon(AppIcons.FlashOn, contentDescription = null) },
-                        trailingContent = {
-                            Switch(
-                                checked = flashOnCall,
-                                onCheckedChange = { viewModel.setFlashOnCall(it) }
-                            )
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Block Unknown Callers") },
-                        supportingContent = { Text("Automatically reject numbers not in your contacts") },
-                        leadingContent = { Icon(AppIcons.PersonOff, contentDescription = null) },
-                        trailingContent = {
-                            Switch(
-                                checked = blockUnknownCallers,
-                                onCheckedChange = { viewModel.setBlockUnknownCallers(it) }
-                            )
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Announce Caller Name") },
-                        supportingContent = { Text("Speak the caller's name over the ringtone") },
-                        leadingContent = { Icon(AppIcons.RecordVoiceOver, contentDescription = null) },
-                        trailingContent = {
-                            Switch(
-                                checked = announceCaller,
-                                onCheckedChange = {
-                                    announceCaller = it
-                                    appPrefs.edit().putBoolean("announce_caller", it).apply()
-                                    Toast.makeText(context,
-                                        if (it) "Caller announce ON" else "Caller announce OFF",
-                                        Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Auto Record Calls") },
-                        supportingContent = { Text("Start recording automatically when a call connects (saved to Recordings/NJ-Dialer Calls)") },
-                        leadingContent = { Icon(AppIcons.Radio, contentDescription = null) },
-                        trailingContent = {
-                            Switch(
-                                checked = autoRecordCalls,
-                                onCheckedChange = {
-                                    autoRecordCalls = it
-                                    appPrefs.edit().putBoolean("auto_record_calls", it).apply()
-                                    Toast.makeText(context,
-                                        if (it) "Auto record ON" else "Auto record OFF",
-                                        Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
-                        headlineContent = { Text("Advanced Call Screening") },
-                        supportingContent = { Text("Private numbers, international calls, prefixes & first-time silent mode") },
-                        leadingContent = { Icon(AppIcons.Shield, contentDescription = null) },
-                        modifier = Modifier.clickable { showScreeningDialog = true },
-                        trailingContent = {
-                            IconButton(onClick = { showScreeningDialog = true }) {
-                                Icon(AppIcons.ChevronRight, contentDescription = "Configure Screening")
-                            }
-                        }
-                    )
-                    HorizontalDivider()
-                    ListItem(
                         headlineContent = { Text("Missed Call Reminders") },
                         supportingContent = {
                             Text(
@@ -689,8 +597,8 @@ fun SettingsScreen(
                         trailingContent = {
                             IconButton(onClick = { showMissedDialog = true }) {
                                 Icon(AppIcons.ChevronRight, contentDescription = "Configure Reminders")
+                            }
                         }
-                    }
                     )
                     HorizontalDivider()
                     ListItem(
