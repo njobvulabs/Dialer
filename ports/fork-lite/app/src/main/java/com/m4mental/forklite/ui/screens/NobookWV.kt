@@ -3,6 +3,7 @@ package com.m4mental.forklite.ui.screens
 import android.content.Intent
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.DownloadListener
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -357,6 +358,21 @@ fun NobookWebView(
                 overScrollMode = View.OVER_SCROLL_NEVER
                 isVerticalScrollBarEnabled = false
                 isHorizontalScrollBarEnabled = false
+
+                setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
+                    val bridge = DownloadBridge(context)
+                    if (url.startsWith("blob:")) {
+                        val safeUrl = url.replace("'", "%27")
+                        val safeMime = (mimetype ?: "video/mp4").replace("'", "")
+                        val safeUa = (userAgent ?: "").replace("'", "")
+                        evaluateJavascript(
+                            "(function(){fetch('$safeUrl').then(r=>r.blob()).then(b=>{const fr=new FileReader();fr.onloadend=function(){if(fr.result)DownloadBridge.downloadBase64File(fr.result,'$safeMime');};fr.readAsDataURL(b);}).catch(()=>{DownloadBridge.downloadUrl('$safeUrl','$safeMime','$safeUa');});})()",
+                            null
+                        )
+                    } else {
+                        bridge.downloadUrl(url, mimetype ?: "", userAgent ?: "")
+                    }
+                }
 
                 settings.apply {
                     setSupportZoom(true)

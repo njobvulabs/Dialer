@@ -128,6 +128,39 @@
 
   // Download media from URL
   const downloadMedia = (url) => {
+    if (!url) return;
+    if (url.startsWith("data:")) {
+      if (window.DownloadBridge && window.DownloadBridge.downloadBase64File) {
+        window.DownloadBridge.downloadBase64File(url, "");
+      }
+      return;
+    }
+    if (url.startsWith("blob:")) {
+      fetch(url)
+        .then(response => response.blob())
+        .then(blob => {
+          if (window.DownloadBridge && window.DownloadBridge.downloadBase64File) {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+              if (reader.result) {
+                window.DownloadBridge.downloadBase64File(
+                  reader.result,
+                  blob.type || "video/mp4"
+                );
+              }
+            };
+            reader.readAsDataURL(blob);
+          }
+        })
+        .catch(err => {
+          console.error("Error downloading media:", err);
+        });
+      return;
+    }
+    if (window.DownloadBridge && window.DownloadBridge.downloadUrl) {
+      window.DownloadBridge.downloadUrl(url, "", navigator.userAgent || "");
+      return;
+    }
     fetch(url)
       .then(response => response.blob())
       .then(blob => {
