@@ -460,7 +460,7 @@ private fun WallpaperLayer(
         androidx.compose.foundation.Image(
             bitmap = wallpaper,
             contentDescription = null,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             alignment = Alignment.Center,
             modifier = modifier
                 .fillMaxSize()
