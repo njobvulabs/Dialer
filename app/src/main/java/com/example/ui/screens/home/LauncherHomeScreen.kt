@@ -811,7 +811,10 @@ private fun FavoriteContactTile(
  * edge so a full-resolution camera photo cannot OOM the grid. Decodes as RGB_565
  * (a wallpaper needs no alpha) and finishes the downscale exactly, because
  * [android.graphics.BitmapFactory.Options.inSampleSize] is power-of-two and can
- * leave the bitmap up to twice the target. Returns null on any failure.
+ * leave the bitmap up to twice the target. The final exact scale is capped to an
+ * up-to-10% overfill (then center-cropped at draw time) so wallpapers fill
+ * portrait/landscape screens without the aggressive zoom of a raw camera bitmap.
+ * Returns null on any failure.
  */
 internal fun decodeSampledBitmap(path: String, targetLongEdge: Int = 1080): android.graphics.Bitmap? {
     val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -836,16 +839,36 @@ internal fun decodeSampledBitmap(path: String, targetLongEdge: Int = 1080): andr
     val sampled = android.graphics.BitmapFactory.decodeFile(path, opts) ?: return null
 
     val sampledLongEdge = maxOf(sampled.width, sampled.height)
-    if (sampledLongEdge <= targetLongEdge) return sampled
+    val base = if (sampledLongEdge <= targetLongEdge) sampled else {
+        val scale = targetLongEdge.toFloat() / sampledLongEdge
+        val targetWidth = (sampled.width * scale).toInt().coerceAtLeast(1)
+        val targetHeight = (sampled.height * scale).toInt().coerceAtLeast(1)
+        runCatching {
+            android.graphics.Bitmap.createScaledBitmap(sampled, targetWidth, targetHeight, true)
+                .also { sampled.recycle() }
+        }.getOrElse {
+            sampled.recycle()
+            return null
+        }
+    }
 
-    val scale = targetLongEdge.toFloat() / sampledLongEdge
-    val targetWidth = (sampled.width * scale).toInt().coerceAtLeast(1)
-    val targetHeight = (sampled.height * scale).toInt().coerceAtLeast(1)
+    // Cap to a mild overfill (max 10% crop per axis) so Fill doesn't over-zoom
+    // extreme-aspect photos while still covering the display.
+    val maxScale = 1.10f
+    val w = base.width.toFloat()
+    val h = base.height.toFloat()
+    val overScale = maxOf(w / h, h / w) // worst-axis fill ratio for a mismatched screen
+    if (overScale <= maxScale) return base
+    val cropScale = maxScale / overScale
+    val cropW = (w * cropScale).toInt().coerceIn(1, base.width)
+    val cropH = (h * cropScale).toInt().coerceIn(1, base.height)
+    val left = ((base.width - cropW) / 2).coerceAtLeast(0)
+    val top = ((base.height - cropH) / 2).coerceAtLeast(0)
     return runCatching {
-        android.graphics.Bitmap.createScaledBitmap(sampled, targetWidth, targetHeight, true)
-            .also { sampled.recycle() }
+        android.graphics.Bitmap.createBitmap(base, left, top, cropW, cropH)
+            .also { if (it !== base) base.recycle() }
     }.getOrElse {
-        sampled.recycle()
+        base.recycle()
         null
     }
 }
