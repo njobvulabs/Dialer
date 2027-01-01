@@ -326,6 +326,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".util.CalendarReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".AdminReceiver"
             android:description="@string/admin_description"
             android:label="@string/app_name"

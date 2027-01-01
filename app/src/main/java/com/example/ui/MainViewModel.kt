@@ -1375,19 +1375,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .flatMapLatest { from -> repository.upcomingCalendarEvents(from) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val allCalendarEvents: StateFlow<List<CalendarEventEntity>> = repository.allCalendarEventsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     private fun refreshCalendarNow() { calendarNow.value = System.currentTimeMillis() }
 
     fun insertCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
-        repository.insertCalendarEvent(event)
+        val id = repository.insertCalendarEvent(event)
+        com.example.util.CalendarReminders.schedule(getApplication(), event.copy(id = id))
         refreshCalendarNow()
     }
 
     fun updateCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
         repository.updateCalendarEvent(event)
+        com.example.util.CalendarReminders.schedule(getApplication(), event)
         refreshCalendarNow()
     }
 
     fun deleteCalendarEvent(event: CalendarEventEntity) = viewModelScope.launch(Dispatchers.IO) {
+        com.example.util.CalendarReminders.cancel(getApplication(), event.id)
         repository.deleteCalendarEvent(event)
         refreshCalendarNow()
     }

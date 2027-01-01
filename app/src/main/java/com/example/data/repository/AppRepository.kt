@@ -157,6 +157,7 @@ class AppRepository(private val db: AppDatabase) {
 
     // Calendar
     fun upcomingCalendarEvents(from: Long) = db.calendarEventDao().upcoming(from)
+    val allCalendarEventsFlow = db.calendarEventDao().allFlow()
     suspend fun allCalendarEvents() = db.calendarEventDao().all()
     suspend fun insertCalendarEvent(event: CalendarEventEntity) = db.calendarEventDao().insert(event)
     suspend fun updateCalendarEvent(event: CalendarEventEntity) = db.calendarEventDao().update(event)

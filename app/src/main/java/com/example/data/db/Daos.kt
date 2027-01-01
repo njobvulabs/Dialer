@@ -259,6 +259,9 @@ interface CalendarEventDao {
     @Query("SELECT * FROM calendar_events ORDER BY startAt ASC")
     suspend fun all(): List<CalendarEventEntity>
 
+    @Query("SELECT * FROM calendar_events ORDER BY startAt ASC")
+    fun allFlow(): Flow<List<CalendarEventEntity>>
+
     @Query("SELECT * FROM calendar_events WHERE endAt >= :from ORDER BY startAt ASC")
     fun upcoming(from: Long): Flow<List<CalendarEventEntity>>
 
