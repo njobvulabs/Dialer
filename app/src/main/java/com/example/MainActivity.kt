@@ -394,7 +394,7 @@ fun MainAppContent(viewModel: MainViewModel) {
         mutableStateOf(
             restorableAppId(viewModel.lastAppId.value)?.takeIf {
                 it !in listOf(
-                    "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "stopwatch", "tts", "wifiaudio",
+                    "camera", "flashlight", "recorder", "screenrecorder", "calculator", "qrscanner", "qrgenerator", "btinput", "tts", "wifiaudio", "stopwatch",
                     "appkiller", "networktools", "mediaserver", "ftpserver", "todo", "converter", "ppsspp", "linuxvm", "j2me", "archivemanager", "scanpdf", "vnc",
                     "photos", "copilot", "deepseek", "docs", "manus"
                 ) && !it.startsWith("geckowebapp:")
@@ -1239,10 +1239,6 @@ fun MainAppContent(viewModel: MainViewModel) {
                     "screenrecorder" -> com.example.ui.screens.screenrecorder.ScreenRecorderScreen(
                         viewModel = viewModel,
                         onOpenMedia = { file -> openMediaHandler(file, "video/mp4") }
-                    )
-                    "stopwatch" -> com.example.ui.screens.tools.TimerStopwatchScreen(
-                        viewModel = viewModel,
-                        onBack = { closeImmersive() }
                     )
                     "calculator" -> com.example.ui.screens.calculator.CalculatorScreen(viewModel = viewModel)
                     "radio" -> com.example.ui.screens.apps.RadioScreen(

@@ -48,7 +48,6 @@ val TOOLS: List<AppItem> = listOf(
     AppItem("screenrecorder", "Screen Recorder", AppIcons.FiberManualRecord, "Record the phone screen", "screen,capture,video,mp4,recorder", "Tools"),
     AppItem("radio", "Internet Radio", AppIcons.Radio, "Stream live radio", "fm,stream,music", "Tools"),
     AppItem("calculator", "Calculator", AppIcons.Calculate, "Quick math & history", "math,sum", "Tools"),
-    AppItem("stopwatch", "Stopwatch & Timer", AppIcons.Timer, "Stopwatch, laps & countdown timer", "timer,stopwatch,countdown,lap,clock", "Tools"),
     AppItem("btinput", "BT Mouse & Keyboard", AppIcons.Mouse, "Use this phone as a PC mouse & keyboard", "bluetooth,hid,mouse,keyboard,pc,input,trackpad", "Tools"),
     
     AppItem("wifishare", "Wi-Fi Transfer", AppIcons.Wifi, "Share files over Wi-Fi", "share,network", "Tools"),

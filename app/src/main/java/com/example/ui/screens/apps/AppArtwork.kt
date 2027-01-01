@@ -47,7 +47,6 @@ object AppArtwork {
         "screenrecorder" to listOf(c(0xFFBE123C), c(0xFF881337)),
         "radio" to listOf(c(0xFF0891B2), c(0xFF155E75)),
         "calculator" to listOf(c(0xFF4F46E5), c(0xFF312E81)),
-        "stopwatch" to listOf(c(0xFF0F766E), c(0xFF134E4A)),
         "btinput" to listOf(c(0xFF1D4ED8), c(0xFF172554)),
         "wifishare" to listOf(c(0xFF0EA5E9), c(0xFF075985)),
         "samba" to listOf(c(0xFF059669), c(0xFF064E3B)),
