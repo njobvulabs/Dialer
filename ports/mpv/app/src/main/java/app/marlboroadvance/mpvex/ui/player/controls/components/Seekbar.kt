@@ -587,12 +587,14 @@ fun StandardSeekbar(
     val thumbWidth = 6.dp
     val thumbHeight = if (isThick) 16.dp else 24.dp
     val thumbShape = if (isThick) RoundedCornerShape(thumbWidth / 2) else CircleShape
+    val safeDuration = duration.takeIf { it.isFinite() && it > 0f } ?: 0.1f
+    val safePosition = position.takeIf { it.isFinite() }?.coerceIn(0f, safeDuration) ?: 0f
 
     Slider(
-        value = position,
+        value = safePosition,
         onValueChange = onSeek,
         onValueChangeFinished = onSeekFinished,
-        valueRange = 0f..duration.coerceAtLeast(0.1f),
+        valueRange = 0f..safeDuration,
         modifier = Modifier.fillMaxWidth(),
         interactionSource = interactionSource,
         track = { sliderState ->
