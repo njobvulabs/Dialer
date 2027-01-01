@@ -428,7 +428,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Wallpaper opacity, 0.1 (barely visible) .. 1f (fully opaque image). Lower
     // values let the themed background show through behind the image.
     private val _launcherBackgroundOpacity = MutableStateFlow(
-        prefs.getFloat("launcher_bg_opacity", 1f).coerceIn(0.1f, 1f)
+        prefs.getFloat("launcher_bg_opacity", 0.5f).coerceIn(0.1f, 1f)
     )
     val launcherBackgroundOpacity: StateFlow<Float> = _launcherBackgroundOpacity.asStateFlow()
 
@@ -537,7 +537,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .distinct()
         val interval = prefs.getInt("launcher_slideshow_interval", 60).coerceAtLeast(15)
         val shuffle = prefs.getBoolean("launcher_slideshow_shuffle", false)
-        val opacity = prefs.getFloat("launcher_bg_opacity", 1f).coerceIn(0.1f, 1f)
+        val opacity = prefs.getFloat("launcher_bg_opacity", 0.5f).coerceIn(0.1f, 1f)
         val scrim = prefs.getFloat("launcher_scrim", LAUNCHER_DEFAULT_SCRIM).coerceIn(0f, 0.85f)
 
         _launcherWallpaper.value = wallpaper
@@ -678,7 +678,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _launcherWallpaperPaths.value = emptyList()
         _launcherSlideshowIntervalSec.value = 60
         _launcherSlideshowShuffle.value = false
-        _launcherBackgroundOpacity.value = 1f
+        _launcherBackgroundOpacity.value = 0.5f
         _bingWallpaperPaths.value = emptyList()
         _bingWallpaperCredit.value = null
         _bingWallpaperWifiOnly.value = false
@@ -1774,7 +1774,7 @@ const val LAUNCHER_CLOCK_12H = 1
 const val LAUNCHER_CLOCK_24H = 2
 
 /** Default wallpaper readability scrim: `launcher_scrim`. */
-const val LAUNCHER_DEFAULT_SCRIM = 0.62f
+const val LAUNCHER_DEFAULT_SCRIM = 0f
 
 /** Launcher background modes: `launcher_wallpaper_mode`. */
 const val LAUNCHER_WALLPAPER_STATIC = 0
