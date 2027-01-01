@@ -94,7 +94,6 @@ private val QUICK_TILES = listOf(
     QuickTile("screenshot", "Screenshot", AppIcons.Screenshot, TileKind.SHORTCUT),
     QuickTile("vibrate", "Vibrate", AppIcons.Vibration, TileKind.TOGGLE),
     QuickTile("do_not_disturb", "Do Not Disturb", AppIcons.DoNotDisturb, TileKind.TOGGLE),
-    QuickTile("screen_recorder", "Screen Recorder", AppIcons.ScreenRecorder, TileKind.SHORTCUT),
     QuickTile("power_boost", "Power Boost", AppIcons.PowerBoost, TileKind.SHORTCUT),
     QuickTile("ultra_power_saver", "Ultra Power Saver", AppIcons.UltraPowerSaver, TileKind.TOGGLE),
     QuickTile("system:location", "Location", AppIcons.LocationOn, TileKind.SHORTCUT),
@@ -340,7 +339,6 @@ fun LauncherQuickSettingsPanel(
             "screenshot" -> SystemShortcuts.takeScreenshot(context)
             "vibrate" -> toggleVibrate()
             "do_not_disturb" -> SystemShortcuts.launch(context, "do_not_disturb")
-            "screen_recorder" -> SystemShortcuts.launch(context, "screen_recorder")
             "power_boost" -> SystemShortcuts.launch(context, "power_boost")
             "ultra_power_saver" -> SystemShortcuts.launch(context, "ultra_power_saver")
             "extra_dim" -> SystemShortcuts.launch(context, "extra_dim")

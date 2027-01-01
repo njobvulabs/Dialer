@@ -303,11 +303,6 @@ object SystemShortcuts {
             "screenshot" -> takeScreenshot(context)
             "vibrate" -> toggleVibrate(context)
             "do_not_disturb" -> launchSettings(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-            "screen_recorder" -> launchInstalledApp(
-                context, "Screen Recorder",
-                listOf("com.android.desktoprecorder", "com.transsion.screenrecorder"),
-                listOf("screen recorder", "recorder")
-            )
             "power_boost" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
             "ultra_power_saver" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
             "extra_dim" -> launchSettings(context, Settings.ACTION_DISPLAY_SETTINGS)

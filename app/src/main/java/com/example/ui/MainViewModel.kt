@@ -1790,7 +1790,6 @@ val LAUNCHER_QS_DEFAULT_TILES = listOf(
     "screenshot",
     "vibrate",
     "do_not_disturb",
-    "screen_recorder",
     "power_boost",
     "ultra_power_saver",
     "system:location"
