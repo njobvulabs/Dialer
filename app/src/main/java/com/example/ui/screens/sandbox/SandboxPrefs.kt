@@ -31,7 +31,9 @@ object SandboxPrefs {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun defaultSharedFolders(context: Context): Set<String> {
-        val stored = prefs(context).getStringSet(KEY_DEFAULT_FOLDERS, emptySet()).orEmpty()
+        val prefs = prefs(context)
+        if (!prefs.contains(KEY_DEFAULT_FOLDERS)) return SandboxStorageFolders.KNOWN
+        val stored = prefs.getStringSet(KEY_DEFAULT_FOLDERS, emptySet()).orEmpty()
         return stored.filter { it in SandboxStorageFolders.ALL }.toSet()
     }
 
