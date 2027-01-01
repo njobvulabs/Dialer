@@ -303,7 +303,6 @@ object SystemShortcuts {
             "vibrate" -> toggleVibrate(context)
             "do_not_disturb" -> launchSettings(context, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             "power_boost" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
-            "ultra_power_saver" -> launchSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS)
             "extra_dim" -> launchSettings(context, Settings.ACTION_DISPLAY_SETTINGS)
             "system:apps" -> launchSettings(context, Settings.ACTION_APPLICATION_SETTINGS)
             "system:play" -> launchInstalledApp(

@@ -95,7 +95,6 @@ private val QUICK_TILES = listOf(
     QuickTile("vibrate", "Vibrate", AppIcons.Vibration, TileKind.TOGGLE),
     QuickTile("do_not_disturb", "Do Not Disturb", AppIcons.DoNotDisturb, TileKind.TOGGLE),
     QuickTile("power_boost", "Power Boost", AppIcons.PowerBoost, TileKind.SHORTCUT),
-    QuickTile("ultra_power_saver", "Ultra Power Saver", AppIcons.UltraPowerSaver, TileKind.TOGGLE),
     QuickTile("system:location", "Location", AppIcons.LocationOn, TileKind.SHORTCUT),
     QuickTile("extra_dim", "Extra dim", AppIcons.ExtraDim, TileKind.TOGGLE),
     QuickTile("system:settings", "Phone Settings", AppIcons.Settings, TileKind.SHORTCUT),
@@ -212,7 +211,6 @@ fun LauncherQuickSettingsPanel(
     var airplaneMode by remember { mutableStateOf(SystemShortcuts.isAirplaneModeEnabled(context)) }
     var vibrateOn by remember { mutableStateOf(SystemShortcuts.isVibrateOn(context)) }
     var dndOn by remember { mutableStateOf(isDndOn(context)) }
-    var ultraPowerSaver by remember { mutableStateOf(false) }
     var extraDim by remember { mutableStateOf(false) }
     var originalWindowBrightness by remember { mutableStateOf<Float?>(null) }
     var showEditor by remember { mutableStateOf(false) }
@@ -338,7 +336,6 @@ fun LauncherQuickSettingsPanel(
             "vibrate" -> toggleVibrate()
             "do_not_disturb" -> SystemShortcuts.launch(context, "do_not_disturb")
             "power_boost" -> SystemShortcuts.launch(context, "power_boost")
-            "ultra_power_saver" -> SystemShortcuts.launch(context, "ultra_power_saver")
             "extra_dim" -> SystemShortcuts.launch(context, "extra_dim")
             "wifi" -> SystemShortcuts.launch(context, "system:wifi")
             "bluetooth" -> {
@@ -524,7 +521,6 @@ fun LauncherQuickSettingsPanel(
 
                                 "vibrate" -> vibrateOn to if (vibrateOn) "On" else "Off"
                                 "do_not_disturb" -> dndOn to if (dndOn) "On" else "Off"
-                                "ultra_power_saver" -> ultraPowerSaver to if (ultraPowerSaver) "On" else "Off"
                                 "extra_dim" -> extraDim to if (extraDim) "On" else "Off"
                                 "wifi" -> false to wifiState
                                 "bluetooth" -> false to bluetoothState

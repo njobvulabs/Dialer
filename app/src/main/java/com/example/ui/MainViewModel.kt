@@ -1791,7 +1791,6 @@ val LAUNCHER_QS_DEFAULT_TILES = listOf(
     "vibrate",
     "do_not_disturb",
     "power_boost",
-    "ultra_power_saver",
     "system:location"
 )
 
