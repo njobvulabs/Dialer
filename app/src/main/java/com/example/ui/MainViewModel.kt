@@ -525,13 +525,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private val _launcherWallpaperScale = MutableStateFlow(
-        prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
-            .coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT)
+        normalizeLauncherWallpaperScale(
+            prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
+        )
     )
     val launcherWallpaperScale: StateFlow<Int> = _launcherWallpaperScale.asStateFlow()
 
     fun setLauncherWallpaperScale(scale: Int) {
-        val v = scale.coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT)
+        val v = normalizeLauncherWallpaperScale(scale)
         if (_launcherWallpaperScale.value == v) return
         _launcherWallpaperScale.value = v
         prefs.edit().putInt("launcher_wallpaper_scale", v).apply()
@@ -552,8 +553,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val shuffle = prefs.getBoolean("launcher_slideshow_shuffle", false)
         val opacity = prefs.getFloat("launcher_bg_opacity", 0.5f).coerceIn(0.1f, 1f)
         val scrim = prefs.getFloat("launcher_scrim", LAUNCHER_DEFAULT_SCRIM).coerceIn(0f, 0.85f)
-        val scale = prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
-            .coerceIn(LAUNCHER_WALLPAPER_SCALE_FILL, LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT)
+        val scale = normalizeLauncherWallpaperScale(
+            prefs.getInt("launcher_wallpaper_scale", LAUNCHER_WALLPAPER_SCALE_FILL)
+        )
 
         _launcherWallpaper.value = wallpaper
         _launcherWallpaperMode.value = mode
@@ -1814,10 +1816,14 @@ const val LAUNCHER_WALLPAPER_STATIC = 0
 const val LAUNCHER_WALLPAPER_SLIDESHOW = 1
 const val LAUNCHER_WALLPAPER_BING = 2
 const val LAUNCHER_WALLPAPER_SCALE_FILL = 0
-const val LAUNCHER_WALLPAPER_SCALE_FIT = 1
 const val LAUNCHER_WALLPAPER_SCALE_STRETCH = 2
-const val LAUNCHER_WALLPAPER_SCALE_FILL_WIDTH = 3
 const val LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT = 4
+
+private fun normalizeLauncherWallpaperScale(value: Int): Int = when (value) {
+    LAUNCHER_WALLPAPER_SCALE_STRETCH -> LAUNCHER_WALLPAPER_SCALE_STRETCH
+    LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT -> LAUNCHER_WALLPAPER_SCALE_FILL_HEIGHT
+    else -> LAUNCHER_WALLPAPER_SCALE_FILL // Fill, legacy Fit (1), legacy Fill width (3), unknown
+}
 
 const val LAUNCHER_QS_MAX_TILES = 12
 

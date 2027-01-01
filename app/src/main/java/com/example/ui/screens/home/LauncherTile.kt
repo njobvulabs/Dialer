@@ -460,11 +460,9 @@ private fun WallpaperLayer(
 ) {
     if (wallpaper != null) {
         val contentScale = when (scale) {
-            1 -> androidx.compose.ui.layout.ContentScale.Fit
-            2 -> androidx.compose.ui.layout.ContentScale.FillBounds
-            3 -> androidx.compose.ui.layout.ContentScale.FillWidth
+            2 -> androidx.compose.ui.layout.ContentScale.FillBounds // Stretch
             4 -> androidx.compose.ui.layout.ContentScale.FillHeight
-            else -> androidx.compose.ui.layout.ContentScale.Crop
+            else -> androidx.compose.ui.layout.ContentScale.Crop // Fill (and legacy Fit/Fill width)
         }
         androidx.compose.foundation.Image(
             bitmap = wallpaper,
