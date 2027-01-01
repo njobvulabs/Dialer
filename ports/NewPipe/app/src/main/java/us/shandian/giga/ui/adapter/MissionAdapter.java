@@ -351,6 +351,10 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         if (BuildConfig.DEBUG)
             Log.v(TAG, "Mime: " + mimeType + " package: " + BuildConfig.APPLICATION_ID + ".provider");
 
+        if (openInNjDialerMediaPlayer(mission, mimeType)) {
+            return;
+        }
+
         Intent viewIntent = new Intent(Intent.ACTION_VIEW);
         viewIntent.setDataAndType(resolveShareableUri(mission), mimeType);
         viewIntent.addFlags(FLAG_GRANT_READ_URI_PERMISSION);
@@ -362,6 +366,89 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         chooserIntent.addFlags(FLAG_GRANT_PREFIX_URI_PERMISSION);
 
         ShareUtils.openIntentInApp(mContext, chooserIntent);
+    }
+
+    private boolean openInNjDialerMediaPlayer(Mission mission, String mimeType) {
+        String kind = mediaKind(mission.storage, mimeType);
+        if (!"audio".equals(kind) && !"video".equals(kind)) {
+            return false;
+        }
+        File file = null;
+        try {
+            Uri uri = mission.storage == null ? null : mission.storage.getUri();
+            if (uri != null && "file".equalsIgnoreCase(uri.getScheme())) {
+                file = new File(URI.create(uri.toString()));
+            }
+        } catch (Exception ignored) {
+            file = null;
+        }
+        if (file == null || !file.isFile()) {
+            return false;
+        }
+
+        String normalizedMime = mimeType == null ? "" : mimeType.trim();
+        if (!normalizedMime.toLowerCase(Locale.ROOT).startsWith(kind + "/")) {
+            String guessed = MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                    getFileExtension(file.getName()).toLowerCase(Locale.ROOT));
+            if (guessed != null && guessed.toLowerCase(Locale.ROOT).startsWith(kind + "/")) {
+                normalizedMime = guessed;
+            }
+        }
+
+        Intent intent = new Intent("com.example.OPEN_MEDIA");
+        intent.setClassName(mContext.getPackageName(), "com.example.MainActivity");
+        intent.putExtra("com.example.extra.MEDIA_PATH", file.getAbsolutePath());
+        intent.putExtra("com.example.extra.MEDIA_MIME", normalizedMime);
+        try {
+            mContext.startActivity(intent);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String mediaKind(StoredFileHelper storage, String mimeType) {
+        String mime = mimeType == null ? "" : mimeType.trim().toLowerCase(Locale.ROOT);
+        if (mime.startsWith("video/")) return "video";
+        if (mime.startsWith("audio/")) return "audio";
+
+        String name = storage == null ? "" : storage.getName();
+        String ext = getFileExtension(name).toLowerCase(Locale.ROOT);
+        switch (ext) {
+            case "mp4":
+            case "mkv":
+            case "webm":
+            case "avi":
+            case "3gp":
+            case "mov":
+            case "flv":
+            case "ts":
+            case "m4v":
+            case "mpg":
+            case "mpeg":
+                return "video";
+            case "mp3":
+            case "wav":
+            case "ogg":
+            case "m4a":
+            case "flac":
+            case "opus":
+            case "wma":
+            case "aac":
+            case "amr":
+            case "mid":
+            case "midi":
+                return "audio";
+            default:
+                return null;
+        }
+    }
+
+    private static String getFileExtension(String name) {
+        if (name == null) return "";
+        int i = name.lastIndexOf('.');
+        if (i < 0 || i + 1 >= name.length()) return "";
+        return name.substring(i + 1);
     }
 
     private void shareFile(Mission mission) {
