@@ -441,7 +441,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Swipe page: Dashboard (right of Home by default).
     private val _launcherShowDashboardPage =
-        MutableStateFlow(prefs.getBoolean("launcher_show_dashboard_page", false))
+        MutableStateFlow(prefs.getBoolean("launcher_show_dashboard_page", true))
     val launcherShowDashboardPage: StateFlow<Boolean> = _launcherShowDashboardPage.asStateFlow()
 
     fun setLauncherShowDashboardPage(show: Boolean) {
@@ -690,7 +690,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             runCatching { LauncherWallpapers.clear(getApplication<Application>()) }
             runCatching { BingWallpapers.clear(getApplication<Application>()) }
         }
-        _launcherShowDashboardPage.value = false
+        _launcherShowDashboardPage.value = true
         _launcherShowNowPlaying.value = true
         _launcherShowNotificationBadges.value = true
         _launcherDoubleTapLock.value = false
@@ -717,7 +717,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .remove("launcher_bg_opacity")
             .remove("bing_wifi_only")
             .remove("bing_slideshow")
-            .putBoolean("launcher_show_dashboard_page", false)
+            .putBoolean("launcher_show_dashboard_page", true)
             .putBoolean("launcher_show_now_playing", true)
             .putBoolean("launcher_show_notification_badges", true)
             .putBoolean("launcher_double_tap_lock", false)
