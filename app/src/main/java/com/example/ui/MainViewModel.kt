@@ -1600,12 +1600,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         applyNav(FileNavState(listOf(root), emptyList()))
     }
 
-    /** System Back. Returns to the storage root in one step, so the user does not
-       have to press back repeatedly to reach the first folder after deep navigation. */
+    /** System Back. Retraces one directory at a time. */
     fun navigateBack(): Boolean {
         val st = _nav.value
         if (!st.canGoBack) return false
-        applyNav(FileNavState(listOf(st.stack.first()), emptyList()))
+        val current = st.current
+        val nextStack = st.stack.dropLast(1)
+        applyNav(FileNavState(nextStack, (st.forward + current).takeLast(NAV_STACK_MAX)))
         return true
     }
 
