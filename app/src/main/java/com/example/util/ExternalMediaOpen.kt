@@ -5,6 +5,7 @@ import java.util.Locale
 object ExternalMediaOpen {
     const val ACTION_OPEN_MEDIA = "com.example.OPEN_MEDIA"
     const val EXTRA_MEDIA_PATH = "com.example.extra.MEDIA_PATH"
+    const val EXTRA_MEDIA_URI = "com.example.extra.MEDIA_URI"
     const val EXTRA_MEDIA_MIME = "com.example.extra.MEDIA_MIME"
     const val HOST_MAIN_ACTIVITY = "com.example.MainActivity"
 

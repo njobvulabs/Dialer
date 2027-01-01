@@ -164,6 +164,55 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun resolveLocalMediaPath(uri: Uri): String? {
+        if (uri.scheme.equals("file", ignoreCase = true)) {
+            return uri.path?.takeIf { it.isNotBlank() }
+        }
+        if (!uri.scheme.equals("content", ignoreCase = true)) return null
+        runCatching {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                // no-op: we only need path resolution; names are handled by player
+            }
+        }
+        runCatching {
+            contentResolver.query(uri, arrayOf("_data"), null, null, null)?.use { c ->
+                val idx = c.getColumnIndex("_data")
+                if (idx >= 0 && c.moveToFirst()) {
+                    val path = c.getString(idx)
+                    if (!path.isNullOrBlank() && File(path).isFile) return path
+                }
+            }
+        }
+        runCatching {
+            if (uri.authority == "com.android.externalstorage.documents") {
+                val docId = android.provider.DocumentsContract.getDocumentId(uri)
+                val parts = docId.split(":", limit = 2)
+                val type = parts.getOrNull(0).orEmpty()
+                val rel = parts.getOrNull(1).orEmpty()
+                if (type.equals("primary", ignoreCase = true) && rel.isNotBlank()) {
+                    val path = File(android.os.Environment.getExternalStorageDirectory(), rel).absolutePath
+                    if (File(path).isFile) return path
+                } else if (type.isNotBlank() && rel.isNotBlank()) {
+                    val path = "/storage/$type/$rel"
+                    if (File(path).isFile) return path
+                }
+            }
+        }
+        val uriPath = uri.path.orEmpty()
+        for (prefix in listOf("/storage/", "/mnt/", "/sdcard/")) {
+            val i = uriPath.indexOf(prefix)
+            if (i >= 0) {
+                val path = uriPath.substring(i)
+                if (File(path).isFile) return path
+            }
+        }
+        if (uriPath.startsWith("/primary:")) {
+            val path = File(android.os.Environment.getExternalStorageDirectory(), uriPath.removePrefix("/primary:")).absolutePath
+            if (File(path).isFile) return path
+        }
+        return null
+    }
+
     private fun consumeIncomingUrl(intent: Intent?) {
         intent ?: return
         handleShortcutIntent(intent)
@@ -171,8 +220,12 @@ class MainActivity : ComponentActivity() {
         if (intent.action == com.example.util.ExternalMediaOpen.ACTION_OPEN_MEDIA) {
             val path = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_PATH)
                 ?.takeIf { it.isNotBlank() }
-            if (path != null) {
-                val file = File(path)
+            val uriPath = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_URI)
+                ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                ?.let { resolveLocalMediaPath(it) }
+            val resolved = path ?: uriPath
+            if (resolved != null) {
+                val file = File(resolved)
                 val mime = intent.getStringExtra(com.example.util.ExternalMediaOpen.EXTRA_MEDIA_MIME).orEmpty()
                 if (file.isFile && com.example.util.ExternalMediaOpen.kindFor(file.extension, mime) != null) {
                     externalMediaRequest.value = file.absolutePath to mime

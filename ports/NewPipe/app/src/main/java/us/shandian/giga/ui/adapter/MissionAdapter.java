@@ -373,15 +373,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         if (!"audio".equals(kind) && !"video".equals(kind)) {
             return false;
         }
-        File file = null;
-        try {
-            Uri uri = mission.storage == null ? null : mission.storage.getUri();
-            if (uri != null && "file".equalsIgnoreCase(uri.getScheme())) {
-                file = new File(URI.create(uri.toString()));
-            }
-        } catch (Exception ignored) {
-            file = null;
-        }
+        File file = resolveMissionFile(mission);
         if (file == null || !file.isFile()) {
             return false;
         }
@@ -400,11 +392,52 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         intent.putExtra("com.example.extra.MEDIA_PATH", file.getAbsolutePath());
         intent.putExtra("com.example.extra.MEDIA_MIME", normalizedMime);
         try {
+            Uri uri = mission.storage == null ? null : mission.storage.getUri();
+            if (uri != null) intent.putExtra("com.example.extra.MEDIA_URI", uri.toString());
+        } catch (Exception ignored) {
+        }
+        try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             mContext.startActivity(intent);
             return true;
         } catch (Exception ignored) {
             return false;
         }
+    }
+
+    private File resolveMissionFile(Mission mission) {
+        if (mission == null || mission.storage == null) return null;
+        try {
+            Uri uri = mission.storage.getUri();
+            if (uri != null) {
+                if ("file".equalsIgnoreCase(uri.getScheme())) {
+                    String path = uri.getPath();
+                    if (path != null && !path.isEmpty()) {
+                        File f = new File(path);
+                        if (f.isFile()) return f;
+                    }
+                    try {
+                        File f = new File(URI.create(uri.toString()));
+                        if (f.isFile()) return f;
+                    } catch (Exception ignored) {
+                    }
+                } else if ("content".equalsIgnoreCase(uri.getScheme())) {
+                    String path = getPathFromContentUri(mContext, uri);
+                    if (path != null && !path.isEmpty()) {
+                        File f = new File(path);
+                        if (f.isFile()) return f;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            // SAF direct-file path can be present as raw file path in source for direct storage.
+            String source = mission.storage.toString();
+            // no-op fallback
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private static String mediaKind(StoredFileHelper storage, String mimeType) {
@@ -449,6 +482,53 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         int i = name.lastIndexOf('.');
         if (i < 0 || i + 1 >= name.length()) return "";
         return name.substring(i + 1);
+    }
+
+    private static String getPathFromContentUri(Context context, Uri uri) {
+        try {
+            String[] projection = {"_data"};
+            try (android.database.Cursor cursor = context.getContentResolver().query(uri, projection, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int idx = cursor.getColumnIndex("_data");
+                    if (idx >= 0) {
+                        String path = cursor.getString(idx);
+                        if (path != null && !path.isEmpty()) return path;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
+                String docId = android.provider.DocumentsContract.getDocumentId(uri);
+                if (docId != null) {
+                    String[] split = docId.split(":", 2);
+                    String type = split.length > 0 ? split[0] : "";
+                    String rel = split.length > 1 ? split[1] : "";
+                    if ("primary".equalsIgnoreCase(type)) {
+                        return android.os.Environment.getExternalStorageDirectory() + "/" + rel;
+                    }
+                    if (!type.isEmpty() && !rel.isEmpty()) {
+                        File candidate = new File("/storage/" + type + "/" + rel);
+                        if (candidate.exists()) return candidate.getAbsolutePath();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            String uriPath = uri.getPath();
+            if (uriPath == null) return null;
+            for (String prefix : new String[]{"/storage/", "/mnt/", "/sdcard/"}) {
+                int i = uriPath.indexOf(prefix);
+                if (i >= 0) return uriPath.substring(i);
+            }
+            if (uriPath.startsWith("/primary:")) {
+                return android.os.Environment.getExternalStorageDirectory() + "/" + uriPath.substring("/primary:".length());
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private void shareFile(Mission mission) {
