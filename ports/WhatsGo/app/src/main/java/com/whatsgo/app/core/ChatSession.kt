@@ -824,6 +824,53 @@ class ChatSession(
         override fun onPollVote(chatJID: String, pollID: String, voterJID: String, fromMe: Boolean, selectedHashes: String, timestamp: Long) {
             ops.trySend(Op.PollVote(PollVoteEntity(pollID, if (fromMe) OWN_REACTOR else voterJID, selectedHashes, timestamp)))
         }
+
+        override fun onContactMessage(
+            chatJID: String, senderJID: String, messageID: String, displayName: String, vcard: String,
+            timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String
+        ) {
+            ops.trySend(Op.Msg(Incoming(MessageEntity(
+                messageId = messageID, chatJid = chatJID, senderJid = senderJID, text = vcard,
+                timestamp = timestamp, fromMe = fromMe, isRead = fromMe,
+                quotedId = quotedID.ifBlank { null }, quotedText = quotedText.ifBlank { null }, quotedSenderJid = quotedSenderJID.ifBlank { null },
+                mediaType = "contact", mediaFileName = displayName.ifBlank { "Contact" }, mediaCaption = displayName.ifBlank { null }
+            ), chatJID, senderJID, fromMe, senderPushName)))
+        }
+
+        override fun onLocationMessage(
+            chatJID: String, senderJID: String, messageID: String, latitude: Double, longitude: Double, name: String, address: String,
+            url: String, timestamp: Long, fromMe: Boolean, live: Boolean, expiresAt: Long,
+            quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String
+        ) {
+            val label = listOf(name, address).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "$latitude,$longitude" }
+            val body = buildString {
+                append(latitude); append(','); append(longitude)
+                if (name.isNotBlank()) append("\n").append(name)
+                if (address.isNotBlank()) append("\n").append(address)
+                if (url.isNotBlank()) append("\n").append(url)
+            }
+            ops.trySend(Op.Msg(Incoming(MessageEntity(
+                messageId = messageID, chatJid = chatJID, senderJid = senderJID, text = body,
+                timestamp = timestamp, fromMe = fromMe, isRead = fromMe,
+                quotedId = quotedID.ifBlank { null }, quotedText = quotedText.ifBlank { null }, quotedSenderJid = quotedSenderJID.ifBlank { null },
+                mediaType = if (live) "live_location" else "location", mediaFileName = label,
+                mediaCaption = name.ifBlank { address }, mediaMimetype = if (live) "location/live" else "location/static",
+                mediaSeconds = expiresAt.takeIf { it > 0 }
+            ), chatJID, senderJID, fromMe, senderPushName)))
+        }
+
+        override fun onUnsupportedMessage(
+            chatJID: String, senderJID: String, messageID: String, kind: String,
+            timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String
+        ) {
+            ops.trySend(Op.Msg(Incoming(MessageEntity(
+                messageId = messageID, chatJid = chatJID, senderJid = senderJID,
+                text = appContext.getString(R.string.unsupported_message, kind.ifBlank { "unknown" }),
+                timestamp = timestamp, fromMe = fromMe, isRead = fromMe,
+                quotedId = quotedID.ifBlank { null }, quotedText = quotedText.ifBlank { null }, quotedSenderJid = quotedSenderJID.ifBlank { null },
+                mediaType = "unsupported", mediaFileName = kind
+            ), chatJID, senderJID, fromMe, senderPushName)))
+        }
         override fun onReceiptInfo(messageID: String, jid: String, kind: String, timestamp: Long) {
             ops.trySend(Op.Receipt(messageID, jid, kind, timestamp))
         }

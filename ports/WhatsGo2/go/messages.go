@@ -161,6 +161,31 @@ func (c *Client) dispatchContent(e *events.Message) {
 		return
 	}
 
+	if contact := e.Message.GetContactMessage(); contact != nil {
+		quotedID, quotedText, quotedSender := c.quoteOf(contact.GetContextInfo())
+		c.cb.OnContactMessage(chat.String(), sender.String(), e.Info.ID,
+			contact.GetDisplayName(), contact.GetVcard(), e.Info.Timestamp.Unix(), e.Info.IsFromMe,
+			quotedID, quotedText, quotedSender, e.Info.PushName)
+		return
+	}
+	if loc := e.Message.GetLocationMessage(); loc != nil {
+		quotedID, quotedText, quotedSender := c.quoteOf(loc.GetContextInfo())
+		c.cb.OnLocationMessage(chat.String(), sender.String(), e.Info.ID,
+			loc.GetDegreesLatitude(), loc.GetDegreesLongitude(), loc.GetName(), loc.GetAddress(), loc.GetURL(),
+			e.Info.Timestamp.Unix(), e.Info.IsFromMe, false, 0,
+			quotedID, quotedText, quotedSender, e.Info.PushName)
+		return
+	}
+	if loc := e.Message.GetLiveLocationMessage(); loc != nil {
+		quotedID, quotedText, quotedSender := c.quoteOf(loc.GetContextInfo())
+		expires := e.Info.Timestamp.Unix() + int64(loc.GetTimeOffset())
+		c.cb.OnLocationMessage(chat.String(), sender.String(), e.Info.ID,
+			loc.GetDegreesLatitude(), loc.GetDegreesLongitude(), "", loc.GetCaption(), "",
+			e.Info.Timestamp.Unix(), e.Info.IsFromMe, true, expires,
+			quotedID, quotedText, quotedSender, e.Info.PushName)
+		return
+	}
+
 	text := e.Message.GetConversation()
 	quotedID, quotedText, quotedSender := "", "", ""
 
@@ -175,6 +200,11 @@ func (c *Client) dispatchContent(e *events.Message) {
 		c.logMessageShape(e)
 		if e.IsViewOnce || hasViewOnceEnvelope(e.Message) {
 			c.dispatchUnavailableViewOnce(e.Info)
+			return
+		}
+		if kind := unsupportedMessageKind(e.Message); kind != "" {
+			c.cb.OnUnsupportedMessage(chat.String(), sender.String(), e.Info.ID, kind,
+				e.Info.Timestamp.Unix(), e.Info.IsFromMe, "", "", "", e.Info.PushName)
 		}
 		return
 	}
@@ -198,6 +228,29 @@ func (c *Client) dispatchContent(e *events.Message) {
 		e.Info.PushName,
 		quotedSender,
 	)
+}
+
+func unsupportedMessageKind(msg *waE2E.Message) string {
+	switch {
+	case msg.GetContactMessage() != nil:
+		return "contact"
+	case msg.GetContactsArrayMessage() != nil:
+		return "contacts"
+	case msg.GetLocationMessage() != nil:
+		return "location"
+	case msg.GetLiveLocationMessage() != nil:
+		return "live_location"
+	case msg.GetButtonsMessage() != nil, msg.GetTemplateMessage() != nil, msg.GetInteractiveMessage() != nil, msg.GetListMessage() != nil:
+		return "interactive"
+	case msg.GetPollCreationMessage() != nil || msg.GetPollCreationMessageV2() != nil || msg.GetPollCreationMessageV3() != nil:
+		return "poll"
+	case msg.GetReactionMessage() != nil || msg.GetEncReactionMessage() != nil:
+		return "reaction"
+	case msg.GetProtocolMessage() != nil:
+		return "protocol"
+	default:
+		return "unknown"
+	}
 }
 
 func nonNilBytes(value []byte) []byte {

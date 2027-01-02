@@ -59,6 +59,9 @@ enum EventKind {
   STICKER_REUPLOAD = 52;
   POLL_MESSAGE = 53;
   POLL_VOTE = 54;
+  CONTACT_MESSAGE = 55;
+  LOCATION_MESSAGE = 56;
+  UNSUPPORTED_MESSAGE = 57;
 }
 
 message MediaRef {
@@ -489,4 +492,50 @@ message PollVoteEvent {
   bool from_me = 4;
   string selected_hashes = 5;
   int64 timestamp = 6;
+}
+
+message ContactMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string display_name = 4;
+  string vcard = 5;
+  int64 timestamp = 6;
+  bool from_me = 7;
+  string quoted_id = 8;
+  string quoted_text = 9;
+  string quoted_sender_jid = 10;
+  string sender_push_name = 11;
+}
+
+message LocationMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  double latitude = 4;
+  double longitude = 5;
+  string name = 6;
+  string address = 7;
+  string url = 8;
+  int64 timestamp = 9;
+  bool from_me = 10;
+  bool live = 11;
+  int64 expires_at = 12;
+  string quoted_id = 13;
+  string quoted_text = 14;
+  string quoted_sender_jid = 15;
+  string sender_push_name = 16;
+}
+
+message UnsupportedMessageEvent {
+  string chat_jid = 1;
+  string sender_jid = 2;
+  string message_id = 3;
+  string kind = 4;
+  int64 timestamp = 5;
+  bool from_me = 6;
+  string quoted_id = 7;
+  string quoted_text = 8;
+  string quoted_sender_jid = 9;
+  string sender_push_name = 10;
 }

@@ -3,9 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
-	rdebug "runtime/debug"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -83,6 +81,9 @@ type loginCallback interface {
 	OnStickerReupload(url string, directPath string, mediaKey []byte, fileEncSHA256 []byte, fileSHA256 []byte, fileLength int64)
 	OnPollMessage(chatJID string, senderJID string, messageID string, question string, options string, selectableCount int64, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
 	OnPollVote(chatJID string, pollID string, voterJID string, fromMe bool, selectedHashes string, timestamp int64)
+	OnContactMessage(chatJID string, senderJID string, messageID string, displayName string, vcard string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
+	OnLocationMessage(chatJID string, senderJID string, messageID string, latitude float64, longitude float64, name string, address string, url string, timestamp int64, fromMe bool, live bool, expiresAt int64, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
+	OnUnsupportedMessage(chatJID string, senderJID string, messageID string, kind string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
 }
 
 type Client struct {
@@ -102,7 +103,9 @@ type Client struct {
 	callClient         *meowcaller.Client
 	calls              sync.Map
 	callsEnabled       atomic.Bool
+	callRules          atomic.Pointer[callRules]
 	browserLogin       atomic.Bool
+	pushReason         atomic.Bool
 	closeOnce          sync.Once
 	closed             atomic.Bool
 	ctx                context.Context
@@ -129,15 +132,7 @@ type Client struct {
 	loginCtx        context.Context
 }
 
-func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (c *Client, err error) {
-	// arm32 diagnostic: a Go panic in the engine used to kill the whole process
-	// with no trace; turn it into a returned error so the app can show it.
-	defer func() {
-		if r := recover(); r != nil {
-			c = nil
-			err = fmt.Errorf("engine panic: %v\n%s", r, rdebug.Stack())
-		}
-	}()
+func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (*Client, error) {
 	level := "WARN"
 	if debug {
 		level = "DEBUG"
@@ -167,7 +162,7 @@ func NewClient(dbPath, mediaDir string, cb EventSink, debug bool) (c *Client, er
 	waStore.DeviceProps.HistorySyncConfig.CompleteOnDemandReady = proto.Bool(true)
 
 	clientCtx, cancel := context.WithCancel(ctx)
-	c = &Client{
+	c := &Client{
 		inner:      wa.NewClient(device, logger.Sub("Client")),
 		container:  container,
 		mediaDir:   mediaDir,

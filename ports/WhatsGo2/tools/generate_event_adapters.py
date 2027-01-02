@@ -17,7 +17,7 @@ for line in body.splitlines():
     params = []
     for item in args.split(','):
         item = item.strip()
-        typed = re.fullmatch(r'(\w+)\s+(string|int64|bool|\[\]byte)', item)
+        typed = re.fullmatch(r'(\w+)\s+(string|int64|bool|float64|\[\]byte)', item)
         if typed:
             for param in pending + [typed.group(1)]:
                 params.append((param, typed.group(2)))
@@ -41,7 +41,7 @@ def camel(value):
 def kt(value):
     return value[:1].lower() + value[1:]
 
-proto_type = {'string': 'string', 'int64': 'int64', 'bool': 'bool', '[]byte': 'bytes'}
+proto_type = {'string': 'string', 'int64': 'int64', 'bool': 'bool', 'float64': 'double', '[]byte': 'bytes'}
 proto = ['syntax = "proto3";', 'package whatsgo.engine;',
     'option go_package = "github.com/adithyanlabs/whatsgo/engine/enginepb";',
     'option java_package = "com.whatsgo.app.proto";',
@@ -88,7 +88,7 @@ for name, params in methods:
 # CI checks gofmt, so format the generated Go here
 subprocess.run(['gofmt', '-w', str(root / 'go/event_adapter.go')], check=True)
 
-kinds = {'string': 'String', 'int64': 'Long', 'bool': 'Boolean', '[]byte': 'ByteArray'}
+kinds = {'string': 'String', 'int64': 'Long', 'bool': 'Boolean', 'float64': 'Double', '[]byte': 'ByteArray'}
 nullable_media_methods = {
     'OnMediaMessage', 'OnDocumentMessage', 'OnAudioMessage', 'OnStickerMessage',
     'OnFavoriteSticker', 'OnStatusMessage', 'OnStickerReupload'

@@ -236,3 +236,15 @@ func (a *protoEventAdapter) OnPollMessage(chatJID string, senderJID string, mess
 func (a *protoEventAdapter) OnPollVote(chatJID string, pollID string, voterJID string, fromMe bool, selectedHashes string, timestamp int64) {
 	a.emit(pb.EventKind_POLL_VOTE, &pb.PollVoteEvent{ChatJid: chatJID, PollId: pollID, VoterJid: voterJID, FromMe: fromMe, SelectedHashes: selectedHashes, Timestamp: timestamp})
 }
+
+func (a *protoEventAdapter) OnContactMessage(chatJID string, senderJID string, messageID string, displayName string, vcard string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string) {
+	a.emit(pb.EventKind_CONTACT_MESSAGE, &pb.ContactMessageEvent{ChatJid: chatJID, SenderJid: senderJID, MessageId: messageID, DisplayName: displayName, Vcard: vcard, Timestamp: timestamp, FromMe: fromMe, QuotedId: quotedID, QuotedText: quotedText, QuotedSenderJid: quotedSenderJID, SenderPushName: senderPushName})
+}
+
+func (a *protoEventAdapter) OnLocationMessage(chatJID string, senderJID string, messageID string, latitude float64, longitude float64, name string, address string, url string, timestamp int64, fromMe bool, live bool, expiresAt int64, quotedID string, quotedText string, quotedSenderJID string, senderPushName string) {
+	a.emit(pb.EventKind_LOCATION_MESSAGE, &pb.LocationMessageEvent{ChatJid: chatJID, SenderJid: senderJID, MessageId: messageID, Latitude: latitude, Longitude: longitude, Name: name, Address: address, Url: url, Timestamp: timestamp, FromMe: fromMe, Live: live, ExpiresAt: expiresAt, QuotedId: quotedID, QuotedText: quotedText, QuotedSenderJid: quotedSenderJID, SenderPushName: senderPushName})
+}
+
+func (a *protoEventAdapter) OnUnsupportedMessage(chatJID string, senderJID string, messageID string, kind string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string) {
+	a.emit(pb.EventKind_UNSUPPORTED_MESSAGE, &pb.UnsupportedMessageEvent{ChatJid: chatJID, SenderJid: senderJID, MessageId: messageID, Kind: kind, Timestamp: timestamp, FromMe: fromMe, QuotedId: quotedID, QuotedText: quotedText, QuotedSenderJid: quotedSenderJID, SenderPushName: senderPushName})
+}

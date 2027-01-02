@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	waBinary "github.com/polymorfa/hypermeow/binary"
 	"github.com/polymorfa/hypermeow/types"
 	"github.com/polymorfa/hypermeow/types/events"
 	"github.com/purpshell/meowcaller"
@@ -103,9 +104,18 @@ func (c *Client) initCallClient() {
 		if ev, ok := evt.(*events.CallOffer); ok {
 			c.offerMeta.Store(ev.CallID, offerMeta{at: ev.Timestamp, groupJID: ev.GroupJID})
 		}
+		if ev, ok := evt.(*events.CallPreAccept); ok {
+			if _, live := c.calls.Load(ev.CallID); live {
+				id := ev.CallID
+				c.emit(func() { c.cb.OnCallStateChanged(id, "ringing") })
+			}
+		}
 	})
 	c.callClient = meowcaller.NewClient(c.inner, meowcaller.WithLogger(zerolog.New(callLogWriter{c}).Level(zerolog.DebugLevel)))
 	c.callClient.OnIncomingCall(func(call *meowcaller.Call) {
+		if c.applyCallRules(call) {
+			return
+		}
 		if !c.callsEnabled.Load() {
 			// The user turned calls off: no ring, no call log, nothing for the app to show.
 			// The library has already sent its preaccept; the call ends when the caller gives up.
@@ -136,6 +146,107 @@ func (c *Client) initCallClient() {
 		// peer is a LID: map it to the phone JID so Kotlin can find the saved contact name
 		peer := c.normJID(call.Peer()).String()
 		c.emit(func() { c.cb.OnIncomingCall(call.ID(), peer, call.IsVideo(), groupJID, isGroup, ts, ring) })
+	})
+}
+
+type callRuleSet struct {
+	Mode  string   `json:"mode"`
+	Users []string `json:"users"`
+}
+
+type callRules struct {
+	Reject callRuleSet `json:"reject"`
+	Busy   callRuleSet `json:"busy"`
+}
+
+func (r callRuleSet) matches(user string) bool {
+	switch r.Mode {
+	case "all":
+		return true
+	case "selected":
+		for _, u := range r.Users {
+			if u == user {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// SetCallRules sets which callers are turned away without ringing, as JSON:
+// {"reject":{"mode":"off|all|selected","users":[...]},"busy":{...}}. It works with calls off.
+func (c *Client) SetCallRules(rules string) error {
+	var parsed callRules
+	if rules != "" {
+		if err := json.Unmarshal([]byte(rules), &parsed); err != nil {
+			return err
+		}
+	}
+	c.callRules.Store(&parsed)
+	return nil
+}
+
+// applyCallRules turns a 1:1 call away at once when a rule matches, and tells the app so that it
+// is logged. Late offers are left alone: the caller has long given up.
+func (c *Client) applyCallRules(call *meowcaller.Call) bool {
+	rules := c.callRules.Load()
+	if rules == nil {
+		return false
+	}
+	if _, isGroup := call.GroupState(); isGroup {
+		return false
+	}
+	user := c.normJID(call.Peer()).User
+	if !rules.Reject.matches(user) && !rules.Busy.matches(user) {
+		return false
+	}
+	meta := offerMeta{}
+	if v, ok := c.offerMeta.LoadAndDelete(call.ID()); ok {
+		meta = v.(offerMeta)
+	}
+	now := time.Now()
+	if !meta.at.IsZero() && now.Sub(meta.at) > staleOfferAge {
+		return false
+	}
+	ts := meta.at.Unix()
+	if meta.at.IsZero() {
+		ts = now.Unix()
+	}
+	if rules.Reject.matches(user) {
+		if err := call.Reject(); err != nil {
+			c.log.Warnf("call %s: could not turn the caller away: %v", call.ID(), err)
+		}
+	} else if err := c.sendBusyReject(call); err != nil {
+		c.log.Warnf("call %s: could not answer busy: %v", call.ID(), err)
+	}
+	c.log.Infof("call %s: turned away by a call rule", call.ID())
+	peer := c.normJID(call.Peer()).String()
+	c.emit(func() { c.cb.OnIncomingCall(call.ID(), peer, call.IsVideo(), "", false, ts, false) })
+	return true
+}
+
+// sendBusyReject answers an offer the way a phone that is already on a call does: a reject with
+// the reason "busy", which the caller shows as busy instead of declined.
+func (c *Client) sendBusyReject(call *meowcaller.Call) error {
+	internal := c.inner.DangerousInternals()
+	peer := call.Peer()
+	ctx, cancel := c.operationContext(15 * time.Second)
+	defer cancel()
+	return internal.SendNode(ctx, waBinary.Node{
+		Tag: "call",
+		Attrs: waBinary.Attrs{
+			"to": peer,
+			"id": c.inner.GenerateMessageID(),
+		},
+		Content: []waBinary.Node{{
+			Tag: "reject",
+			Attrs: waBinary.Attrs{
+				"call-id":      call.ID(),
+				"call-creator": peer,
+				"count":        "0",
+				"reason":       "busy",
+			},
+		}},
 	})
 }
 
@@ -325,7 +436,12 @@ func (c *Client) InitiateCall(jid string, isVideo bool) (string, error) {
 	call.Receive(&kotlinAudioSink{call: ac})
 	call.Play(ac.source.Load())
 	c.wireCall(ac)
-	return call.ID(), nil
+	id := call.ID()
+	call.OnPeerAccept(func() {
+		c.log.Warnf("call %s: peer accepted, showing the call as active", id)
+		c.emit(func() { c.cb.OnCallStateChanged(id, "active") })
+	})
+	return id, nil
 }
 
 func (c *Client) AnswerCall(callID string) error {

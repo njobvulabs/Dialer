@@ -31,6 +31,8 @@ import com.whatsgo.app.core.transferLabel
 import com.whatsgo.app.core.ViewOnceKind
 
 import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 import com.whatsgo.app.ui.TimeFormatter
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -819,34 +821,46 @@ private fun MessageBubbleContent(
                     } }
                     return@Column
                 }
-                message.media?.let { media ->
-                    MediaRenderer(
-                        media = media, messageId = message.messageId, isMine = isMine, playedCount = message.playedCount,
-                        sendStatus = message.status, sendProgress = message.sendProgress,
-                        downloadProgress = message.downloadProgress,
-                        onClick = { onMediaClick(message) }, onLongClick = onLongClick,
-                        shape = if (visualMedia) mediaShape else RoundedCornerShape(16.dp),
-                        overlay = if (visualMedia && message.text.isEmpty()) {
-                            {
-                                // no caption: the time sits on the picture, on a dark pill so it stays legible
-                                Surface(
-                                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                                    shape = RoundedCornerShape(50),
-                                    color = Color.Black.copy(alpha = 0.55f)
-                                ) {
-                                    TimestampRow(
-                                        message = message, isMine = isMine, onMedia = true,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
+                val contactCard = if (message.media == null && !message.isDeleted && message.text.trimStart().startsWith("BEGIN:VCARD", ignoreCase = true)) message.text else null
+                val locationCard = if (message.media == null && !message.isDeleted && contactCard == null) parseLocationText(message.text) else null
+                when {
+                    contactCard != null -> {
+                        ContactCardBubble(contactCard)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    locationCard != null -> {
+                        LocationCardBubble(locationCard)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    else -> message.media?.let { media ->
+                        MediaRenderer(
+                            media = media, messageId = message.messageId, isMine = isMine, playedCount = message.playedCount,
+                            sendStatus = message.status, sendProgress = message.sendProgress,
+                            downloadProgress = message.downloadProgress,
+                            onClick = { onMediaClick(message) }, onLongClick = onLongClick,
+                            shape = if (visualMedia) mediaShape else RoundedCornerShape(16.dp),
+                            overlay = if (visualMedia && message.text.isEmpty()) {
+                                {
+                                    // no caption: the time sits on the picture, on a dark pill so it stays legible
+                                    Surface(
+                                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                                        shape = RoundedCornerShape(50),
+                                        color = Color.Black.copy(alpha = 0.55f)
+                                    ) {
+                                        TimestampRow(
+                                            message = message, isMine = isMine, onMedia = true,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
-                            }
-                        } else null,
-                        // without a caption, an audio bubble puts the time on its own length line
-                        footer = if (audioMedia && message.text.isEmpty()) {
-                            { TimestampRow(message = message, isMine = isMine) }
-                        } else null
-                    )
-                    if (message.text.isNotEmpty()) Spacer(Modifier.height(6.dp))
+                            } else null,
+                            // without a caption, an audio bubble puts the time on its own length line
+                            footer = if (audioMedia && message.text.isEmpty()) {
+                                { TimestampRow(message = message, isMine = isMine) }
+                            } else null
+                        )
+                        if (message.text.isNotEmpty()) Spacer(Modifier.height(6.dp))
+                    }
                 }
 
                 linkPreview?.let { preview ->
@@ -1017,6 +1031,62 @@ private fun StickerWithTime(message: ChatMessage, media: MediaAttachment, isMine
             color = Color.Black.copy(alpha = 0.55f)
         ) {
             TimestampRow(message = message, isMine = isMine, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+        }
+    }
+}
+
+private data class LocationCard(val lat: Double, val lon: Double, val label: String?)
+
+private fun parseLocationText(text: String): LocationCard? {
+    val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    if (lines.isEmpty()) return null
+    val coords = lines.first().split(',', limit = 2)
+    if (coords.size != 2) return null
+    val lat = coords[0].toDoubleOrNull() ?: return null
+    val lon = coords[1].toDoubleOrNull() ?: return null
+    if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+    val label = lines.drop(1).firstOrNull { !it.startsWith("http", true) }
+    return LocationCard(lat, lon, label)
+}
+
+@Composable
+private fun ContactCardBubble(vcard: String) {
+    val name = Regex("(?im)^FN:(.+)$").find(vcard)?.groupValues?.getOrNull(1)?.trim()?.ifBlank { null }
+        ?: Regex("(?im)^N:([^;\\n]*)").find(vcard)?.groupValues?.getOrNull(1)?.trim()?.ifBlank { null }
+        ?: stringResource(R.string.ui_contact_card)
+    val phone = Regex("(?im)^TEL[^:]*:([+\\d()\\-\\s]+)$").find(vcard)?.groupValues?.getOrNull(1)?.trim()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
+        Column {
+            Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            if (!phone.isNullOrBlank()) Text(phone, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.ui_contact_card), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun LocationCardBubble(loc: LocationCard) {
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).clickable {
+            val uri = Uri.parse("geo:${loc.lat},${loc.lon}?q=${loc.lat},${loc.lon}(${Uri.encode(loc.label ?: "Location")})")
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+        }
+    ) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Place, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+        }
+        Column {
+            Text(loc.label ?: stringResource(R.string.ui_location_message), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(String.format("%.5f, %.5f", loc.lat, loc.lon), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

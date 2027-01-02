@@ -81,6 +81,9 @@ type loginCallback interface {
 	OnStickerReupload(url string, directPath string, mediaKey []byte, fileEncSHA256 []byte, fileSHA256 []byte, fileLength int64)
 	OnPollMessage(chatJID string, senderJID string, messageID string, question string, options string, selectableCount int64, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
 	OnPollVote(chatJID string, pollID string, voterJID string, fromMe bool, selectedHashes string, timestamp int64)
+	OnContactMessage(chatJID string, senderJID string, messageID string, displayName string, vcard string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
+	OnLocationMessage(chatJID string, senderJID string, messageID string, latitude float64, longitude float64, name string, address string, url string, timestamp int64, fromMe bool, live bool, expiresAt int64, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
+	OnUnsupportedMessage(chatJID string, senderJID string, messageID string, kind string, timestamp int64, fromMe bool, quotedID string, quotedText string, quotedSenderJID string, senderPushName string)
 }
 
 type Client struct {

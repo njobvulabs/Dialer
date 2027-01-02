@@ -65,6 +65,9 @@ interface LegacyLoginCallback {
     fun onStickerReupload(url: String, directPath: String, mediaKey: ByteArray?, fileEncSHA256: ByteArray?, fileSHA256: ByteArray?, fileLength: Long)
     fun onPollMessage(chatJID: String, senderJID: String, messageID: String, question: String, options: String, selectableCount: Long, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String)
     fun onPollVote(chatJID: String, pollID: String, voterJID: String, fromMe: Boolean, selectedHashes: String, timestamp: Long)
+    fun onContactMessage(chatJID: String, senderJID: String, messageID: String, displayName: String, vcard: String, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String)
+    fun onLocationMessage(chatJID: String, senderJID: String, messageID: String, latitude: Double, longitude: Double, name: String, address: String, url: String, timestamp: Long, fromMe: Boolean, live: Boolean, expiresAt: Long, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String)
+    fun onUnsupportedMessage(chatJID: String, senderJID: String, messageID: String, kind: String, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String)
     fun onCommitRequest(token: Long)
     fun onEventLost()
 }
@@ -126,6 +129,9 @@ open class NoopLoginCallback : LegacyLoginCallback {
     override fun onStickerReupload(url: String, directPath: String, mediaKey: ByteArray?, fileEncSHA256: ByteArray?, fileSHA256: ByteArray?, fileLength: Long) = Unit
     override fun onPollMessage(chatJID: String, senderJID: String, messageID: String, question: String, options: String, selectableCount: Long, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String) = Unit
     override fun onPollVote(chatJID: String, pollID: String, voterJID: String, fromMe: Boolean, selectedHashes: String, timestamp: Long) = Unit
+    override fun onContactMessage(chatJID: String, senderJID: String, messageID: String, displayName: String, vcard: String, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String) = Unit
+    override fun onLocationMessage(chatJID: String, senderJID: String, messageID: String, latitude: Double, longitude: Double, name: String, address: String, url: String, timestamp: Long, fromMe: Boolean, live: Boolean, expiresAt: Long, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String) = Unit
+    override fun onUnsupportedMessage(chatJID: String, senderJID: String, messageID: String, kind: String, timestamp: Long, fromMe: Boolean, quotedID: String, quotedText: String, quotedSenderJID: String, senderPushName: String) = Unit
 }
 
 class ProtoEventSink(private val callback: LegacyLoginCallback, scope: CoroutineScope) : EventSink {
@@ -357,6 +363,18 @@ class ProtoEventSink(private val callback: LegacyLoginCallback, scope: Coroutine
             EventKind.POLL_VOTE_VALUE -> {
                 val event = PollVoteEvent.parseFrom(payload)
                 callback.onPollVote(event.chatJid, event.pollId, event.voterJid, event.fromMe, event.selectedHashes, event.timestamp)
+            }
+            EventKind.CONTACT_MESSAGE_VALUE -> {
+                val event = ContactMessageEvent.parseFrom(payload)
+                callback.onContactMessage(event.chatJid, event.senderJid, event.messageId, event.displayName, event.vcard, event.timestamp, event.fromMe, event.quotedId, event.quotedText, event.quotedSenderJid, event.senderPushName)
+            }
+            EventKind.LOCATION_MESSAGE_VALUE -> {
+                val event = LocationMessageEvent.parseFrom(payload)
+                callback.onLocationMessage(event.chatJid, event.senderJid, event.messageId, event.latitude, event.longitude, event.name, event.address, event.url, event.timestamp, event.fromMe, event.live, event.expiresAt, event.quotedId, event.quotedText, event.quotedSenderJid, event.senderPushName)
+            }
+            EventKind.UNSUPPORTED_MESSAGE_VALUE -> {
+                val event = UnsupportedMessageEvent.parseFrom(payload)
+                callback.onUnsupportedMessage(event.chatJid, event.senderJid, event.messageId, event.kind, event.timestamp, event.fromMe, event.quotedId, event.quotedText, event.quotedSenderJid, event.senderPushName)
             }
             else -> Unit
         }
