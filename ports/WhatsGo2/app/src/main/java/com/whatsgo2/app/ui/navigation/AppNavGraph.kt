@@ -103,6 +103,7 @@ fun AppNavGraph(themeViewModel: ThemeViewModel) {
                     onBack = { openChat = null },
                     onOpenMedia = { type, path -> nav.navigate(MediaRoute(type.name, path)) },
                     onOpenChat = { jid, name, avatar -> openChat = OpenChat(jid, name, avatar) },
+                    onOpenStatus = { sender, fromMe -> statusFromMe = fromMe; statusOrigin = Offset.Unspecified; statusSender = sender },
                     themeViewModel = themeViewModel
                 )
             }

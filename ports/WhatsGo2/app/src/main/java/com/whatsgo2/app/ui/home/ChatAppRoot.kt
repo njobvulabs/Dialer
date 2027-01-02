@@ -602,6 +602,7 @@ fun ChatAppRoot(
 
                     FloatingBottomNav(
                         selected = BottomDest.entries[bottomPagerState.currentPage],
+                        unreadChats = unreadChats.size,
                         onSelect = { newDest ->
                             if (newDest.ordinal == bottomPagerState.currentPage) return@FloatingBottomNav
                             focusManager.clearFocus()

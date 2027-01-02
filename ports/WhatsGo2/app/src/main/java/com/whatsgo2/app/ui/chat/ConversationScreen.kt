@@ -155,6 +155,7 @@ fun ConversationScreen(
     onOpenMedia: (MediaType, String) -> Unit,
     /** Opens another chat, e.g. messaging someone from group info. */
     onOpenChat: ((jid: String, name: String, avatarPath: String?) -> Unit)? = null,
+    onOpenStatus: (String, Boolean) -> Unit = { _, _ -> },
     onChatScreenSettings: () -> Unit = {},
     viewModel: ConversationViewModel = appViewModel(),
     themeViewModel: ThemeViewModel = appViewModel()
@@ -382,6 +383,11 @@ fun ConversationScreen(
     val latestVisible by rememberUpdatedState(visibleMessages)
     val jumpToQuoted: (String) -> Unit = { targetId ->
         coroutineScope.launch {
+            val status = runCatching { viewModel.statusById(targetId) }.getOrNull()
+            if (status != null) {
+                onOpenStatus(if (status.fromMe) "" else status.senderJid, status.fromMe)
+                return@launch
+            }
             if (latestVisible.none { it.messageId == targetId }) {
                 // an active search filter can hide it: clear the search first
                 if (searchQuery.isNotBlank()) { searchOpen = false; searchQuery = "" }

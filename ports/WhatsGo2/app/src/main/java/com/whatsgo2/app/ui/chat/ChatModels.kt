@@ -116,7 +116,11 @@ data class ReplyPreview(
     /** Set when the original is a view-once message, which shows its own symbol and no content. */
     val viewOnceKind: ViewOnceKind? = null,
     /** Who wrote the original, when it was someone else; picks the colour of the name in the quote. */
-    val senderJid: String = ""
+    val senderJid: String = "",
+    /** When replying to a status, the original status owner's jid so the viewer can be opened. */
+    val quotedStatusJid: String? = null,
+    /** When replying to a status, true if the original status was posted by this account. */
+    val quotedStatusFromMe: Boolean = false
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -125,6 +129,7 @@ data class ReplyPreview(
                 quotedMessageId == other.quotedMessageId && kind == other.kind &&
                 mediaName == other.mediaName && durationText == other.durationText &&
                 mediaPath == other.mediaPath && viewOnceKind == other.viewOnceKind &&
+                quotedStatusJid == other.quotedStatusJid && quotedStatusFromMe == other.quotedStatusFromMe &&
                 thumbnail.contentEquals(other.thumbnail)
     }
 
@@ -134,6 +139,8 @@ data class ReplyPreview(
         h = 31 * h + (quotedMessageId?.hashCode() ?: 0)
         h = 31 * h + kind.hashCode()
         h = 31 * h + (viewOnceKind?.hashCode() ?: 0)
+        h = 31 * h + (quotedStatusJid?.hashCode() ?: 0)
+        h = 31 * h + quotedStatusFromMe.hashCode()
         h = 31 * h + (thumbnail?.contentHashCode() ?: 0)
         return h
     }

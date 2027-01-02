@@ -72,6 +72,7 @@ internal fun ConversationOverlay(
     onBack: () -> Unit,
     onOpenMedia: (MediaType, String) -> Unit,
     onOpenChat: (jid: String, name: String, avatarPath: String?) -> Unit,
+    onOpenStatus: (String, Boolean) -> Unit = { _, _ -> },
     themeViewModel: ThemeViewModel
 ) {
     // Keep showing the last chat while it slides out after chat becomes null.
@@ -106,6 +107,7 @@ internal fun ConversationOverlay(
                             themeViewModel = themeViewModel,
                             onOpenMedia = onOpenMedia,
                             onOpenChat = onOpenChat,
+                            onOpenStatus = onOpenStatus,
                             onChatScreenSettings = { showSettings = true },
                             onBack = onBack
                         )

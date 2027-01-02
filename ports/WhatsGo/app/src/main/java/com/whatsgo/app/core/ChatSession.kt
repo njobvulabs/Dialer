@@ -3472,6 +3472,7 @@ class ChatSession(
 
     fun observeStatusViewers(statusId: String) = db.statusDao().observeViewerRows(statusId)
     fun observeStatusViewerCounts() = db.statusDao().observeViewerCounts()
+    suspend fun statusById(id: String) = db.statusDao().getById(id)
     fun observeContacts() = db.contactDao().observeAll()
 
     /** Address-book contacts that are on WhatsApp, by phone-number chat address, sorted by name. */

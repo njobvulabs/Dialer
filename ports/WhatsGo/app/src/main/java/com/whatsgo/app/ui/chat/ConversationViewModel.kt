@@ -5,6 +5,7 @@ import kotlinx.coroutines.NonCancellable
 import com.whatsgo.app.core.PendingReceipts
 import com.whatsgo.app.core.audioSaveName
 import com.whatsgo.app.data.media.PlaybackSource
+import com.whatsgo.app.data.media.generateVideoThumbnail
 import com.whatsgo.app.core.OPENED_BY_ME
 import com.whatsgo.app.core.mentionNumbers
 import com.whatsgo.app.core.Mentioned
@@ -470,6 +471,8 @@ class ConversationViewModel(
 
     fun observeEdits(messageId: String) = db.editHistoryDao().observe(messageId)
 
+    suspend fun statusById(id: String) = session.statusById(id)
+
     // ---- authors of group messages ----
     private val _senders = MutableStateFlow<Map<String, GroupSender>>(emptyMap())
     /** By sender address, for the names above group messages. */
@@ -831,7 +834,7 @@ class ConversationViewModel(
         }
     }
 
-    private fun mapRows(
+    private suspend fun mapRows(
         rows: List<MessageRow>,
         cache: HashMap<String, ChatMessage>,
         antiDeleteEnabled: Boolean,
@@ -842,8 +845,14 @@ class ConversationViewModel(
         // quoted originals that are inside the loaded window give us thumbnail / file name / duration
         val byId = HashMap<String, MessageRow>(rows.size * 2)
         for (r in rows) byId[r.messageId] = r
+        val statusById = HashMap<String, com.whatsgo.app.core.db.StatusEntity>()
         for (r in rows) {
-            val fresh = r.toChatMessage(antiDeleteEnabled, viewOnceUnlimited, byId)
+            val qid = r.quotedId ?: continue
+            if (qid in byId || qid in statusById) continue
+            db.statusDao().getById(qid)?.let { statusById[qid] = it }
+        }
+        for (r in rows) {
+            val fresh = r.toChatMessage(antiDeleteEnabled, viewOnceUnlimited, byId, statusById)
             val old = cache[r.messageId]
             val msg = if (old != null && old == fresh) old else fresh
             cache[r.messageId] = msg
@@ -857,7 +866,8 @@ class ConversationViewModel(
     private fun MessageRow.toChatMessage(
         antiDeleteEnabled: Boolean,
         unlimitedViewOnce: Boolean,
-        loaded: Map<String, MessageRow>
+        loaded: Map<String, MessageRow>,
+        statuses: Map<String, com.whatsgo.app.core.db.StatusEntity> = emptyMap()
     ): ChatMessage {
         if (mediaType == SYSTEM_MESSAGE_TYPE) {
             return ChatMessage(
@@ -877,22 +887,53 @@ class ConversationViewModel(
                 else -> str(R.string.ui_unknown)
             }
             val src = loaded[qid]?.takeUnless { (it.isDeleted && !antiDeleteEnabled) || it.mediaType?.endsWith("_once") == true }
+            val quotedStatus = statuses[qid]
             // known only while the original is on this phone
             val quotedViewOnce = ViewOnceKind.fromWireType(origMediaType)
-            val kind = replyKindOf(origMediaType ?: src?.mediaType)
+            val statusKind = quotedStatus?.mediaType?.lowercase()?.let {
+                when (it) {
+                    "image" -> ReplyKind.IMAGE
+                    "video" -> ReplyKind.VIDEO
+                    "voice" -> ReplyKind.VOICE
+                    "audio" -> ReplyKind.AUDIO
+                    else -> ReplyKind.TEXT
+                }
+            }
+            val kind = replyKindOf(origMediaType ?: src?.mediaType ?: quotedStatus?.mediaType)
+            val statusReply = !fromMe && (quotedStatus != null || mediaType?.startsWith("status_reply_") == true)
+            val statusText = quotedStatus?.let { status ->
+                status.text.ifBlank {
+                    when (status.mediaType.lowercase()) {
+                        "image" -> str(R.string.ui_status_photo)
+                        "video" -> str(R.string.ui_status_video)
+                        "voice" -> str(R.string.ui_voice_status)
+                        else -> str(R.string.ui_status)
+                    }
+                }
+            }
+            val statusThumb = quotedStatus?.thumbnail?.takeIf { it.isNotEmpty() }
+                ?: quotedStatus?.localPath?.let { path ->
+                    when (quotedStatus.mediaType.lowercase()) {
+                        "image" -> runCatching { java.io.File(path).takeIf { it.isFile }?.readBytes() }.getOrNull()
+                        "video" -> generateVideoThumbnail(path)
+                        else -> null
+                    }
+                }
             ReplyPreview(
                 viewOnceKind = quotedViewOnce,
                 senderName = quoter.ifBlank { str(R.string.ui_unknown) },
-                text = origText ?: (quotedText ?: ""),
+                text = (origText ?: quotedText).takeUnless { statusReply && it.isNullOrBlank() } ?: statusText.orEmpty(),
                 hasMedia = kind != ReplyKind.TEXT,
                 quotedMessageId = qid,
-                kind = kind,
+                kind = if (quotedStatus != null) (statusKind ?: kind) else kind,
                 mediaName = src?.mediaFileName,
                 durationText = src?.mediaSeconds?.let { formatClock(it) },
-                thumbnail = src?.mediaThumbnail,
-                mediaPath = src?.mediaLocalPath?.takeIf { File(it).isFile },
+                thumbnail = src?.mediaThumbnail ?: if (quotedStatus != null) statusThumb else if (statusReply) mediaThumbnail else null,
+                mediaPath = src?.mediaLocalPath?.takeIf { File(it).isFile } ?: if (quotedStatus != null) quotedStatus.localPath?.takeIf { File(it).isFile } else if (statusReply) localMediaPath else null,
                 senderJid = if (origFromMe == true || (quotedSenderJid != null && isOwnJid(quotedSenderJid))) ""
-                else origSenderJid ?: quotedSenderJid ?: ""
+                else origSenderJid ?: quotedSenderJid ?: "",
+                quotedStatusJid = if (quotedStatus != null) quotedStatus.senderJid else if (statusReply) quotedSenderJid else null,
+                quotedStatusFromMe = if (quotedStatus != null) quotedStatus.fromMe else statusReply && quotedSenderJid != null && isOwnJid(quotedSenderJid)
             )
         }
 
